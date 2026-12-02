@@ -81,6 +81,13 @@ on the nominal 4.5 mm cranial reference). Set Work stores an Axis position;
 Work returns to it. Home is not user-settable: it requests Axis AP 65, ML 5,
 DV 5 and clamps AP/ML/DV to the configured rail limits.
 
+The drill tip remains the reference for Bregma, Lambda, Anchor and calibration.
+The Injection map additionally displays a yellow needle marker using the fixed
+horizontal tool offset **AP +5.0 mm, ML +22.2 mm** relative to the drill tip.
+Needle DV is intentionally not inferred because needle lengths vary. The red
+drill X remains in the craniotomy view; the Injection view uses the yellow
+needle marker instead.
+
 The crash-recovery journal is `%APPDATA%\Neurostar_Master\sessions\current-session.txt`.
 It retains Bregma, Lambda, Anchor and craniotomy-centre references until the
 operator explicitly exports it. Clearing Bregma starts a new animal session and

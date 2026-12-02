@@ -324,6 +324,11 @@ INJECTION_VOLUME_OPTIONS_NL = [10, 20, 50, 100, 200, 500, 1000, 2000]
 DEFAULT_INJECTION_VOLUME_NL = 100
 SYRINGE_MIN_NL = 500.0
 SYRINGE_MAX_NL = 4500.0
+# Fixed horizontal offset of the injection needle tip from the tracked drill
+# reference, expressed in the planner's Bregma coordinate frame.  DV is
+# intentionally omitted: needle length varies by manufactured pipette.
+NEEDLE_OFFSET_AP_MM = 5.0
+NEEDLE_OFFSET_ML_MM = 22.2
 
 
 @dataclass
@@ -403,6 +408,7 @@ class ProjectionWidget(QWidget):
         self.borehole_points: list[tuple[float, float, float, bool]] = []
         self.anchor_point: tuple[float, float] | None = None
         self.bregma_point: tuple[float, float] | None = None
+        self.needle_point: tuple[float, float] | None = None
         self.frozen_points: list[bool] = []
         self.current_point: tuple[float, float] | None = None
         self.freeze_mode = False
@@ -511,12 +517,14 @@ class ProjectionWidget(QWidget):
         selected_seed_index: int | None = None,
         quick_locations: list[tuple[str, float, float]] | None = None,
         borehole_points: list[tuple[float, float, float, bool]] | None = None,
+        needle_point: tuple[float, float] | None = None,
     ) -> None:
         self.trajectory = trajectory
         self.seed_points = seed_points
         self.injection_site_points = injection_sites or []
         self.anchor_point = anchor_point
         self.bregma_point = bregma_point
+        self.needle_point = needle_point
         self.quick_location_points = quick_locations or []
         self.borehole_points = borehole_points or []
         self.selected_seed_index = selected_seed_index
@@ -693,6 +701,7 @@ class ProjectionWidget(QWidget):
             and not self.borehole_points
             and self.anchor_point is None
             and self.bregma_point is None
+            and self.needle_point is None
             and self.current_point is None
             and not overlay_visible
         ):
@@ -750,9 +759,12 @@ class ProjectionWidget(QWidget):
                     overlay_bounds[2] + self.zoom_level * (trajectory_bounds[2] - overlay_bounds[2]),
                     overlay_bounds[3] + self.zoom_level * (trajectory_bounds[3] - overlay_bounds[3]),
                 ]
-        if self.current_point is not None:
+        if self.current_point is not None and self.needle_point is None:
             xs.append(self.current_point[0])
             ys.append(self.current_point[1])
+        if self.needle_point is not None:
+            xs.append(self.needle_point[0])
+            ys.append(self.needle_point[1])
         min_x, max_x = min(xs), max(xs)
         min_y, max_y = min(ys), max(ys)
         if math.isclose(min_x, max_x):
@@ -906,6 +918,15 @@ class ProjectionWidget(QWidget):
             painter.setPen(marker_pen)
             painter.drawLine(pt + QPointF(-10, -10), pt + QPointF(10, 10))
             painter.drawLine(pt + QPointF(-10, 10), pt + QPointF(10, -10))
+
+        if self.needle_point is not None:
+            pt = map_point(self.needle_point[0], self.needle_point[1])
+            needle_color = QColor("#facc15")
+            painter.setPen(QPen(QColor("#854d0e"), 2.5))
+            painter.setBrush(needle_color)
+            painter.drawEllipse(pt, 8.0, 8.0)
+            painter.setPen(QColor("#854d0e"))
+            painter.drawText(pt + QPointF(11, -9), "Needle")
 
         if self.bregma_point is not None:
             pt = map_point(self.bregma_point[0], self.bregma_point[1])
@@ -10840,6 +10861,7 @@ class CraniotomyWindow(QMainWindow):
                 current_point = (current_ml, current_ap)
             except Exception:
                 current_point = None
+        needle_point = self._needle_map_point()
         if self.drill_thread is not None and self.drill_thread.is_alive() and self.active_surface_dv is not None:
             try:
                 _current_ap, _current_ml, current_dv = self.controller.get_current_axis_position()
@@ -10886,11 +10908,14 @@ class CraniotomyWindow(QMainWindow):
             focus_points = injection_site_points
         elif self.injection_sites_zoom_combo.currentIndex() == 2:
             focus_points = []
+        if needle_point is not None:
+            focus_points = list(focus_points) + [needle_point]
         self.injection_sites_view.set_data(
             top_points if show_craniotomy else [],
             [],
             frozen_points=self.frozen_points,
             current_point=current_point,
+            needle_point=needle_point,
             injection_sites=injection_site_points,
             anchor_point=(self.anchor_bregma[1], self.anchor_bregma[0])
             if self.coordinate_mode == "bregma" and self.anchor_bregma is not None else None,
@@ -10913,6 +10938,25 @@ class CraniotomyWindow(QMainWindow):
         if self.coordinate_mode == "axis" and self.bregma_axis is not None and frame == "bregma":
             return self.bregma_axis[0] + ap, self.bregma_axis[1] + ml
         return ap, ml
+
+    def _needle_map_point(self) -> tuple[float, float] | None:
+        """Return the displayed (ML, AP) needle position for the Injection map.
+
+        Bregma, Lambda, Anchor and API calibration remain defined by the drill
+        reference. Only the Injection-view marker receives this fixed AP/ML
+        offset; DV is deliberately not inferred because pipette lengths vary.
+        """
+        if self.bregma_axis is None:
+            return None
+        try:
+            drill_axis = tuple(self.controller.get_current_axis_position())
+            drill_bregma = self._axis_to_bregma(drill_axis)
+            needle_ap = drill_bregma[0] + NEEDLE_OFFSET_AP_MM
+            needle_ml = drill_bregma[1] + NEEDLE_OFFSET_ML_MM
+            display_ap, display_ml = self._project_map_position(needle_ap, needle_ml, "bregma")
+            return display_ml, display_ap
+        except Exception:
+            return None
 
     def _format_duration(self, seconds: float) -> str:
         total_seconds = max(0, int(round(seconds)))
