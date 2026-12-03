@@ -77,9 +77,10 @@ positions are converted to calibrated Axis targets; no native Bregma action occu
 Set Lambda records the current mechanical Axis position and its Bregma-relative
 coordinates. The planner records Bregma–Lambda distance, yaw and pitch in the
 session journal and exposes a reviewed AP/ML scaling suggestion in Go To (based
-on the nominal 4.5 mm cranial reference). Set Work stores an Axis position;
-Work returns to it. Home is not user-settable: it requests Axis AP 65, ML 5,
-DV 5 and clamps AP/ML/DV to the configured rail limits.
+on the nominal 4.5 mm cranial reference). Work is fixed at Bregma-relative
+AP 0, ML 0, DV -10 mm and requires Bregma to be defined. Home is not
+user-settable: it requests Axis AP 65, ML 5, DV 5 and clamps AP/ML/DV to the
+configured rail limits.
 
 The drill tip remains the reference for Bregma, Lambda, Anchor and calibration.
 The Injection map additionally displays a yellow needle marker using the fixed
@@ -185,8 +186,8 @@ their entire path and dose fit the configured travel ranges and available volume
 The dedicated network probe retains its independent experiment radius/command limits.
 
 Connecting conservatively clears tool references, captured surfaces and quick
-targets for reverification. Home/Work persist with identical Axis calibration,
-but are cleared when it changes or is unknown; verify clearance before using them.
+targets for reverification. Work remains the fixed Bregma-relative target;
+verify clearance before using it. Home is clamped to the current rail limits.
 Keyboard shortcuts and application preferences are stored under
 `%APPDATA%\Neurostar_Master\settings.json`. Live and simulation control
 profiles/state are separated under `%APPDATA%\Neurostar_Master\DirectUSB`,
@@ -195,7 +196,7 @@ existing settings and control files are copied from the former
 `Documents\Neurostar_Master\Configs` location only when the AppData copy is
 absent; the old files are left in place.
 Each mode has a dedicated `direct-control.json` for measured calibration, captured
-speed profile, travel ranges, Axis-zero fingerprint and Home/Work. Supported
+speed profile, travel ranges and Axis-zero fingerprint. Supported
 capabilities are enabled by default and have no enable checkboxes.
 These are separate from general `settings.json` and the live API motion journal
 `api-state.json`. Setup preferences save immediately; existing Home/Work metadata

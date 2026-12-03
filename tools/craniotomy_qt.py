@@ -1525,8 +1525,6 @@ class CraniotomyWindow(QMainWindow):
         set_lambda_btn.clicked.connect(self.set_lambda)
         self.set_anchor_btn = QPushButton("Set Anchor")
         self.set_anchor_btn.clicked.connect(self.set_anchor)
-        set_work_btn = QPushButton("Set Work")
-        set_work_btn.clicked.connect(lambda: self.set_persistent_axis_location("work"))
         self.set_relative_coordinates_btn = QPushButton("Set Relative Coordinates")
         self.set_relative_coordinates_btn.clicked.connect(self.set_relative_coordinates)
         self.at_anchor_btn = QPushButton("At Anchor")
@@ -1594,7 +1592,6 @@ class CraniotomyWindow(QMainWindow):
         header_layout.addWidget(set_bregma_local_btn)
         header_layout.addWidget(set_lambda_btn)
         header_layout.addWidget(self.set_anchor_btn)
-        header_layout.addWidget(set_work_btn)
         header_layout.addWidget(self.at_anchor_btn)
         header_layout.addWidget(QLabel("Go to:"))
         header_layout.addWidget(bregma_btn)
@@ -2378,17 +2375,14 @@ class CraniotomyWindow(QMainWindow):
         motion_grid.addWidget(apply_motion, 6, 0, 1, 3)
         options_layout.addWidget(motion_box)
         self._sync_direct_motion_options()
-        positions_box = QGroupBox("Work — mechanical Axis coordinates (Home is fixed at the rail limit)")
+        positions_box = QGroupBox("Work — fixed Bregma-relative position (Home is the rail limit)")
         positions_layout = QGridLayout(positions_box)
         self.home_axis_label = QLabel()
         self.work_axis_label = QLabel()
         self.home_axis_label.setText("Fixed mechanical Axis Home: AP 65, ML 5, DV 5 (clamped to rails)")
-        for row, (name, label) in enumerate((("work", self.work_axis_label),)):
-            button = QPushButton(f"Set {name.title()}")
-            button.setToolTip(f"Save the current mechanical Axis position as {name.title()} permanently.")
-            button.clicked.connect(lambda _checked=False, kind=name: self.set_persistent_axis_location(kind))
-            positions_layout.addWidget(button, row, 0)
-            positions_layout.addWidget(label, row, 1)
+        self.work_axis_label.setText("Bregma AP 0.000, ML 0.000, DV -10.000 mm")
+        self.work_axis_label.setToolTip("Work is fixed at Bregma-relative AP 0, ML 0, DV -10 mm.")
+        positions_layout.addWidget(self.work_axis_label, 0, 0, 1, 2)
         self._update_persistent_axis_location_labels()
         options_layout.addWidget(positions_box)
         round_options_box = QGroupBox("Craniotomy sequence")
@@ -4281,6 +4275,21 @@ class CraniotomyWindow(QMainWindow):
             return super().eventFilter(watched, event)
         key = event.key()
         combined_key = int(key) | event.modifiers().value
+        emergency_binding = self.syringe_key_bindings.get("stop_injection", int(Qt.Key.Key_Escape))
+        emergency_key = key == Qt.Key.Key_Escape or self._key_matches_binding(
+            emergency_binding, key, combined_key
+        )
+        drilling_active = (
+            (self.drill_thread is not None and self.drill_thread.is_alive())
+            or (self.single_hole_thread is not None and self.single_hole_thread.is_alive())
+        )
+        if emergency_key and (drilling_active or self._motion_is_active() or self._manual_syringe_queue_is_active()):
+            self.emergency_stop_all()
+            return True
+        if drilling_active and not emergency_key:
+            # During drilling, keyboard input is deliberately fail-closed:
+            # only the emergency key is accepted until the worker is idle.
+            return True
         if self.validation_move_active and key == Qt.Key.Key_Escape:
             if self.validation_move_cancel_callback is not None:
                 self.validation_move_cancel_callback()
@@ -5822,7 +5831,24 @@ class CraniotomyWindow(QMainWindow):
             QMessageBox.critical(self, "StereoDrive", str(exc))
 
     def goto_work(self) -> None:
-        self._goto_persistent_axis_location("work")
+        if self.bregma_axis is None:
+            QMessageBox.warning(
+                self,
+                "Work Position",
+                "Set Bregma before going to Work. Work is fixed at Bregma-relative "
+                "AP 0.000, ML 0.000, DV -10.000 mm.",
+            )
+            return
+        try:
+            target = self._bregma_to_axis((0.0, 0.0, -10.0))
+            if self._move_to_axis_position_with_progress(
+                target,
+                title="Moving to Work",
+                message="Moving to the fixed Bregma-relative Work position. Waiting for confirmed arrival…",
+            ):
+                self.set_status("Reached Work: Bregma AP 0.00, ML 0.00, DV -10.00 mm.")
+        except Exception as exc:
+            QMessageBox.critical(self, "StereoDrive", str(exc))
 
     def _goto_persistent_axis_location(self, name: str) -> None:
         target = getattr(self, f"{name}_axis")
@@ -5840,6 +5866,13 @@ class CraniotomyWindow(QMainWindow):
             QMessageBox.critical(self, "StereoDrive", str(exc))
 
     def set_persistent_axis_location(self, name: str) -> None:
+        if name == "work":
+            QMessageBox.information(
+                self,
+                "Work Position",
+                "Work is fixed at Bregma-relative AP 0.000, ML 0.000, DV -10.000 mm.",
+            )
+            return
         if not self._require_idle(f"Set {name.title()}"):
             return
         previous = getattr(self, f"{name}_axis")
@@ -6051,6 +6084,33 @@ class CraniotomyWindow(QMainWindow):
         ap = ap_box.value()
         ml = ml_box.value()
         dv = dv_box.value()
+        # Applying the cranial scale is operator-reviewed at the point of
+        # movement, rather than silently inferred from the dialog values.
+        if using_bregma and lambda_metrics:
+            scale_factor = lambda_metrics["distance_mm"] / 4.5 if lambda_metrics["distance_mm"] else 1.0
+            suggested_ap = ap * scale_factor
+            suggested_ml = ml * scale_factor
+            if not (math.isclose(ap, suggested_ap, abs_tol=0.0005) and
+                    math.isclose(ml, suggested_ml, abs_tol=0.0005)):
+                prompt = QMessageBox(dialog)
+                prompt.setWindowTitle("Cranial scale suggestion")
+                prompt.setText(
+                    f"The measured Bregma–Lambda distance suggests scaled coordinates:\n\n"
+                    f"Entered:   AP {ap:.3f}, ML {ml:.3f}, DV {dv:.3f} mm\n"
+                    f"Suggested: AP {suggested_ap:.3f}, ML {suggested_ml:.3f}, DV {dv:.3f} mm\n\n"
+                    "Which coordinates should be used?"
+                )
+                use_suggested = prompt.addButton("Use suggested", QMessageBox.AcceptRole)
+                use_entered = prompt.addButton("Use entered", QMessageBox.DestructiveRole)
+                cancel = prompt.addButton("Cancel", QMessageBox.RejectRole)
+                prompt.setDefaultButton(use_entered)
+                prompt.exec()
+                if prompt.clickedButton() is cancel:
+                    return
+                if prompt.clickedButton() is use_suggested:
+                    ap, ml = suggested_ap, suggested_ml
+                    ap_box.setValue(ap)
+                    ml_box.setValue(ml)
         if using_bregma:
             name = name_edit.text().strip()
             saved_location = self.named_locations.get(name) if name else None
@@ -10086,6 +10146,20 @@ class CraniotomyWindow(QMainWindow):
                     self.controller.stop_injectomate_motion()
                 except Exception as exc:
                     self.set_status(f"Syringe stop could not be confirmed: {exc}")
+
+    def emergency_stop_all(self) -> None:
+        """Stop every active workflow and switch drill power off if possible."""
+        self.event_log.write("emergency_stop.requested", operation_active=self._motion_is_active())
+        self.stop_motion()
+        try:
+            self.controller.set_drill_power(False)
+        except Exception as exc:
+            self.event_log.write(
+                "emergency_stop.drill_off_failed",
+                error_type=type(exc).__name__,
+                error=str(exc),
+            )
+        self.set_status("Emergency stop sent; all active work was cancelled.")
 
     def set_drill_completed_points(self, completed_points: int) -> None:
         self.drill_completed_points = completed_points
