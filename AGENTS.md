@@ -204,9 +204,11 @@ because pipette lengths vary. Keep the red drill marker in the craniotomy view
 and do not apply the needle offset to API targets or calibration.
 Session exports round displayed coordinates to 0.001 mm without changing the
 internal count-derived values. When an injection sequence starts, record its
-needle-tip AP/ML and requested injection DV (`validated surface DV + requested
-injection depth`) in the session journal; do not reconstruct completed
-injections from a plan alone.
+needle-tip AP/ML and requested local injection depth as DV in the session
+journal. Do not add the validated drill-surface DV: the brain surface varies
+across the craniotomy, so injection depth is measured locally at each site.
+Also record the Bregma Axis origin used at sequence start so the coordinate
+frame is auditable. Do not reconstruct completed injections from a plan alone.
 
 ### Timed pulses are not continuous rate control
 

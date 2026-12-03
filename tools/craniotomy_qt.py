@@ -3361,8 +3361,9 @@ class CraniotomyWindow(QMainWindow):
                         f"  Site {index}:",
                         "    Needle tip AP,ML (mm): "
                         f"({self._export_mm(record.get('needle_ap_mm'))}, {self._export_mm(record.get('needle_ml_mm'))})",
-                        f"    Injection DV (mm): {self._export_mm(record.get('injection_dv_mm'))}",
+                        f"    Injection DV (requested depth, mm): {self._export_mm(record.get('injection_dv_mm'))}",
                         f"    Drill-reference surface AP,ML,DV (mm): {self._export_mm_tuple(record.get('surface_bregma'))}",
+                        f"    Bregma Axis origin at injection AP,ML,DV (mm): {self._export_mm_tuple(record.get('bregma_axis_at_injection'))}",
                         f"    Requested injection depth (mm): {self._export_mm(record.get('requested_depth_mm'))}",
                         f"    Outcome: {record.get('outcome', 'requested')}",
                     ])
@@ -3379,8 +3380,27 @@ class CraniotomyWindow(QMainWindow):
 
     def _export_session_log(self) -> bool:
         path = self._session_log_path()
-        if not path.exists():
+        # An earlier export intentionally clears the crash-recovery journal.
+        # Rebuild it before showing the save dialog, but never offer an empty
+        # file for export (which could overwrite a useful prior export).
+        try:
+            needs_refresh = not path.exists() or path.stat().st_size == 0
+        except OSError:
+            needs_refresh = True
+        if needs_refresh:
             self._write_session_log()
+        try:
+            if not path.exists() or path.stat().st_size == 0:
+                QMessageBox.warning(
+                    self,
+                    "Export session",
+                    "There is no session data available to export yet. "
+                    "Set Bregma or record an injection before exporting.",
+                )
+                return False
+        except OSError as exc:
+            QMessageBox.warning(self, "Export session", f"Could not read the session journal.\n\n{exc}")
+            return False
         default_name = f"neurostar-animal-{self.animal_number or 'unknown'}-session.txt"
         destination, _ = QFileDialog.getSaveFileName(
             self, "Export surgery session", str(Path.home() / default_name), "Text files (*.txt)"
@@ -7346,14 +7366,24 @@ class CraniotomyWindow(QMainWindow):
         # converting the worker's copy to mechanical Axis coordinates.
         if start_site_offset == 0:
             self.injection_export_records = []
+        # Keep the defaults local as well as module constants so the export
+        # path remains usable in lightweight/headless test harnesses that
+        # extract GUI methods without importing the module globals.
+        needle_offset_ap = globals().get("NEEDLE_OFFSET_AP_MM", 5.0)
+        needle_offset_ml = globals().get("NEEDLE_OFFSET_ML_MM", 22.2)
         for relative, site in enumerate(sites):
             record = {
                 "site_number": start_site_offset + relative + 1,
                 "surface_bregma": (site.ap, site.ml, site.dv),
-                "needle_ap_mm": site.ap + NEEDLE_OFFSET_AP_MM,
-                "needle_ml_mm": site.ml + NEEDLE_OFFSET_ML_MM,
+                "needle_ap_mm": site.ap + needle_offset_ap,
+                "needle_ml_mm": site.ml + needle_offset_ml,
                 "requested_depth_mm": settings.injection_depth_mm,
-                "injection_dv_mm": None if site.dv is None else site.dv + settings.injection_depth_mm,
+                # Injection depth is measured from the local brain surface at
+                # this site. It is not a global Bregma-frame DV target: the
+                # surface varies across the craniotomy and is intentionally
+                # not added here.
+                "injection_dv_mm": settings.injection_depth_mm,
+                "bregma_axis_at_injection": self.bregma_axis,
                 "outcome": "requested",
             }
             self.injection_export_records = [

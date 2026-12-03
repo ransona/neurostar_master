@@ -98,7 +98,10 @@ centre and approaches 0.5 mm above it rather than relying on a stale Anchor.
 Exported coordinates are rounded to 0.001 mm for readability; internal count-
 derived values remain higher precision. Each started injection sequence records
 the needle-tip Bregma AP/ML using the fixed AP +5.0 mm / ML +22.2 mm offset and
-the requested injection DV (`surface DV + injection depth`).
+the requested local injection depth as DV. The drill-surface DV is retained
+only as context; it is not added because the brain surface is not planar. The
+Bregma Axis origin at sequence start is also recorded, so using **At Anchor**
+before an injection establishes the frame used by that injection's export.
 
 ## Features and limits
 
