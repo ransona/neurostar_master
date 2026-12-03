@@ -202,6 +202,11 @@ map may display a separate yellow needle marker at the fixed Bregma-relative
 offset AP +5.0 mm, ML +22.2 mm; needle DV is intentionally not inferred
 because pipette lengths vary. Keep the red drill marker in the craniotomy view
 and do not apply the needle offset to API targets or calibration.
+Session exports round displayed coordinates to 0.001 mm without changing the
+internal count-derived values. When an injection sequence starts, record its
+needle-tip AP/ML and requested injection DV (`validated surface DV + requested
+injection depth`) in the session journal; do not reconstruct completed
+injections from a plan alone.
 
 ### Timed pulses are not continuous rate control
 

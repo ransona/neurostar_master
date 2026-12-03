@@ -329,6 +329,7 @@ SYRINGE_MAX_NL = 4500.0
 # intentionally omitted: needle length varies by manufactured pipette.
 NEEDLE_OFFSET_AP_MM = 5.0
 NEEDLE_OFFSET_ML_MM = 22.2
+EXPORT_MM_DECIMALS = 3
 
 
 @dataclass
@@ -1200,6 +1201,7 @@ class CraniotomyWindow(QMainWindow):
         self.anchor_axis: tuple[float, float, float] | None = None
         self.anchor_bregma: tuple[float, float, float] | None = None
         self.injection_sites: list[InjectionSite] = []
+        self.injection_export_records: list[dict[str, object]] = []
         self.recent_injection_grid_configs: list[dict[str, object]] = []
         self.nudge_all_sites_active = False
         self._nudge_mode_saved_enabled: dict[QWidget, bool] | None = None
@@ -3304,6 +3306,28 @@ class CraniotomyWindow(QMainWindow):
             "pitch_deg": math.degrees(math.atan2(dz, horizontal)) if distance else 0.0,
         }
 
+    @staticmethod
+    def _export_mm(value: object) -> str:
+        if value is None:
+            return "(not set)"
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            return "(not set)"
+        return f"{number:.{EXPORT_MM_DECIMALS}f}"
+
+    @classmethod
+    def _export_mm_tuple(cls, value: object) -> str:
+        if value is None:
+            return "(not set)"
+        try:
+            values = tuple(value)
+        except TypeError:
+            return "(not set)"
+        if len(values) != 3:
+            return "(not set)"
+        return "(" + ", ".join(cls._export_mm(item) for item in values) + ")"
+
     def _write_session_log(self) -> None:
         """Persist current landmarks and geometry without touching export state."""
         path = self._session_log_path()
@@ -3314,19 +3338,34 @@ class CraniotomyWindow(QMainWindow):
                 "Neurostar surgery session (crash-recovery journal)",
                 f"Animal number: {self.animal_number or '(not assigned)'}",
                 "",
-                f"Bregma Axis AP,ML,DV (mm): {self.bregma_axis or '(not set)'}",
-                f"Lambda Bregma-relative AP,ML,DV (mm): {self.lambda_bregma or '(not set)' }",
-                f"Lambda Axis AP,ML,DV (mm): {self.lambda_axis or '(not set)' }",
-                f"Anchor Bregma-relative AP,ML,DV (mm): {self.anchor_bregma or '(not set)' }",
-                f"Craniotomy centre Bregma AP,ML,DV (mm): ({self.mid_ap.value():.4f}, {self.mid_ml.value():.4f}, {self.craniotomy_center_dv if self.craniotomy_center_dv is not None else '(not set)'})",
+                f"Bregma Axis AP,ML,DV (mm): {self._export_mm_tuple(self.bregma_axis)}",
+                f"Lambda Bregma-relative AP,ML,DV (mm): {self._export_mm_tuple(self.lambda_bregma)}",
+                f"Lambda Axis AP,ML,DV (mm): {self._export_mm_tuple(self.lambda_axis)}",
+                f"Anchor Bregma-relative AP,ML,DV (mm): {self._export_mm_tuple(self.anchor_bregma)}",
+                "Craniotomy centre Bregma AP,ML,DV (mm): "
+                f"({self._export_mm(self.mid_ap.value())}, {self._export_mm(self.mid_ml.value())}, "
+                f"{self._export_mm(self.craniotomy_center_dv)})",
             ]
             if metrics:
                 lines.extend([
                     "",
-                    f"Bregma-Lambda distance (mm): {metrics['distance_mm']:.6f}",
-                    f"Cranium yaw/orientation (deg): {metrics['yaw_deg']:.6f}",
-                    f"Cranium pitch/tilt (deg): {metrics['pitch_deg']:.6f}",
+                    f"Bregma-Lambda distance (mm): {self._export_mm(metrics['distance_mm'])}",
+                    f"Cranium yaw/orientation (deg): {metrics['yaw_deg']:.3f}",
+                    f"Cranium pitch/tilt (deg): {metrics['pitch_deg']:.3f}",
                 ])
+            if self.injection_export_records:
+                lines.extend(["", "Injection needle coordinates (Bregma frame):"])
+                for record in self.injection_export_records:
+                    index = record.get("site_number", "?")
+                    lines.extend([
+                        f"  Site {index}:",
+                        "    Needle tip AP,ML (mm): "
+                        f"({self._export_mm(record.get('needle_ap_mm'))}, {self._export_mm(record.get('needle_ml_mm'))})",
+                        f"    Injection DV (mm): {self._export_mm(record.get('injection_dv_mm'))}",
+                        f"    Drill-reference surface AP,ML,DV (mm): {self._export_mm_tuple(record.get('surface_bregma'))}",
+                        f"    Requested injection depth (mm): {self._export_mm(record.get('requested_depth_mm'))}",
+                        f"    Outcome: {record.get('outcome', 'requested')}",
+                    ])
             lines.extend([
                 "",
                 "This journal is retained until the operator explicitly exports it.",
@@ -3418,6 +3457,7 @@ class CraniotomyWindow(QMainWindow):
                 {"ap": site.ap, "ml": site.ml, "dv": site.dv, "generated": site.generated}
                 for site in self.injection_sites
             ],
+            "injection_export_records": self.injection_export_records,
             "quick_locations": {
                 name: {"ap": location.ap, "ml": location.ml, "dv": location.dv, "coordinate_system": location.coordinate_system}
                 for name, location in self.quick_locations.items()
@@ -3556,6 +3596,7 @@ class CraniotomyWindow(QMainWindow):
         self.lambda_axis = None
         self.lambda_bregma = None
         self.animal_number = None
+        self.injection_export_records = []
         self.coordinate_mode = "axis"
         self.update_coordinate_mode_buttons()
         self.top_view.set_coordinate_mode_bregma(False)
@@ -3655,6 +3696,10 @@ class CraniotomyWindow(QMainWindow):
                     dv=None if raw_site.get("dv") is None else float(raw_site["dv"]),
                     generated=bool(raw_site.get("generated", False)),
                 ))
+        raw_injection_records = payload.get("injection_export_records", [])
+        self.injection_export_records = [
+            record for record in raw_injection_records if isinstance(record, dict)
+        ] if isinstance(raw_injection_records, list) else []
         self.quick_locations = {}
         raw_locations = payload.get("quick_locations")
         if isinstance(raw_locations, dict):
@@ -7297,6 +7342,26 @@ class CraniotomyWindow(QMainWindow):
         if not getattr(self.controller, "supports_injection_protocol", True):
             raise StereoDriveError("Calibrated pulsed workflows are not enabled; no movements were requested.")
         self._require_project_coordinates("injection_sites")
+        # Preserve the user-facing Bregma-frame injection coordinates before
+        # converting the worker's copy to mechanical Axis coordinates.
+        if start_site_offset == 0:
+            self.injection_export_records = []
+        for relative, site in enumerate(sites):
+            record = {
+                "site_number": start_site_offset + relative + 1,
+                "surface_bregma": (site.ap, site.ml, site.dv),
+                "needle_ap_mm": site.ap + NEEDLE_OFFSET_AP_MM,
+                "needle_ml_mm": site.ml + NEEDLE_OFFSET_ML_MM,
+                "requested_depth_mm": settings.injection_depth_mm,
+                "injection_dv_mm": None if site.dv is None else site.dv + settings.injection_depth_mm,
+                "outcome": "requested",
+            }
+            self.injection_export_records = [
+                old for old in self.injection_export_records
+                if old.get("site_number") != record["site_number"]
+            ]
+            self.injection_export_records.append(record)
+        self._write_session_log()
         # Saved sites stay GUI-Bregma-relative; workers receive frozen Axis targets.
         sites = [InjectionSite(*self._bregma_to_axis((site.ap, site.ml, site.dv)), generated=site.generated)
                  for site in sites]
@@ -8045,6 +8110,9 @@ class CraniotomyWindow(QMainWindow):
 
     def finish_injection(self, message: str) -> None:
         self.event_log.write("injection.sequence_finished", outcome=message)
+        for record in self.injection_export_records:
+            record["outcome"] = message
+        self._write_session_log()
         self.set_injection_sequence_controls_active(False)
         self.set_active_sequence_step(-1)
         self.set_active_injection_site(-1)

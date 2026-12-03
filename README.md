@@ -95,6 +95,10 @@ asks for an animal number for the export filename. Closing with a live journal
 offers **Export and finish**, **Keep session**, or **Cancel close**. Craniotomy
 Set Center now records DV as well; generated seed positioning uses the recorded
 centre and approaches 0.5 mm above it rather than relying on a stale Anchor.
+Exported coordinates are rounded to 0.001 mm for readability; internal count-
+derived values remain higher precision. Each started injection sequence records
+the needle-tip Bregma AP/ML using the fixed AP +5.0 mm / ML +22.2 mm offset and
+the requested injection DV (`surface DV + injection depth`).
 
 ## Features and limits
 
