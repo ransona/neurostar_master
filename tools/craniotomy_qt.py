@@ -328,7 +328,8 @@ SYRINGE_MAX_NL = 4500.0
 # reference, expressed in the planner's Bregma coordinate frame.  DV is
 # intentionally omitted: needle length varies by manufactured pipette.
 NEEDLE_OFFSET_AP_MM = 5.0
-NEEDLE_OFFSET_ML_MM = 22.2
+NEEDLE_OFFSET_ML_MM = 21.7
+NOMINAL_BREGMA_LAMBDA_MM = 4.5
 EXPORT_MM_DECIMALS = 3
 
 
@@ -1199,10 +1200,16 @@ class CraniotomyWindow(QMainWindow):
         self._direct_control_settings_loaded = False
         self._cancelled_nudge_direction: tuple[str, bool] | None = None
         self.bregma_axis: tuple[float, float, float] | None = None
+        self.bregma_yaw_deg = 0.0
         self.anchor_axis: tuple[float, float, float] | None = None
         self.anchor_bregma: tuple[float, float, float] | None = None
+        self.anchor2_axis: tuple[float, float, float] | None = None
+        self.anchor2_bregma: tuple[float, float, float] | None = None
+        self.anchor_reference_axis: tuple[float, float, float] | None = None
+        self.anchor2_reference_axis: tuple[float, float, float] | None = None
         self.injection_sites: list[InjectionSite] = []
         self.injection_export_records: list[dict[str, object]] = []
+        self._active_injection_record_start = 0
         self.recent_injection_grid_configs: list[dict[str, object]] = []
         self.nudge_all_sites_active = False
         self._nudge_mode_saved_enabled: dict[QWidget, bool] | None = None
@@ -1571,12 +1578,16 @@ class CraniotomyWindow(QMainWindow):
         set_bregma_local_btn.clicked.connect(self.set_local_bregma)
         set_lambda_btn = QPushButton("Set Lambda")
         set_lambda_btn.clicked.connect(self.set_lambda)
-        self.set_anchor_btn = QPushButton("Set Anchor")
-        self.set_anchor_btn.clicked.connect(self.set_anchor)
+        self.set_anchor_btn = QPushButton("Set Anchor 1")
+        self.set_anchor_btn.clicked.connect(lambda: self.set_anchor(1))
+        self.set_anchor2_btn = QPushButton("Set Anchor 2")
+        self.set_anchor2_btn.clicked.connect(lambda: self.set_anchor(2))
         self.set_relative_coordinates_btn = QPushButton("Set Relative Coordinates")
         self.set_relative_coordinates_btn.clicked.connect(self.set_relative_coordinates)
-        self.at_anchor_btn = QPushButton("At Anchor")
-        self.at_anchor_btn.clicked.connect(self.at_anchor)
+        self.at_anchor_btn = QPushButton("At Anchor 1")
+        self.at_anchor_btn.clicked.connect(lambda: self.at_anchor(1))
+        self.at_anchor2_btn = QPushButton("At Anchor 2")
+        self.at_anchor2_btn.clicked.connect(lambda: self.at_anchor(2))
         self.axis_mode_btn = QPushButton("Axis")
         self.bregma_mode_btn = QPushButton("Bregma")
         self.axis_mode_btn.clicked.connect(lambda: self.set_coordinate_mode("axis"))
@@ -1641,7 +1652,9 @@ class CraniotomyWindow(QMainWindow):
         header_layout.addWidget(set_bregma_local_btn)
         header_layout.addWidget(set_lambda_btn)
         header_layout.addWidget(self.set_anchor_btn)
+        header_layout.addWidget(self.set_anchor2_btn)
         header_layout.addWidget(self.at_anchor_btn)
+        header_layout.addWidget(self.at_anchor2_btn)
         header_layout.addWidget(QLabel("Go to:"))
         header_layout.addWidget(bregma_btn)
         header_layout.addWidget(home_btn)
@@ -3350,7 +3363,10 @@ class CraniotomyWindow(QMainWindow):
         distance = math.sqrt(dx * dx + dy * dy + dz * dz)
         return {
             "distance_mm": distance,
-            "yaw_deg": math.degrees(math.atan2(dy, dx)) if horizontal or dx else 0.0,
+            # Yaw is deviation from the expected posterior AP direction
+            # (Bregma -> Lambda, i.e. negative AP), so a square animal with
+            # Lambda directly posterior reports approximately 0 degrees.
+            "yaw_deg": math.degrees(math.atan2(dy, -dx)) if horizontal or dx else 0.0,
             "pitch_deg": math.degrees(math.atan2(dz, horizontal)) if distance else 0.0,
         }
 
@@ -3389,7 +3405,8 @@ class CraniotomyWindow(QMainWindow):
                 f"Bregma Axis AP,ML,DV (mm): {self._export_mm_tuple(self.bregma_axis)}",
                 f"Lambda Bregma-relative AP,ML,DV (mm): {self._export_mm_tuple(self.lambda_bregma)}",
                 f"Lambda Axis AP,ML,DV (mm): {self._export_mm_tuple(self.lambda_axis)}",
-                f"Anchor Bregma-relative AP,ML,DV (mm): {self._export_mm_tuple(self.anchor_bregma)}",
+                f"Anchor 1 Bregma-relative AP,ML,DV (mm): {self._export_mm_tuple(self.anchor_bregma)}",
+                f"Anchor 2 Bregma-relative AP,ML,DV (mm): {self._export_mm_tuple(self.anchor2_bregma)}",
                 "Craniotomy centre Bregma AP,ML,DV (mm): "
                 f"({self._export_mm(self.mid_ap.value())}, {self._export_mm(self.mid_ml.value())}, "
                 f"{self._export_mm(self.craniotomy_center_dv)})",
@@ -3398,7 +3415,8 @@ class CraniotomyWindow(QMainWindow):
                 lines.extend([
                     "",
                     f"Bregma-Lambda distance (mm): {self._export_mm(metrics['distance_mm'])}",
-                    f"Cranium yaw/orientation (deg): {metrics['yaw_deg']:.3f}",
+                    f"Nominal Bregma-Lambda reference used for scaling (mm): {NOMINAL_BREGMA_LAMBDA_MM:.1f}",
+                    f"Cranium yaw/orientation relative to posterior AP axis (deg): {metrics['yaw_deg']:.3f}",
                     f"Cranium pitch/tilt (deg): {metrics['pitch_deg']:.3f}",
                 ])
             if self.injection_export_records:
@@ -3484,7 +3502,11 @@ class CraniotomyWindow(QMainWindow):
             "injection_sites_coordinate_system": self.injection_sites_coordinate_system,
             "coordinate_mode": self.coordinate_mode,
             "bregma_axis": self.bregma_axis,
+            "bregma_yaw_deg": self.bregma_yaw_deg,
             "anchor_bregma": self.anchor_bregma,
+            "anchor2_bregma": self.anchor2_bregma,
+            "anchor_reference_axis": self.anchor_reference_axis,
+            "anchor2_reference_axis": self.anchor2_reference_axis,
             "lambda_axis": self.lambda_axis,
             "lambda_bregma": self.lambda_bregma,
             "animal_number": self.animal_number,
@@ -3569,10 +3591,33 @@ class CraniotomyWindow(QMainWindow):
         """Derive the transient Axis anchor from the saved Bregma-relative location."""
         if self.bregma_axis is None or self.anchor_bregma is None:
             self.anchor_axis = None
+        else:
+            self.anchor_axis = tuple(
+                self.bregma_axis[index] + self.anchor_bregma[index] for index in range(3)
+            )
+        if self.bregma_axis is None or self.anchor2_bregma is None:
+            self.anchor2_axis = None
+        else:
+            self.anchor2_axis = tuple(
+                self.bregma_axis[index] + self.anchor2_bregma[index] for index in range(3)
+            )
+
+    def _apply_two_anchor_registration(self) -> None:
+        """Update planar yaw and Bregma translation from two reacquired anchors."""
+        if not (self.anchor_bregma and self.anchor2_bregma and
+                self.anchor_reference_axis and self.anchor2_reference_axis):
             return
-        self.anchor_axis = tuple(
-            self.bregma_axis[index] + self.anchor_bregma[index] for index in range(3)
-        )
+        p1, p2 = self.anchor_bregma, self.anchor2_bregma
+        q1, q2 = self.anchor_reference_axis, self.anchor2_reference_axis
+        px, py = p2[0] - p1[0], p2[1] - p1[1]
+        qx, qy = q2[0] - q1[0], q2[1] - q1[1]
+        if math.hypot(px, py) < 1e-6 or math.hypot(qx, qy) < 1e-6:
+            return
+        self.bregma_yaw_deg = math.degrees(math.atan2(px * qy - py * qx, px * qx + py * qy))
+        theta = math.radians(self.bregma_yaw_deg)
+        rp1 = (p1[0] * math.cos(theta) - p1[1] * math.sin(theta),
+               p1[0] * math.sin(theta) + p1[1] * math.cos(theta))
+        self.bregma_axis = (q1[0] - rp1[0], q1[1] - rp1[1], q1[2] - p1[2])
 
     def _offer_project_session_restore(self) -> None:
         path = self._project_session_path()
@@ -3659,8 +3704,13 @@ class CraniotomyWindow(QMainWindow):
                 self.update_coordinate_mode_buttons()
                 return
         self.bregma_axis = None
+        self.bregma_yaw_deg = 0.0
         self.anchor_axis = None
         self.anchor_bregma = None
+        self.anchor2_axis = None
+        self.anchor2_bregma = None
+        self.anchor_reference_axis = None
+        self.anchor2_reference_axis = None
         self.lambda_axis = None
         self.lambda_bregma = None
         self.animal_number = None
@@ -3703,6 +3753,7 @@ class CraniotomyWindow(QMainWindow):
         if isinstance(injection_config, dict):
             self._apply_injection_config_dict(injection_config)
         self.bregma_axis = self._session_axis(payload.get("bregma_axis"))
+        self.bregma_yaw_deg = float(payload.get("bregma_yaw_deg", 0.0))
         self.lambda_axis = self._session_axis(payload.get("lambda_axis"))
         self.lambda_bregma = self._session_axis(payload.get("lambda_bregma"))
         animal_number = payload.get("animal_number")
@@ -3711,9 +3762,14 @@ class CraniotomyWindow(QMainWindow):
         self.craniotomy_coordinate_system = str(payload.get("craniotomy_coordinate_system", "unknown" if payload.get("seeds") or payload.get("trajectory") else "bregma"))
         self.injection_sites_coordinate_system = str(payload.get("injection_sites_coordinate_system", "unknown" if payload.get("injection_sites") else "bregma"))
         project_anchor_bregma = self._session_axis(payload.get("anchor_bregma"))
+        project_anchor2_bregma = self._session_axis(payload.get("anchor2_bregma"))
+        self.anchor_reference_axis = self._session_axis(payload.get("anchor_reference_axis"))
+        self.anchor2_reference_axis = self._session_axis(payload.get("anchor2_reference_axis"))
         legacy_anchor_axis = self._session_axis(payload.get("anchor_axis"))
         if project_anchor_bregma is not None:
             self.anchor_bregma = project_anchor_bregma
+        if project_anchor2_bregma is not None:
+            self.anchor2_bregma = project_anchor2_bregma
         elif self.anchor_bregma is None and legacy_anchor_axis is not None and self.bregma_axis is not None:
             self.anchor_bregma = tuple(legacy_anchor_axis[i] - self.bregma_axis[i] for i in range(3))
         self._sync_anchor_axis_from_bregma()
@@ -3834,7 +3890,11 @@ class CraniotomyWindow(QMainWindow):
             "syringe_keys": {name: bindings[name] for name in self.syringe_key_bindings if name in bindings},
             "coordinate_mode": self.coordinate_mode,
             "bregma_axis": self.bregma_axis,
+            "bregma_yaw_deg": self.bregma_yaw_deg,
             "anchor_bregma": self.anchor_bregma,
+            "anchor2_bregma": self.anchor2_bregma,
+            "anchor_reference_axis": self.anchor_reference_axis,
+            "anchor2_reference_axis": self.anchor2_reference_axis,
             "lambda_axis": self.lambda_axis,
             "lambda_bregma": self.lambda_bregma,
             "animal_number": self.animal_number,
@@ -3907,10 +3967,16 @@ class CraniotomyWindow(QMainWindow):
             mode = payload.get("coordinate_mode")
             if mode in {"axis", "bregma"}:
                 self.coordinate_mode = mode
-            for name in ("bregma_axis", "anchor_bregma"):
+            for name in ("bregma_axis", "anchor_bregma", "anchor2_bregma"):
                 value = payload.get(name)
                 if isinstance(value, list) and len(value) == 3:
                     setattr(self, name, tuple(float(item) for item in value))
+            self.anchor_reference_axis = self._session_axis(payload.get("anchor_reference_axis"))
+            self.anchor2_reference_axis = self._session_axis(payload.get("anchor2_reference_axis"))
+            try:
+                self.bregma_yaw_deg = float(payload.get("bregma_yaw_deg", 0.0))
+            except (TypeError, ValueError):
+                self.bregma_yaw_deg = 0.0
             legacy_anchor_axis = self._session_axis(payload.get("anchor_axis"))
             if self.anchor_bregma is None and legacy_anchor_axis is not None and self.bregma_axis is not None:
                 self.anchor_bregma = tuple(legacy_anchor_axis[i] - self.bregma_axis[i] for i in range(3))
@@ -5423,12 +5489,19 @@ class CraniotomyWindow(QMainWindow):
         inactive = ""
         self.axis_mode_btn.setStyleSheet(active if self.coordinate_mode == "axis" else inactive)
         self.bregma_mode_btn.setStyleSheet(active if self.coordinate_mode == "bregma" else inactive)
+        anchors_ready = self.bregma_axis is not None and self.lambda_axis is not None and self.craniotomy_center_dv is not None
         if hasattr(self, "set_anchor_btn"):
-            self.set_anchor_btn.setEnabled(self.bregma_axis is not None)
+            self.set_anchor_btn.setEnabled(anchors_ready)
+        if hasattr(self, "set_anchor2_btn"):
+            self.set_anchor2_btn.setEnabled(anchors_ready)
         if hasattr(self, "at_anchor_btn"):
             self.at_anchor_btn.setEnabled(
-                self.bregma_axis is not None
+                anchors_ready
                 and self.anchor_bregma is not None
+            )
+        if hasattr(self, "at_anchor2_btn"):
+            self.at_anchor2_btn.setEnabled(
+                anchors_ready and self.anchor2_bregma is not None
             )
         if hasattr(self, "set_relative_coordinates_btn"):
             self.set_relative_coordinates_btn.setEnabled(True)
@@ -5450,12 +5523,25 @@ class CraniotomyWindow(QMainWindow):
     def _axis_to_bregma(self, axis_position: tuple[float, float, float]) -> tuple[float, float, float]:
         if self.bregma_axis is None:
             raise StereoDriveError("GUI Bregma has not been set.")
-        return tuple(axis_position[index] - self.bregma_axis[index] for index in range(3))
+        dx = axis_position[0] - self.bregma_axis[0]
+        dy = axis_position[1] - self.bregma_axis[1]
+        theta = math.radians(self.bregma_yaw_deg)
+        return (
+            dx * math.cos(theta) + dy * math.sin(theta),
+            -dx * math.sin(theta) + dy * math.cos(theta),
+            axis_position[2] - self.bregma_axis[2],
+        )
 
     def _bregma_to_axis(self, bregma_position: tuple[float, float, float]) -> tuple[float, float, float]:
         if self.bregma_axis is None:
             raise StereoDriveError("GUI Bregma has not been set.")
-        position = tuple(self.bregma_axis[index] + bregma_position[index] for index in range(3))
+        theta = math.radians(self.bregma_yaw_deg)
+        rotated = (
+            bregma_position[0] * math.cos(theta) - bregma_position[1] * math.sin(theta),
+            bregma_position[0] * math.sin(theta) + bregma_position[1] * math.cos(theta),
+            bregma_position[2],
+        )
+        position = tuple(self.bregma_axis[index] + rotated[index] for index in range(3))
         if not all(math.isfinite(value) for value in position):
             raise StereoDriveError("Movement coordinates must be finite numbers.")
         return position
@@ -5553,8 +5639,13 @@ class CraniotomyWindow(QMainWindow):
             # Bregma reference. Preserve the mechanical Axis values and use
             # the current position only as this application's local origin.
             self.bregma_axis = self.controller.get_current_axis_position()
+            self.bregma_yaw_deg = 0.0
             self.anchor_axis = None
             self.anchor_bregma = None
+            self.anchor2_axis = None
+            self.anchor2_bregma = None
+            self.anchor_reference_axis = None
+            self.anchor2_reference_axis = None
             self.coordinate_mode = "bregma"
             self.update_coordinate_mode_buttons()
             self.top_view.set_coordinate_mode_bregma(True)
@@ -5562,24 +5653,29 @@ class CraniotomyWindow(QMainWindow):
             self._save_general_settings()
             self.refresh_live_position()
             self._zoom_craniotomy_to_mid_range()
-            self.set_status("GUI Bregma set at the current Axis position; any previous anchor was cleared.")
-            response = QMessageBox.question(
-                self,
-                "Set Anchor?",
-                "Would you like to set an anchor now?",
-                QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.No,
-            )
-            if response == QMessageBox.Yes:
-                self.open_anchor_setup_dialog()
+            self.set_status("GUI Bregma set; now define Lambda, the surgery midpoint, and both anchors.")
+            if QMessageBox.question(self, "Set Lambda", "Set the physical Lambda point now?", QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) != QMessageBox.Yes:
+                return
+            self.set_lambda()
+            if self.lambda_axis is None:
+                return
+            if QMessageBox.question(self, "Set Surgery Midpoint", "Set the physical craniotomy midpoint now?", QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) != QMessageBox.Yes:
+                return
+            self.set_craniotomy_center()
+            if self.craniotomy_center_dv is None:
+                return
+            if QMessageBox.question(self, "Set Anchor 1", "Set the first physical anchor point now?", QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) == QMessageBox.Yes:
+                self.open_anchor_setup_dialog(1)
+            if QMessageBox.question(self, "Set Anchor 2", "Set the second physical anchor point now?", QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) == QMessageBox.Yes:
+                self.open_anchor_setup_dialog(2)
         except Exception as exc:
             QMessageBox.critical(self, "Bregma Coordinates", str(exc))
 
-    def open_anchor_setup_dialog(self) -> None:
+    def open_anchor_setup_dialog(self, anchor_index: int = 1) -> None:
         if not self._require_idle("Set Anchor"):
             return
         dialog = QDialog(self)
-        dialog.setWindowTitle("Set Anchor")
+        dialog.setWindowTitle(f"Set Anchor {anchor_index}")
         dialog.setProperty("allow_motor_shortcuts", True)
         dialog.setProperty("anchor_setup_dialog", True)
         layout = QVBoxLayout(dialog)
@@ -5590,7 +5686,7 @@ class CraniotomyWindow(QMainWindow):
         layout.addWidget(instructions)
 
         button_row = QHBoxLayout()
-        set_anchor_button = QPushButton("Set Current Position as Anchor")
+        set_anchor_button = QPushButton(f"Set Current Position as Anchor {anchor_index}")
         goto_button = QPushButton("Go to Saved Location")
         cancel_button = QPushButton("Cancel")
         button_row.addWidget(set_anchor_button)
@@ -5599,7 +5695,7 @@ class CraniotomyWindow(QMainWindow):
         layout.addLayout(button_row)
 
         def record_anchor() -> None:
-            if self._record_current_anchor():
+            if self._record_current_anchor(anchor_index):
                 dialog.accept()
 
         set_anchor_button.clicked.connect(record_anchor)
@@ -5672,15 +5768,21 @@ class CraniotomyWindow(QMainWindow):
         try:
             current_axis = tuple(self.controller.get_current_axis_position())
             preserved_anchor_bregma = self.anchor_bregma
+            preserved_anchor2_bregma = self.anchor2_bregma
             if preserved_anchor_bregma is None and self.anchor_axis is not None and self.bregma_axis is not None:
                 preserved_anchor_bregma = self._axis_to_bregma(self.anchor_axis)
             self.bregma_axis = tuple(current_axis[index] - requested[index] for index in range(3))
+            self.bregma_yaw_deg = 0.0
+            self.anchor_reference_axis = None
+            self.anchor2_reference_axis = None
             # Lambda is defined relative to this GUI origin; a new Bregma
             # makes the prior Lambda measurement invalid until re-recorded.
             self.lambda_axis = None
             self.lambda_bregma = None
             if preserved_anchor_bregma is not None:
                 self.anchor_bregma = tuple(preserved_anchor_bregma)
+            if preserved_anchor2_bregma is not None:
+                self.anchor2_bregma = tuple(preserved_anchor2_bregma)
             self._sync_anchor_axis_from_bregma()
             self.coordinate_mode = "bregma"
             self.update_coordinate_mode_buttons()
@@ -5697,20 +5799,22 @@ class CraniotomyWindow(QMainWindow):
         except Exception as exc:
             QMessageBox.critical(self, "Set Relative Coordinates", str(exc))
 
-    def set_anchor(self) -> None:
+    def set_anchor(self, anchor_index: int = 1) -> None:
+        if self.lambda_axis is None or self.craniotomy_center_dv is None:
+            QMessageBox.warning(self, "Set Anchor", "Set Lambda and the surgery midpoint before setting anchors.")
+            return
         if not self._require_idle("Set Anchor"):
             return
         response = QMessageBox.warning(
             self,
             "Confirm Set Anchor",
-            "Store the current physical position as the anchor? "
-            "This replaces any existing anchor.",
+            f"Store the current physical position as Anchor {anchor_index}? This replaces the selected anchor.",
             QMessageBox.Yes | QMessageBox.Cancel,
             QMessageBox.Cancel,
         )
         if response != QMessageBox.Yes:
             return
-        self._record_current_anchor()
+        self._record_current_anchor(anchor_index)
 
     def set_lambda(self) -> None:
         if not self._require_idle("Set Lambda"):
@@ -5742,7 +5846,7 @@ class CraniotomyWindow(QMainWindow):
         except Exception as exc:
             QMessageBox.critical(self, "Set Lambda", str(exc))
 
-    def _record_current_anchor(self) -> bool:
+    def _record_current_anchor(self, anchor_index: int = 1) -> bool:
         try:
             if self.bregma_axis is None:
                 raise StereoDriveError("Set GUI Bregma before setting an anchor.")
@@ -5750,14 +5854,20 @@ class CraniotomyWindow(QMainWindow):
                 self,
                 "Confirm Anchor Position",
                 "Confirm that the tool is touching the intended point in the dorsal-ventral (DV) direction. "
-                "Store this position as the anchor?",
+                f"Store this position as Anchor {anchor_index}?",
                 QMessageBox.Yes | QMessageBox.Cancel,
                 QMessageBox.Cancel,
             )
             if response != QMessageBox.Yes:
                 return False
             current_axis = self.controller.get_current_axis_position()
-            self.anchor_bregma = self._axis_to_bregma(current_axis)
+            anchor_bregma = self._axis_to_bregma(current_axis)
+            if anchor_index == 2:
+                self.anchor2_bregma = anchor_bregma
+                self.anchor2_reference_axis = tuple(current_axis)
+            else:
+                self.anchor_bregma = anchor_bregma
+                self.anchor_reference_axis = tuple(current_axis)
             self._sync_anchor_axis_from_bregma()
             self.update_coordinate_mode_buttons()
             self._save_general_settings()
@@ -5765,23 +5875,24 @@ class CraniotomyWindow(QMainWindow):
             self._write_session_log()
             self._zoom_craniotomy_to_mid_range()
             self.set_status(
-                f"Anchor set at Bregma [{self.anchor_bregma[0]:.2f}, {self.anchor_bregma[1]:.2f}, {self.anchor_bregma[2]:.2f}]."
+                f"Anchor {anchor_index} set at Bregma [{anchor_bregma[0]:.2f}, {anchor_bregma[1]:.2f}, {anchor_bregma[2]:.2f}]."
             )
             return True
         except Exception as exc:
             QMessageBox.critical(self, "Anchor", str(exc))
             return False
 
-    def at_anchor(self) -> None:
+    def at_anchor(self, anchor_index: int = 1) -> None:
         if not self._require_idle("At Anchor"):
             return
         try:
-            if self.bregma_axis is None or self.anchor_bregma is None:
-                raise StereoDriveError("Set Bregma and Set Anchor before using At Anchor.")
+            anchor_bregma = self.anchor2_bregma if anchor_index == 2 else self.anchor_bregma
+            if self.bregma_axis is None or anchor_bregma is None:
+                raise StereoDriveError(f"Set Bregma and Set Anchor {anchor_index} before using At Anchor.")
             response = QMessageBox.warning(
                 self,
-                "Recalibrate Bregma from Anchor?",
-                "This recalibrates the GUI Bregma origin using the current position and the stored anchor. "
+                f"Recalibrate Bregma from Anchor {anchor_index}?",
+                f"This recalibrates the GUI Bregma origin using the current position and Anchor {anchor_index}. "
                 "The craniotomy, injection-site, and position displays will update to the recalibrated Bregma coordinates.",
                 QMessageBox.Yes | QMessageBox.Cancel,
                 QMessageBox.Cancel,
@@ -5789,9 +5900,16 @@ class CraniotomyWindow(QMainWindow):
             if response != QMessageBox.Yes:
                 return
             current_anchor_axis = self.controller.get_current_axis_position()
-            self.bregma_axis = tuple(
-                current_anchor_axis[index] - self.anchor_bregma[index] for index in range(3)
-            )
+            if anchor_index == 2:
+                self.anchor2_reference_axis = tuple(current_anchor_axis)
+            else:
+                self.anchor_reference_axis = tuple(current_anchor_axis)
+            if self.anchor_bregma and self.anchor2_bregma and self.anchor_reference_axis and self.anchor2_reference_axis:
+                self._apply_two_anchor_registration()
+            else:
+                self.bregma_axis = tuple(
+                    current_anchor_axis[index] - anchor_bregma[index] for index in range(3)
+                )
             self._sync_anchor_axis_from_bregma()
             self.coordinate_mode = "bregma"
             self.update_coordinate_mode_buttons()
@@ -5804,7 +5922,7 @@ class CraniotomyWindow(QMainWindow):
             self.current_dv_label.setText(f"{current_dv:.2f}")
             self.refresh_injection_sites_list()
             self._zoom_craniotomy_to_mid_range(current_point=(current_ml, current_ap))
-            self.set_status("Bregma recalibrated from the current anchor position.")
+            self.set_status(f"Bregma recalibrated from Anchor {anchor_index}.")
         except Exception as exc:
             QMessageBox.critical(self, "At Anchor", str(exc))
 
@@ -5994,14 +6112,15 @@ class CraniotomyWindow(QMainWindow):
         scale_btn = QPushButton("Apply AP/ML cranial-scale suggestion")
         scale_btn.setEnabled(bool(lambda_metrics))
         if lambda_metrics:
-            # 4.5 mm is the planner's nominal adult Bregma–Lambda reference;
+            # The nominal adult mouse Bregma–Lambda reference is an explicit
+            # 4.5 mm planning constant, not a measurement of this animal;
             # the measured distance is shown so the operator can review the
             # scale before applying it to an entered Bregma target.
-            scale_factor = lambda_metrics["distance_mm"] / 4.5 if lambda_metrics["distance_mm"] else 1.0
+            scale_factor = lambda_metrics["distance_mm"] / NOMINAL_BREGMA_LAMBDA_MM if lambda_metrics["distance_mm"] else 1.0
             scale_label.setText(
                 f"Bregma–Lambda {lambda_metrics['distance_mm']:.3f} mm; "
                 f"yaw {lambda_metrics['yaw_deg']:.2f}°, pitch {lambda_metrics['pitch_deg']:.2f}°. "
-                f"Suggested AP/ML scale ×{scale_factor:.4f} (nominal 4.5 mm)."
+                f"Suggested AP/ML scale ×{scale_factor:.4f} (nominal {NOMINAL_BREGMA_LAMBDA_MM:.1f} mm)."
             )
             scale_btn.clicked.connect(lambda: (ap_box.setValue(ap_box.value() * scale_factor), ml_box.setValue(ml_box.value() * scale_factor)))
         else:
@@ -6141,7 +6260,7 @@ class CraniotomyWindow(QMainWindow):
         # Applying the cranial scale is operator-reviewed at the point of
         # movement, rather than silently inferred from the dialog values.
         if using_bregma and lambda_metrics:
-            scale_factor = lambda_metrics["distance_mm"] / 4.5 if lambda_metrics["distance_mm"] else 1.0
+            scale_factor = lambda_metrics["distance_mm"] / NOMINAL_BREGMA_LAMBDA_MM if lambda_metrics["distance_mm"] else 1.0
             suggested_ap = ap * scale_factor
             suggested_ml = ml * scale_factor
             if not (math.isclose(ap, suggested_ap, abs_tol=0.0005) and
@@ -6165,25 +6284,9 @@ class CraniotomyWindow(QMainWindow):
                     ap, ml = suggested_ap, suggested_ml
                     ap_box.setValue(ap)
                     ml_box.setValue(ml)
-        if using_bregma:
-            name = name_edit.text().strip()
-            saved_location = self.named_locations.get(name) if name else None
-            position_is_saved = saved_location is not None and all(
-                math.isclose(current, saved, rel_tol=0.0, abs_tol=0.0005)
-                for current, saved in zip((ap, ml, dv), (saved_location.ap, saved_location.ml, saved_location.dv))
-            )
-            if name and not position_is_saved:
-                response = QMessageBox.question(
-                    dialog,
-                    "Save Position Before Moving?",
-                    f"Save '{name}' as a Bregma position before moving?",
-                    QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel,
-                    QMessageBox.Yes,
-                )
-                if response == QMessageBox.Cancel:
-                    return
-                if response == QMessageBox.Yes and not save_named_position():
-                    return
+        # Go To is an immediate per-animal movement. Named positions are saved
+        # only through the explicit Save Position button; moving to a new
+        # coordinate must never prompt to persist it implicitly.
         try:
             if using_bregma:
                 target_axis = self._bregma_to_axis((ap, ml, dv))
@@ -7478,16 +7581,15 @@ class CraniotomyWindow(QMainWindow):
         self._require_project_coordinates("injection_sites")
         # Preserve the user-facing Bregma-frame injection coordinates before
         # converting the worker's copy to mechanical Axis coordinates.
-        if start_site_offset == 0:
-            self.injection_export_records = []
+        self._active_injection_record_start = len(self.injection_export_records)
         # Keep the defaults local as well as module constants so the export
         # path remains usable in lightweight/headless test harnesses that
         # extract GUI methods without importing the module globals.
         needle_offset_ap = globals().get("NEEDLE_OFFSET_AP_MM", 5.0)
-        needle_offset_ml = globals().get("NEEDLE_OFFSET_ML_MM", 22.2)
+        needle_offset_ml = globals().get("NEEDLE_OFFSET_ML_MM", 21.7)
         for relative, site in enumerate(sites):
             record = {
-                "site_number": start_site_offset + relative + 1,
+                "site_number": len(self.injection_export_records) + relative + 1,
                 "surface_bregma": (site.ap, site.ml, site.dv),
                 "needle_ap_mm": site.ap + needle_offset_ap,
                 "needle_ml_mm": site.ml + needle_offset_ml,
@@ -7500,10 +7602,6 @@ class CraniotomyWindow(QMainWindow):
                 "bregma_axis_at_injection": self.bregma_axis,
                 "outcome": "requested",
             }
-            self.injection_export_records = [
-                old for old in self.injection_export_records
-                if old.get("site_number") != record["site_number"]
-            ]
             self.injection_export_records.append(record)
         self._write_session_log()
         # Saved sites stay GUI-Bregma-relative; workers receive frozen Axis targets.
@@ -8254,7 +8352,7 @@ class CraniotomyWindow(QMainWindow):
 
     def finish_injection(self, message: str) -> None:
         self.event_log.write("injection.sequence_finished", outcome=message)
-        for record in self.injection_export_records:
+        for record in self.injection_export_records[self._active_injection_record_start:]:
             record["outcome"] = message
         self._write_session_log()
         self.set_injection_sequence_controls_active(False)
@@ -8765,6 +8863,7 @@ class CraniotomyWindow(QMainWindow):
             self.mid_ml.setValue(position[1])
             self.craniotomy_center_dv = float(position[2])
             self.mid_dv.setValue(position[2])
+            self.update_coordinate_mode_buttons()
             self._write_session_log()
             self._zoom_craniotomy_to_mid_range()
             self.set_status(f"Craniotomy center set to AP {position[0]:.2f}, ML {position[1]:.2f}, DV {position[2]:.2f}.")
@@ -9194,6 +9293,8 @@ class CraniotomyWindow(QMainWindow):
         self.add_sites_on_map_checkbox.setChecked(False)
         self.anchor_axis = None
         self.anchor_bregma = None
+        self.anchor2_axis = None
+        self.anchor2_bregma = None
         self.coordinate_mode = "axis"
         self.craniotomy_coordinate_system = "bregma"
         self.injection_sites_coordinate_system = "bregma"

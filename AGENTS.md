@@ -197,9 +197,11 @@ target (65, 5, 5) clamped to configured rails. The crash-recovery session journa
 separate from API state and calibration, and is only emptied after explicit
 export. Bregma–Lambda distance/yaw/pitch are derived geometry, not USB
 calibration; any AP/ML scaling suggestion in Go To is operator-reviewed.
-The tracked drill tip remains the reference for all landmarks. The Injection
+Two Bregma-relative anchor points are retained. Reacquiring both applies a
+planar yaw registration; reacquiring one updates translation only. The tracked
+drill tip remains the reference for all landmarks. The Injection
 map may display a separate yellow needle marker at the fixed Bregma-relative
-offset AP +5.0 mm, ML +22.2 mm; needle DV is intentionally not inferred
+offset AP +5.0 mm, ML +21.7 mm; needle DV is intentionally not inferred
 because pipette lengths vary. Keep the red drill marker in the craniotomy view
 and do not apply the needle offset to API targets or calibration.
 Session exports round displayed coordinates to 0.001 mm without changing the

@@ -71,20 +71,25 @@ Update does not reset this branch to `main`; close the app and use `git pull --f
 4. Connect / restore. Investigate mismatches; do not reset references to evade
    faults. Zero calibration changes interpretation, not device position or homing.
 
-GUI Bregma is a separate tool reference: Set Bregma, then Set Anchor if needed.
+GUI Bregma is a separate tool reference: set Bregma, then Lambda, the surgery
+midpoint, and two anchors. Use the corresponding At Anchor action after tool
+exchange or animal repositioning.
 After tool exchange touch the anchor and confirm At Anchor. Requested Bregma
 positions are converted to calibrated Axis targets; no native Bregma action occurs.
 Set Lambda records the current mechanical Axis position and its Bregma-relative
 coordinates. The planner records Bregma–Lambda distance, yaw and pitch in the
 session journal and exposes a reviewed AP/ML scaling suggestion in Go To (based
-on the nominal 4.5 mm cranial reference). Work is fixed at Bregma-relative
+on the nominal 4.5 mm cranial reference). Yaw is reported relative to the
+posterior AP direction, so a Lambda directly posterior to Bregma is 0°.
+When both anchors are reacquired, their pair also updates the planar yaw
+registration. Work is fixed at Bregma-relative
 AP 0, ML 0, DV -10 mm and requires Bregma to be defined. Home is not
 user-settable: it requests Axis AP 65, ML 5, DV 5 and clamps AP/ML/DV to the
 configured rail limits.
 
 The drill tip remains the reference for Bregma, Lambda, Anchor and calibration.
 The Injection map additionally displays a yellow needle marker using the fixed
-horizontal tool offset **AP +5.0 mm, ML +22.2 mm** relative to the drill tip.
+horizontal tool offset **AP +5.0 mm, ML +21.7 mm** relative to the drill tip.
 Needle DV is intentionally not inferred because needle lengths vary. The red
 drill X remains in the craniotomy view; the Injection view uses the yellow
 needle marker instead.
@@ -98,7 +103,7 @@ Set Center now records DV as well; generated seed positioning uses the recorded
 centre and approaches 0.5 mm above it rather than relying on a stale Anchor.
 Exported coordinates are rounded to 0.001 mm for readability; internal count-
 derived values remain higher precision. Each started injection sequence records
-the needle-tip Bregma AP/ML using the fixed AP +5.0 mm / ML +22.2 mm offset and
+the needle-tip Bregma AP/ML using the fixed AP +5.0 mm / ML +21.7 mm offset and
 the requested local injection depth as DV. The drill-surface DV is retained
 only as context; it is not added because the brain surface is not planar. The
 Bregma Axis origin at sequence start is also recorded, so using **At Anchor**
