@@ -1210,6 +1210,9 @@ class CraniotomyWindow(QMainWindow):
         self.injection_sites: list[InjectionSite] = []
         self.injection_export_records: list[dict[str, object]] = []
         self._active_injection_record_start = 0
+        self._last_live_display_text: tuple[str, str, str] | None = None
+        self._last_live_map_position: tuple[float, float] | None = None
+        self._last_live_redraw_at = 0.0
         self.recent_injection_grid_configs: list[dict[str, object]] = []
         self.nudge_all_sites_active = False
         self._nudge_mode_saved_enabled: dict[QWidget, bool] | None = None
@@ -1583,6 +1586,10 @@ class CraniotomyWindow(QMainWindow):
         self.set_anchor2_btn = QPushButton("Set Anchor 2")
         self.set_anchor2_btn.clicked.connect(lambda: self.set_anchor(2))
         self.set_relative_coordinates_btn = QPushButton("Set Relative Coordinates")
+        self.set_relative_coordinates_btn.setToolTip(
+            "Advanced recovery: declare the current tool position's Bregma-relative AP/ML/DV "
+            "coordinates and replace the GUI Bregma origin."
+        )
         self.set_relative_coordinates_btn.clicked.connect(self.set_relative_coordinates)
         self.at_anchor_btn = QPushButton("At Anchor 1")
         self.at_anchor_btn.clicked.connect(lambda: self.at_anchor(1))
@@ -1592,23 +1599,6 @@ class CraniotomyWindow(QMainWindow):
         self.bregma_mode_btn = QPushButton("Bregma")
         self.axis_mode_btn.clicked.connect(lambda: self.set_coordinate_mode("axis"))
         self.bregma_mode_btn.clicked.connect(lambda: self.set_coordinate_mode("bregma"))
-        quick_specs = (
-            ("A", "quick-green"),
-            ("B", "quick-blue"),
-            ("C", "quick-yellow"),
-        )
-        quick_buttons: list[QPushButton] = []
-        for name, variant in quick_specs:
-            set_btn = QPushButton(f"Set {name}")
-            set_btn.setProperty("variant", variant)
-            set_btn.clicked.connect(lambda _checked=False, slot=name: self.set_quick_location(slot))
-            quick_goto_btn = QPushButton(name)
-            quick_goto_btn.setProperty("variant", variant)
-            quick_goto_btn.clicked.connect(lambda _checked=False, slot=name: self.goto_quick_location(slot))
-            for button in (set_btn, quick_goto_btn):
-                button.style().unpolish(button)
-                button.style().polish(button)
-                quick_buttons.append(button)
         options_btn = QPushButton("Options")
         options_btn.clicked.connect(self.open_options_dialog)
         usb_setup_btn = QPushButton("USB setup / zero calibration")
@@ -1660,8 +1650,6 @@ class CraniotomyWindow(QMainWindow):
         header_layout.addWidget(home_btn)
         header_layout.addWidget(work_btn)
         header_layout.addWidget(go_to_btn)
-        for button in quick_buttons:
-            header_layout.addWidget(button)
         header_layout.addWidget(self.set_relative_coordinates_btn)
         header_layout.addStretch(1)
         header_container.addLayout(position_layout)
@@ -8738,11 +8726,22 @@ class CraniotomyWindow(QMainWindow):
                     ap, ml, dv = self._axis_to_bregma(axis_position)
                 else:
                     ap, ml, dv = axis_position
-            self.current_ap_label.setText(f"{ap:.2f}")
-            self.current_ml_label.setText(f"{ml:.2f}")
-            self.current_dv_label.setText(f"{dv:.2f}")
-            if self.seeds or self.injection_sites or self.top_view.overlay_image is not None:
-                self.redraw_views(current_point=(ml, ap))
+            display_text = (f"{ap:.2f}", f"{ml:.2f}", f"{dv:.2f}")
+            if display_text != self._last_live_display_text:
+                self.current_ap_label.setText(display_text[0])
+                self.current_ml_label.setText(display_text[1])
+                self.current_dv_label.setText(display_text[2])
+                self._last_live_display_text = display_text
+            map_position = (float(ml), float(ap))
+            now = time.monotonic()
+            map_changed = (
+                self._last_live_map_position is None
+                or max(abs(map_position[i] - self._last_live_map_position[i]) for i in range(2)) >= 0.001
+            )
+            if (self.seeds or self.injection_sites or self.top_view.overlay_image is not None) and map_changed and now - self._last_live_redraw_at >= 0.08:
+                self.redraw_views(current_point=map_position)
+                self._last_live_map_position = map_position
+                self._last_live_redraw_at = now
         except Exception as exc:
             if getattr(self.controller, "direct_api", False):
                 self.set_syringe_position(None)
