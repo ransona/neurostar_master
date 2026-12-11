@@ -1085,6 +1085,7 @@ class CraniotomyWindow(QMainWindow):
     single_hole_status_signal = Signal(str)
     single_hole_finished_signal = Signal(str, float, str)
     drill_recovery_finished_signal = Signal(bool, str)
+    impedance_read_signal = Signal(object, object, object)
 
     def __init__(self, controller=None) -> None:
         super().__init__()
@@ -1278,11 +1279,52 @@ class CraniotomyWindow(QMainWindow):
         self.refresh_timer = QTimer(self)
         self.refresh_timer.timeout.connect(self.refresh_live_position)
         self.refresh_timer.start(50)
+        self._impedance_drive = None
+        self._impedance_pending = False
+        self._impedance_failed = False
+        self.impedance_read_signal.connect(self._show_drill_impedance)
+        self.impedance_timer = QTimer(self)
+        self.impedance_timer.setTimerType(Qt.TimerType.PreciseTimer)
+        self.impedance_timer.timeout.connect(self._poll_drill_impedance)
+        if getattr(self.controller, "direct_api", False):
+            self.impedance_timer.start(200)
         self.project_session_timer = QTimer(self)
         self.project_session_timer.timeout.connect(self._autosave_project_session)
         self.project_session_timer.start(1000)
         if not getattr(self.controller,"direct_api",False):
             self._start_warning_auto_confirm_watcher()
+
+    def _poll_drill_impedance(self) -> None:
+        drive = getattr(self.controller, "drive", None)
+        if drive is not self._impedance_drive:
+            self._impedance_drive = drive
+            self._impedance_failed = False
+            self.impedance_label.setText("Impedance: --")
+            self.impedance_label.setToolTip("Last raw impedance reading from the drill controller")
+        if drive is None or self._impedance_pending or self._impedance_failed:
+            return
+        self._impedance_pending = True
+
+        def read() -> None:
+            try:
+                value = drive.try_read_drill_impedance()
+            except Exception as exc:
+                self.impedance_read_signal.emit(drive, None, str(exc))
+            else:
+                self.impedance_read_signal.emit(drive, value, None)
+
+        threading.Thread(target=read, daemon=True).start()
+
+    def _show_drill_impedance(self, drive, value, error) -> None:
+        self._impedance_pending = False
+        if drive is not getattr(self.controller, "drive", None):
+            return
+        if error is not None:
+            self._impedance_failed = True
+            self.impedance_label.setToolTip(f"Polling stopped. Reconnect for a fresh reading. {error}")
+            self.event_log.write("drill.impedance_read_failed", error=error)
+        elif value is not None:
+            self.impedance_label.setText(f"Impedance: {value}")
 
     def _start_warning_auto_confirm_watcher(self) -> None:
         def worker() -> None:
@@ -1350,11 +1392,13 @@ class CraniotomyWindow(QMainWindow):
         except Exception as exc:
             self.event_log.write("app.close_state_save_failed", error_type=type(exc).__name__, error=str(exc))
         self.warning_auto_confirm_stop.set()
+        self.impedance_timer.stop()
         if getattr(self.controller,"direct_api",False):
             try:self.controller.close()
             except Exception as exc:
                 self.event_log.write("app.close_failed", error=str(exc))
                 QMessageBox.warning(self,"USB shutdown",str(exc)+" Use physical Stop if needed.")
+                self.impedance_timer.start(200)
                 event.ignore(); return
         self.event_log.write("app.closed")
         super().closeEvent(event)
@@ -1485,6 +1529,10 @@ class CraniotomyWindow(QMainWindow):
         self.move_speed_label.setMinimumHeight(42)
         self.move_speed_label.setMinimumWidth(190)
         self.move_speed_label.setToolTip("Keyboard movement step size in millimetres")
+        self.impedance_label = QLabel("Impedance: --")
+        self.impedance_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.impedance_label.setMinimumHeight(42)
+        self.impedance_label.setToolTip("Last raw impedance reading from the drill controller")
         for label in (self.current_ap_label, self.current_ml_label, self.current_dv_label):
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             label.setProperty("role", "coord")
@@ -1589,6 +1637,7 @@ class CraniotomyWindow(QMainWindow):
             position_layout.addWidget(axis_label)
             position_layout.addWidget(readout)
         position_layout.addWidget(self.move_speed_label)
+        position_layout.addWidget(self.impedance_label)
         header_layout.addWidget(set_bregma_local_btn)
         header_layout.addWidget(set_lambda_btn)
         header_layout.addWidget(self.set_anchor_btn)
@@ -2288,6 +2337,11 @@ class CraniotomyWindow(QMainWindow):
             f"color: {self._step_size_color()}; font-size: {step_size}px; font-weight: 900; "
             "padding: 2px 12px; border: 2px solid #315a8a; "
             "border-radius: 8px; background: #eef5ff;"
+        )
+        self.impedance_label.setStyleSheet(
+            f"font-size: {max(14, step_size - 4)}px; font-weight: 700; "
+            "background: rgba(255,255,255,0.92); border: 1px solid #d4ded3; "
+            "border-radius: 8px; padding: 2px 8px;"
         )
 
     def _step_size_color(self) -> str:

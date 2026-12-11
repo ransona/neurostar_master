@@ -6,7 +6,7 @@ import threading
 import time
 from datetime import datetime, timezone
 from .controller import Session, StateStore, MemoryStateStore
-from .protocol import AXES, BACKLASH, SIGNS, drill_power, drill_query, decode_drill
+from .protocol import AXES, BACKLASH, SIGNS, drill_power, drill_query, decode_drill, decode_drill_impedance
 from .calibration import Calibration
 from .transport import Simulator, WindowsSerial
 from .limits import validate_limits, check_target
@@ -498,6 +498,23 @@ class StereoDrive:
         if not self._lock.acquire(blocking=False): raise RuntimeError('Controller busy')
         try: return self._drill_state_locked(self._require())
         finally: self._lock.release()
+
+    def try_read_drill_impedance(self):
+        """Read the raw impedance level when the connected session is available."""
+        if self._stopping.is_set() or not self._lock.acquire(blocking=False):
+            return None
+        try:
+            session = self._session
+            if session is None or session.fault or self._stopping.is_set():
+                return None
+            if not session.io_lock.acquire(blocking=False):
+                return None
+            try:
+                return decode_drill_impedance(session.transport.exchange(drill_query(), 14))
+            finally:
+                session.io_lock.release()
+        finally:
+            self._lock.release()
 
     def _set_drill(self, enabled):
         if enabled and not self.allow_drill: raise ValueError('Drill ON requires allow_drill=True')

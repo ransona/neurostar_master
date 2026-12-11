@@ -58,3 +58,9 @@ def decode_drill(data):
     if len(data) != 14 or data[0] != 0x12 or data[1] not in (0,1):
         raise RuntimeError('Unexpected drill-state reply')
     return bool(data[1])
+
+
+def decode_drill_impedance(data):
+    """Return the raw level used by StereoDrive's Avg display."""
+    decode_drill(data)
+    return struct.unpack_from('<i', data, 5)[0]
