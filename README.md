@@ -79,7 +79,7 @@ positions are converted to calibrated Axis targets; no native Bregma action occu
 Set Lambda records the current mechanical Axis position and its Bregma-relative
 coordinates. The planner records Bregma–Lambda distance, yaw and pitch in the
 session journal and exposes a reviewed AP/ML scaling suggestion in Go To (based
-on the nominal 4.5 mm cranial reference). Yaw is reported relative to the
+on the nominal 4.2 mm cranial reference). Yaw is reported relative to the
 posterior AP direction, so a Lambda directly posterior to Bregma is 0°.
 When both anchors are reacquired, their pair also updates the planar yaw
 registration. Work is fixed at Bregma-relative

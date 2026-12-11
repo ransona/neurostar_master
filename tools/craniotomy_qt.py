@@ -329,7 +329,7 @@ SYRINGE_MAX_NL = 4500.0
 # intentionally omitted: needle length varies by manufactured pipette.
 NEEDLE_OFFSET_AP_MM = 5.0
 NEEDLE_OFFSET_ML_MM = 21.7
-NOMINAL_BREGMA_LAMBDA_MM = 4.5
+NOMINAL_BREGMA_LAMBDA_MM = 4.2
 EXPORT_MM_DECIMALS = 3
 
 
@@ -6101,7 +6101,7 @@ class CraniotomyWindow(QMainWindow):
         scale_btn.setEnabled(bool(lambda_metrics))
         if lambda_metrics:
             # The nominal adult mouse Bregma–Lambda reference is an explicit
-            # 4.5 mm planning constant, not a measurement of this animal;
+            # 4.2 mm planning constant, not a measurement of this animal;
             # the measured distance is shown so the operator can review the
             # scale before applying it to an entered Bregma target.
             scale_factor = lambda_metrics["distance_mm"] / NOMINAL_BREGMA_LAMBDA_MM if lambda_metrics["distance_mm"] else 1.0
