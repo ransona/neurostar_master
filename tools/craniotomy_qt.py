@@ -1503,15 +1503,17 @@ class CraniotomyWindow(QMainWindow):
                 self.set_status("Stopping operations. Close again once they have finished.")
                 event.ignore()
                 return
-        if self._session_log_dirty or self._session_log_path().exists():
+        if self._session_log_dirty or self._session_log_path().exists() or self._project_session_path().exists():
             prompt = QMessageBox(self)
             prompt.setWindowTitle("Surgery session")
             prompt.setText(
                 "Do you want to export the current surgery reference before closing?\n\n"
-                "Choose Keep session to preserve the crash-recovery journal for the next launch."
+                "Choose Keep session to preserve it for the next launch, or Discard saved session "
+                "to remove the current surgery data while keeping app settings."
             )
             export_button = prompt.addButton("Export and finish", QMessageBox.AcceptRole)
             keep_button = prompt.addButton("Keep session", QMessageBox.DestructiveRole)
+            discard_button = prompt.addButton("Discard saved session", QMessageBox.DestructiveRole)
             cancel_button = prompt.addButton("Cancel close", QMessageBox.RejectRole)
             prompt.setDefaultButton(keep_button)
             prompt.exec()
@@ -1521,6 +1523,8 @@ class CraniotomyWindow(QMainWindow):
             if prompt.clickedButton() is export_button and not self._export_session_log():
                 event.ignore()
                 return
+            if prompt.clickedButton() is discard_button:
+                self._discard_saved_session_data()
         try:
             self.window_geometry = {
                 "x": self.x(), "y": self.y(),
@@ -9380,6 +9384,30 @@ class CraniotomyWindow(QMainWindow):
         self.update_current_target_depth_label()
         self.redraw_views()
         self.set_status("Cleared the current craniotomy.")
+
+    def _discard_saved_session_data(self) -> None:
+        """Discard surgery recovery data while preserving reusable preferences."""
+        for path in (self._session_log_path(), self._project_session_path()):
+            try:
+                path.unlink(missing_ok=True)
+            except OSError as exc:
+                self.event_log.write("session.discard_failed", path=str(path), error=str(exc))
+        self.bregma_axis = None
+        self.bregma_yaw_deg = 0.0
+        self.lambda_axis = None
+        self.lambda_bregma = None
+        self.anchor_axis = None
+        self.anchor_bregma = None
+        self.anchor2_axis = None
+        self.anchor2_bregma = None
+        self.anchor_reference_axis = None
+        self.anchor2_reference_axis = None
+        self.craniotomy_center_dv = None
+        self.animal_number = None
+        self.injection_export_records = []
+        self._session_log_dirty = False
+        self._save_general_settings()
+        self.event_log.write("session.discarded")
 
     def clear_project(self) -> None:
         """Discard all recoverable project state while keeping application preferences."""
