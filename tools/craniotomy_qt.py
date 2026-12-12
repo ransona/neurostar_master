@@ -2315,8 +2315,8 @@ class CraniotomyWindow(QMainWindow):
         available = max(180, self.width() // 2)
         # The step label is the visual anchor; keep it legible while allowing
         # the coordinate readouts to share the right-hand half responsively.
-        step_size = max(18, min(42, int(available / 24)))
-        readout_font = step_size
+        step_size = max(16, min(30, int(available / 32)))
+        readout_font = max(14, min(24, int(available / 40)))
         for readout in (self.current_ap_label, self.current_ml_label, self.current_dv_label):
             font = readout.font()
             font.setPointSize(readout_font)
@@ -2335,12 +2335,12 @@ class CraniotomyWindow(QMainWindow):
             font.setBold(True)
             axis_label.setFont(font)
         self.move_speed_label.setStyleSheet(
-            f"color: {self._step_size_color()}; font-size: {step_size}px; font-weight: 900; "
+            f"color: {self._step_size_color()}; font-size: {max(16, step_size - 2)}px; font-weight: 800; "
             "padding: 2px 12px; border: 2px solid #315a8a; "
             "border-radius: 8px; background: #eef5ff;"
         )
         self.impedance_label.setStyleSheet(
-            f"font-size: {max(14, step_size - 4)}px; font-weight: 700; "
+            f"font-size: {max(12, step_size - 7)}px; font-weight: 600; "
             "background: rgba(255,255,255,0.92); border: 1px solid #d4ded3; "
             "border-radius: 8px; padding: 2px 8px;"
         )
@@ -4344,7 +4344,7 @@ class CraniotomyWindow(QMainWindow):
             self.action_status_label.setText(f"Status: {brief_message}")
 
     def update_move_speed_label(self) -> None:
-        self.move_speed_label.setText(f"Step size: {self.move_speed_step_mm:g} mm")
+        self.move_speed_label.setText(f"Step: {self.move_speed_step_mm:g} mm")
         self._fit_coordinate_header()
 
     def eventFilter(self, watched, event) -> bool:  # noqa: N802
