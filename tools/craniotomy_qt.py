@@ -294,6 +294,57 @@ class PositionReadout(QLabel):
         super().mouseDoubleClickEvent(event)
 
 
+class ImpedancePlotWidget(QWidget):
+    """Small dependency-free live plot for raw drill impedance samples."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.samples: list[float | None] = []
+        self.setMinimumSize(620, 280)
+
+    def set_samples(self, samples: list[float | None]) -> None:
+        self.samples = list(samples[-300:])
+        self.update()
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing)
+        rect = self.rect().adjusted(48, 16, -18, -34)
+        painter.fillRect(self.rect(), QColor("#fbfdfb"))
+        painter.setPen(QPen(QColor("#b7c8b9"), 1))
+        painter.drawRect(rect)
+        values = [value for value in self.samples if isinstance(value, (int, float))]
+        if not values:
+            painter.setPen(QColor("#526052"))
+            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, "Waiting for impedance samples…")
+            return
+        low = min(values)
+        high = max(values)
+        if high <= low:
+            pad = max(1.0, abs(high) * 0.05)
+            low -= pad
+            high += pad
+        painter.setPen(QColor("#526052"))
+        painter.drawText(4, rect.top() + 8, f"{high:.0f}")
+        painter.drawText(4, rect.bottom(), f"{low:.0f}")
+        painter.drawText(rect.left(), self.height() - 8, f"last {len(self.samples)} samples (10 Hz)")
+        points: list[QPointF] = []
+        count = max(1, len(self.samples) - 1)
+        for index, value in enumerate(self.samples):
+            if not isinstance(value, (int, float)):
+                if len(points) > 1:
+                    painter.setPen(QPen(QColor("#2563a6"), 2))
+                    painter.drawPolyline(points)
+                points = []
+                continue
+            x = rect.left() + rect.width() * index / count
+            y = rect.bottom() - (float(value) - low) / (high - low) * rect.height()
+            points.append(QPointF(x, y))
+        if len(points) > 1:
+            painter.setPen(QPen(QColor("#2563a6"), 2))
+            painter.drawPolyline(points)
+
+
 # Native screenshot helpers are not used by the direct backend. Guard their
 # signatures so the direct API simulator can run on non-Windows systems.
 if user32 is not None:
@@ -1063,6 +1114,7 @@ class PlungerGaugeWidget(QWidget):
 
 class CraniotomyWindow(QMainWindow):
     status_signal = Signal(str)
+    impedance_plot_sample_signal = Signal(object, object)
     redraw_signal = Signal()
     drill_progress_signal = Signal(int)
     injection_progress_signal = Signal(int, str)
@@ -1292,7 +1344,12 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_drive = None
         self._impedance_pending = False
         self._impedance_failed = False
+        self._impedance_plot_dialog = None
+        self._impedance_plot_widget = None
+        self._impedance_plot_samples: list[float | None] = []
+        self._impedance_plot_pending = False
         self.impedance_read_signal.connect(self._show_drill_impedance)
+        self.impedance_plot_sample_signal.connect(self._handle_impedance_plot_sample)
         self.impedance_timer = QTimer(self)
         self.impedance_timer.setTimerType(Qt.TimerType.PreciseTimer)
         self.impedance_timer.timeout.connect(self._poll_drill_impedance)
@@ -1335,6 +1392,79 @@ class CraniotomyWindow(QMainWindow):
             self.event_log.write("drill.impedance_read_failed", error=error)
         elif value is not None:
             self.impedance_label.setText(f"Impedance: {value}")
+
+    def open_impedance_plot(self) -> None:
+        if self._impedance_plot_dialog is not None:
+            self._impedance_plot_dialog.raise_()
+            self._impedance_plot_dialog.activateWindow()
+            return
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Live Drill Impedance")
+        dialog.resize(760, 420)
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(QLabel("Raw drill impedance samples at 10 Hz. The header poll is paused while this window is open."))
+        plot = ImpedancePlotWidget(dialog)
+        layout.addWidget(plot, 1)
+        status = QLabel("Starting…")
+        layout.addWidget(status)
+        self._impedance_plot_dialog = dialog
+        self._impedance_plot_widget = plot
+        self._impedance_plot_samples = []
+        self._impedance_plot_pending = False
+        self.impedance_timer.stop()
+        timer = QTimer(dialog)
+        timer.setTimerType(Qt.TimerType.PreciseTimer)
+        timer.setInterval(100)
+
+        def sample() -> None:
+            if self._impedance_plot_pending:
+                return
+            drive = getattr(self.controller, "drive", None)
+            if drive is None:
+                self.impedance_plot_sample_signal.emit(None, "No live USB drive connected")
+                return
+            self._impedance_plot_pending = True
+
+            def worker() -> None:
+                try:
+                    value = drive.try_read_drill_impedance()
+                    self.impedance_plot_sample_signal.emit(value, None)
+                except Exception as exc:
+                    self.impedance_plot_sample_signal.emit(None, str(exc))
+
+            threading.Thread(target=worker, daemon=True).start()
+
+        def closed() -> None:
+            timer.stop()
+            self._impedance_plot_dialog = None
+            self._impedance_plot_widget = None
+            self._impedance_plot_samples = []
+            self._impedance_plot_pending = False
+            if not self._impedance_failed:
+                self.impedance_timer.start(200)
+
+        timer.timeout.connect(sample)
+        dialog.finished.connect(lambda _result: closed())
+        timer.start()
+        dialog.show()
+
+    def _handle_impedance_plot_sample(self, value, error) -> None:
+        self._impedance_plot_pending = False
+        if self._impedance_plot_dialog is None or self._impedance_plot_widget is None:
+            return
+        if isinstance(value, (int, float)):
+            self._impedance_plot_samples.append(float(value))
+            self._impedance_plot_samples = self._impedance_plot_samples[-300:]
+            self._impedance_plot_widget.set_samples(self._impedance_plot_samples)
+            self._impedance_plot_dialog.findChildren(QLabel)[-1].setText(
+                f"Live value: {value:g}"
+            )
+        else:
+            self._impedance_plot_samples.append(None)
+            self._impedance_plot_widget.set_samples(self._impedance_plot_samples)
+            self._impedance_plot_dialog.findChildren(QLabel)[-1].setText(
+                f"No sample: {error or 'controller busy'}"
+            )
 
     def _start_warning_auto_confirm_watcher(self) -> None:
         def worker() -> None:
@@ -2405,6 +2535,10 @@ class CraniotomyWindow(QMainWindow):
         direct_label=QLabel("Direct USB: zero calibration required; native StereoDrive must be closed. Optional supervised bench workflows use timed pulses, not continuous speed/flow. Travel limits use mechanical Axis coordinates, not GUI Bregma.")
         direct_label.setWordWrap(True)
         options_layout.addWidget(direct_label)
+        impedance_plot_button = QPushButton("Show live impedance plot (10 Hz)")
+        impedance_plot_button.setToolTip("Open a live raw drill-impedance plot sampled ten times per second.")
+        impedance_plot_button.clicked.connect(self.open_impedance_plot)
+        options_layout.addWidget(impedance_plot_button)
         motion_box = QGroupBox("Direct control — speed and travel limits")
         motion_grid = QGridLayout(motion_box)
         self.direct_speed_combo = QComboBox()
