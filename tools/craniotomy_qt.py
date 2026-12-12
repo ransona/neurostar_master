@@ -325,8 +325,8 @@ class ImpedancePlotWidget(QWidget):
             low -= pad
             high += pad
         painter.setPen(QColor("#526052"))
-        painter.drawText(4, rect.top() + 8, f"{high:.0f}")
-        painter.drawText(4, rect.bottom(), f"{low:.0f}")
+        painter.drawText(4, rect.top() + 8, f"{high:g}")
+        painter.drawText(4, rect.bottom(), f"{low:g}")
         painter.drawText(rect.left(), self.height() - 8, f"last {len(self.samples)} samples (10 Hz)")
         points: list[QPointF] = []
         count = max(1, len(self.samples) - 1)
