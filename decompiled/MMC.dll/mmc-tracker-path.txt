@@ -1,0 +1,637 @@
+TARGET 100c9d90 SetCheckAStopInterval
+TARGET 100ca0c0 UpdateOnCycle
+TARGET 100ca150 UpdateOnStop
+TARGET 100ca480 HistPosClear
+TARGET 100ca530 SetMoveCheckFlags
+TARGET 100ca550 ClearMoveCheckFlags
+TARGET 100ca590 SetStopperHit
+TARGET 100ca690 Process
+TARGET 100caf80 MoveCheck2
+TARGET 100ff330 queryRealCurrent
+
+=== FUNCTION 100c9d90 SetCheckAStopInterval ===
+
+/* public: virtual void __thiscall DrvTracker::SetCheckAStopInterval(unsigned int) */
+
+void __thiscall DrvTracker::SetCheckAStopInterval(DrvTracker *this,uint param_1)
+
+{
+                    /* 0xc9d90  4568  ?SetCheckAStopInterval@DrvTracker@@UAEXI@Z */
+  *(uint *)(this + 0x118) = param_1;
+  return;
+}
+
+
+
+=== FUNCTION 100ca0c0 UpdateOnCycle ===
+
+/* public: virtual class MMC::CycleResult __thiscall DrvTracker::UpdateOnCycle(struct
+   MMC::CycleInRes const &,class MMC::MoveCmdStat const &) */
+
+CycleInRes * __thiscall
+DrvTracker::UpdateOnCycle(DrvTracker *this,CycleInRes *param_1,MoveCmdStat *param_2)
+
+{
+  code *pcVar1;
+  uint uVar2;
+  undefined4 uVar3;
+  undefined4 in_stack_0000000c;
+  undefined1 local_bc [168];
+  undefined4 local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+                    /* 0xca0c0  5016
+                       ?UpdateOnCycle@DrvTracker@@UAE?AVCycleResult@MMC@@ABUCycleInRes@3@ABVMoveCmdStat@3@@Z
+                        */
+  puStack_c = &LAB_101504ae;
+  local_10 = ExceptionList;
+  uVar2 = DAT_101fc040 ^ (uint)(local_bc + 0xb8);
+  ExceptionList = &local_10;
+  local_8 = 0;
+  local_14 = 0;
+  this[0x18] = *(DrvTracker *)param_2;
+  pcVar1 = *(code **)(*(int *)this + 0x70);
+  uVar3 = (**(code **)(*(int *)this + 0x6c))(local_bc,param_2 + 8,uVar2);
+  (*pcVar1)(param_1,uVar3,in_stack_0000000c);
+  local_8 = 0;
+  local_14 = 1;
+  (**(code **)(*(int *)this + 0x74))(param_1);
+  ExceptionList = local_10;
+  return param_1;
+}
+
+
+
+=== FUNCTION 100ca150 UpdateOnStop ===
+
+/* public: virtual bool __thiscall DrvTracker::UpdateOnStop(struct MMC::CycleInput const &) */
+
+bool __thiscall DrvTracker::UpdateOnStop(DrvTracker *this,CycleInput *param_1)
+
+{
+  bool bVar1;
+  undefined1 local_ac [8];
+  CHPTimePoint local_a4 [144];
+  FreshPos local_14 [16];
+
+                    /* 0xca150  5018  ?UpdateOnStop@DrvTracker@@UAE_NABUCycleInput@MMC@@@Z */
+  (**(code **)(*(int *)this + 0x6c))(local_ac,param_1);
+  bVar1 = MMC::PosCalculator::SetFreshPos(*(PosCalculator **)(this + 8),local_14,local_a4);
+  return bVar1;
+}
+
+
+
+=== FUNCTION 100ca480 HistPosClear ===
+
+/* public: virtual void __thiscall DrvTracker::HistPosClear(void) */
+
+void __thiscall DrvTracker::HistPosClear(DrvTracker *this)
+
+{
+                    /* 0xca480  3921  ?HistPosClear@DrvTracker@@UAEXXZ */
+  FUN_100c7310();
+  this[0xd0] = (DrvTracker)0x0;
+  return;
+}
+
+
+
+=== FUNCTION 100ca530 SetMoveCheckFlags ===
+
+/* public: virtual void __thiscall DrvTracker::SetMoveCheckFlags(struct MMC::MoveCheckStat const &)
+    */
+
+void __thiscall DrvTracker::SetMoveCheckFlags(DrvTracker *this,MoveCheckStat *param_1)
+
+{
+                    /* 0xca530  4712  ?SetMoveCheckFlags@DrvTracker@@UAEXABUMoveCheckStat@MMC@@@Z */
+  *(undefined4 *)(this + 0xa3) = *(undefined4 *)param_1;
+  this[0xa7] = *(DrvTracker *)(param_1 + 4);
+  return;
+}
+
+
+
+=== FUNCTION 100ca550 ClearMoveCheckFlags ===
+
+/* public: virtual void __thiscall DrvTracker::ClearMoveCheckFlags(void) */
+
+void __thiscall DrvTracker::ClearMoveCheckFlags(DrvTracker *this)
+
+{
+                    /* 0xca550  2768  ?ClearMoveCheckFlags@DrvTracker@@UAEXXZ */
+  *(undefined2 *)(this + 0xa4) = 0;
+  return;
+}
+
+
+
+=== FUNCTION 100ca590 SetStopperHit ===
+
+/* public: virtual void __thiscall DrvTracker::SetStopperHit(void) */
+
+void __thiscall DrvTracker::SetStopperHit(DrvTracker *this)
+
+{
+                    /* 0xca590  4761  ?SetStopperHit@DrvTracker@@UAEXXZ */
+  this[0x110] = (DrvTracker)0x1;
+  return;
+}
+
+
+
+=== FUNCTION 100ca690 Process ===
+
+/* protected: virtual class MMC::CycleResult __thiscall DrvTracker::Process(class MMC::CycleData
+   const &,class MMC::MoveCmdStat const &)const  */
+
+CycleData * __thiscall DrvTracker::Process(DrvTracker *this,CycleData *param_1,MoveCmdStat *param_2)
+
+{
+  ReportedStat *pRVar1;
+  int *piVar2;
+  code *pcVar3;
+  PosCalculator *this_00;
+  undefined4 uVar4;
+  MoveCmdStat *this_01;
+  int *piVar5;
+  CycleData CVar6;
+  bool bVar7;
+  char cVar8;
+  uint uVar9;
+  CMPos *pCVar10;
+  int iVar11;
+  int iVar12;
+  int iVar13;
+  char *pcVar14;
+  undefined4 *puVar15;
+  DWORD DVar16;
+  CMPVal *pCVar17;
+  undefined3 uStack0000000c;
+  char cStack0000000f;
+  CMOffset local_448 [192];
+  PosMover local_388 [188];
+  uint local_2cc;
+  CMOffset local_2c8 [184];
+  int local_210 [44];
+  undefined **local_160 [44];
+  char local_b0;
+  int *local_a8;
+  undefined1 local_71 [5];
+  undefined1 local_6c [4];
+  int local_68;
+  int *local_64;
+  DrvTracker *local_30;
+  undefined1 local_2c;
+  CycleData CStack_2b;
+  undefined2 uStack_2a;
+  undefined1 uStack_28;
+  uint local_24;
+  char local_1d;
+  code *local_1c;
+  CycleData local_12;
+  CycleData local_11;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  this_01 = _uStack0000000c;
+                    /* 0xca690  4337
+                       ?Process@DrvTracker@@MBE?AVCycleResult@MMC@@ABVCycleData@3@ABVMoveCmdStat@3@@Z
+                        */
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_1015057f;
+  local_10 = ExceptionList;
+  uVar9 = DAT_101fc040 ^ (uint)(local_6c + 0x68);
+  ExceptionList = &local_10;
+  local_24 = 0;
+  pRVar1 = (ReportedStat *)(param_2 + 0x18);
+  local_2c = SUB41(pRVar1,0);
+  CStack_2b = SUB41((uint)pRVar1 >> 8,0);
+  uStack_2a = (undefined2)((uint)pRVar1 >> 0x10);
+  local_30 = this;
+  MMC::CycleResult::CycleResult((CycleResult *)param_1,pRVar1,(MovingStat *)(this + 0xa0));
+  local_8 = 0;
+  local_24 = 1;
+  if ((param_2[0x18] == (MoveCmdStat)0x0) || (param_2[0xa0] == (MoveCmdStat)0x0)) goto LAB_100cade5;
+  if (((((_uStack0000000c[1] == (MoveCmdStat)0x0) &&
+        (((param_1[0x60] == (CycleData)0x0 || (param_1[0x61] == (CycleData)0x0)) ||
+         (1 < (byte)param_1[0x61])))) &&
+       (((param_1[0x62] == (CycleData)0x0 || (param_1[99] == (CycleData)0x0)) ||
+        (1 < (byte)param_1[99])))) &&
+      (((param_1[100] == (CycleData)0x0 || (param_1[0x65] == (CycleData)0x0)) ||
+       (1 < (byte)param_1[0x65])))) &&
+     (((param_1[0x66] == (CycleData)0x0 || (param_1[0x67] == (CycleData)0x0)) ||
+      (1 < (byte)param_1[0x67])))) {
+    CVar6 = (CycleData)0x0;
+  }
+  else {
+    CVar6 = (CycleData)0x1;
+  }
+  param_1[0x152] = CVar6;
+  this_00 = *(PosCalculator **)(this + 8);
+  pCVar10 = (CMPos *)MMC::PosCalculator::GetCurrPos(this_00);
+  local_8 = 1;
+  MMC::PosMover::PosMover
+            (local_388,pCVar10,(FreshPos *)(param_2 + 0x98),(CMOffset *)(this_00 + 0x2d8));
+  local_24 = 0x11;
+  CMOffset::~CMOffset((CMOffset *)local_160);
+  local_8._0_1_ = 2;
+  local_8._1_3_ = 0;
+  local_1c = *(code **)(this + 0x114);
+  local_12 = (CycleData)FUN_1003bc40(uVar9);
+  if ((*_uStack0000000c == (MoveCmdStat)0x0) || (local_12 == (CycleData)0x0)) {
+    if ((*(int *)(param_1 + 0x168) != 0) &&
+       ((local_12 == (CycleData)0x0 && (*(int *)(param_1 + 0x160) != 0)))) {
+      DVar16 = timeGetTime();
+      local_12 = (CycleData)(DVar16 < (uint)(*(int *)(param_1 + 0x168) + *(int *)(param_1 + 0x160)))
+      ;
+    }
+  }
+  else {
+    *(code **)(param_1 + 0x168) = local_1c;
+  }
+  CStack_2b = local_12;
+  if (this[0x111] == (DrvTracker)0x0) {
+    if (this[0x112] != (DrvTracker)0x0) {
+      if ((local_12 != (CycleData)0x0) ||
+         (iVar11 = (**(code **)(local_210[0] + 0x18))(),
+         iVar11 < (int)((local_2cc ^ (int)local_2cc >> 0x1f) - ((int)local_2cc >> 0x1f)))) {
+        param_1[0x151] = (CycleData)0x1;
+        *(undefined4 *)(param_1 + 0x160) = *(undefined4 *)param_2;
+        goto LAB_100cad19;
+      }
+      if ((param_1[0x151] != (CycleData)0x0) &&
+         (DVar16 = timeGetTime(), *(int *)(param_1 + 0x160) + 1000U <= DVar16)) {
+        param_1[0x151] = (CycleData)0x0;
+        param_1[0x170] = (CycleData)0x1;
+      }
+    }
+  }
+  else if (*_uStack0000000c == (MoveCmdStat)0x0) {
+    if ((local_12 == (CycleData)0x0) &&
+       (iVar11 = (**(code **)(local_210[0] + 0x18))(),
+       (int)((local_2cc ^ (int)local_2cc >> 0x1f) - ((int)local_2cc >> 0x1f)) <= iVar11)) {
+      local_2c = 0;
+      CStack_2b = (CycleData)0x0;
+      uStack_2a = 0;
+      *(undefined4 *)(param_1 + 0x153) = 0;
+      param_1[0x157] = (CycleData)0x0;
+    }
+    else {
+      param_1[0x153] = (CycleData)0x1;
+LAB_100cad19:
+      param_1[0x16f] = (CycleData)0x1;
+    }
+  }
+  else {
+    local_11 = param_1[0x152];
+    FUN_1002be40();
+    local_8 = CONCAT31(local_8._1_3_,3);
+    if (local_11 == (CycleData)0x0) {
+      local_1c = (code *)MMC::MoveCmdStat::GetTarget(_uStack0000000c);
+      piVar5 = local_64;
+      if ((code *)local_6c != local_1c) {
+        if (local_6c[0] == (code)0x0) {
+          FUN_10013a70();
+        }
+        else if (local_64 != (int *)0x0) {
+          LOCK();
+          iVar11 = local_64[1] + -1;
+          local_64[1] = iVar11;
+          UNLOCK();
+          if (iVar11 == 0) {
+            (**(code **)*local_64)();
+            LOCK();
+            piVar2 = piVar5 + 2;
+            iVar11 = *piVar2 + -1;
+            *piVar2 = iVar11;
+            UNLOCK();
+            if (iVar11 == 0) {
+              (**(code **)(*piVar5 + 4))();
+            }
+          }
+        }
+        pcVar3 = local_1c + 4;
+        if (*local_1c == (code)0x0) {
+          local_6c[0] = (code)0x0;
+          FUN_10010ce0(pcVar3);
+        }
+        else {
+          local_6c[0] = (code)0x1;
+          local_68 = *(int *)pcVar3;
+          local_64 = *(int **)(local_1c + 8);
+          *(int *)pcVar3 = 0;
+          *(undefined4 *)(local_1c + 8) = 0;
+        }
+      }
+      if (local_b0 == '\0') {
+        FUN_10013a70();
+      }
+      else if (local_a8 != (int *)0x0) {
+        LOCK();
+        iVar11 = local_a8[1] + -1;
+        local_a8[1] = iVar11;
+        UNLOCK();
+        if (iVar11 == 0) {
+          (**(code **)*local_a8)();
+          LOCK();
+          iVar11 = local_a8[2] + -1;
+          local_a8[2] = iVar11;
+          UNLOCK();
+          if (iVar11 == 0) {
+            (**(code **)(*local_a8 + 4))();
+          }
+        }
+      }
+    }
+    FUN_10013900("Invalid move target (process)",0x1d);
+    if (local_12 == (CycleData)0x0) {
+      if (local_11 == (CycleData)0x0) {
+        pCVar17 = (CMPVal *)MMC::PosMover::GetFinalPos(local_388);
+        CMPVal::CMPVal((CMPVal *)local_160,pCVar17);
+        local_160[0] = CMPos::_vftable_;
+        local_8 = 5;
+        iVar11 = *(int *)(this + 8);
+        local_24 = 0x17;
+        if (_uStack0000000c[0x7c] == (MoveCmdStat)0x0) goto LAB_100caa62;
+        iVar12 = (**(code **)(*(int *)(*(int *)(_uStack0000000c + 0x80) + 0x40) + 0x18))();
+        iVar13 = (*(code *)local_160[0][6])();
+        uVar9 = iVar12 - iVar13 >> 0x1f;
+        iVar11 = (**(code **)(*(int *)(iVar11 + 0x2d8) + 0x18))();
+        local_1d = '\0';
+        if ((int)((iVar12 - iVar13 ^ uVar9) - uVar9) <= iVar11) goto LAB_100caa62;
+      }
+      else {
+LAB_100caa62:
+        local_1d = '\x01';
+      }
+      if ((local_24 & 4) != 0) {
+        local_24 = local_24 & 0xfffffffb;
+        CMOffset::~CMOffset((CMOffset *)local_160);
+      }
+      local_8 = 3;
+      if ((local_24 & 2) != 0) {
+        local_24 = local_24 & 0xfffffffd;
+        CMOffset::~CMOffset(local_448);
+      }
+      if (local_1d != '\0') {
+        param_1[0x16c] = (CycleData)0x1;
+        if (local_11 == (CycleData)0x0) {
+          if (local_6c[0] == (code)0x0) goto LAB_100cae1d;
+          bVar7 = CMPVal::operator==((CMPVal *)(local_68 + 0x40),(CMPVal *)(local_68 + 0xf0));
+          if (bVar7) goto LAB_100caae4;
+          param_1[0x16d] = (CycleData)0x0;
+          param_1[0x170] = (CycleData)0x0;
+        }
+        else {
+LAB_100caae4:
+          param_1[0x16d] = (CycleData)0x1;
+          param_1[0x170] = (CycleData)0x1;
+          if (local_11 == (CycleData)0x0) {
+            if (local_6c[0] == (code)0x0) {
+LAB_100cae1d:
+                    /* WARNING: Subroutine does not return */
+              FUN_1000fe90();
+            }
+            MMC::PosMover::FixFinalPos(local_388,(CMPos *)(local_68 + 0xf0));
+          }
+        }
+        local_1c = (code *)0x0;
+        *(undefined4 *)(param_1 + 0x153) = 0;
+        param_1[0x157] = (CycleData)0x0;
+        *(int *)(param_1 + 0x15c) = *(int *)param_2 - *(int *)(param_1 + 0x158);
+      }
+      this = local_30;
+    }
+    else {
+      iVar11 = (**(code **)(local_210[0] + 0x18))();
+      if (iVar11 < (int)((local_2cc ^ (int)local_2cc >> 0x1f) - ((int)local_2cc >> 0x1f))) {
+        local_1c = (code *)0x0;
+        *(undefined4 *)(param_1 + 0x153) = 0;
+        param_1[0x157] = (CycleData)0x0;
+      }
+      else {
+        param_1[0x153] = (CycleData)0x0;
+      }
+    }
+    if (param_1[0x16d] == (CycleData)0x0) {
+      pcVar14 = (char *)MMC::MoveCmdStat::GetLastMoveSection(_uStack0000000c);
+      local_24 = local_24 | 8;
+      if (*pcVar14 == '\0') goto LAB_100cab70;
+      _uStack0000000c = (MoveCmdStat *)CONCAT13(1,uStack0000000c);
+    }
+    else {
+LAB_100cab70:
+      _uStack0000000c = (MoveCmdStat *)((uint)_uStack0000000c & 0xffffff);
+    }
+    if (((local_24 & 8) != 0) && (local_24 = local_24 & 0xfffffff7, local_b0 == '\0')) {
+      FUN_10013a70();
+    }
+    if (cStack0000000f != '\0') {
+      if ((local_11 == (CycleData)0x0) && (this_01[0x7c] != (MoveCmdStat)0x0)) {
+        bVar7 = MMC::PosCalculator::IsNearToTarget
+                          (*(PosCalculator **)(this + 8),(CMPos *)(*(int *)(this_01 + 0x80) + 0x40))
+        ;
+        _uStack0000000c = (MoveCmdStat *)CONCAT31(stack0x0000000d,1);
+        if (bVar7) goto LAB_100cabc3;
+      }
+      else {
+LAB_100cabc3:
+        _uStack0000000c = (MoveCmdStat *)((uint)_uStack0000000c & 0xffffff00);
+      }
+      local_1c = *(code **)(*(int *)this + 0x78);
+      pcVar14 = (char *)MMC::MoveCmdStat::GetLastMoveSection(this_01);
+      local_8 = CONCAT31(local_8._1_3_,6);
+      if (*pcVar14 == '\0') {
+                    /* WARNING: Subroutine does not return */
+        FUN_1000fe90();
+      }
+      puVar15 = (undefined4 *)
+                (*local_1c)(local_71,param_1 + 0x153,
+                            CONCAT13(uStack_28,CONCAT21(uStack_2a,CStack_2b)),_uStack0000000c,
+                            *(undefined4 *)(pcVar14 + 4));
+      *(undefined4 *)(param_1 + 0x153) = *puVar15;
+      param_1[0x157] = *(CycleData *)(puVar15 + 1);
+      if (local_b0 == '\0') {
+        FUN_10013a70();
+      }
+    }
+    if ((local_12 != (CycleData)0x0) &&
+       ((local_2cc != 0 || (cVar8 = FUN_10070de0(), cVar8 != '\0')))) {
+      *(undefined4 *)(param_1 + 0x160) = *(undefined4 *)param_2;
+      *(int *)(param_1 + 0x15c) = *(int *)param_2 - *(int *)(param_1 + 0x158);
+    }
+    piVar5 = local_64;
+    local_8._0_1_ = 2;
+    param_1[0x16f] = (CycleData)0x1;
+    if (local_6c[0] == (code)0x0) {
+      FUN_10013a70();
+    }
+    else if (local_64 != (int *)0x0) {
+      LOCK();
+      iVar11 = local_64[1] + -1;
+      local_64[1] = iVar11;
+      UNLOCK();
+      if (iVar11 == 0) {
+        (**(code **)*local_64)();
+        LOCK();
+        piVar2 = piVar5 + 2;
+        iVar11 = *piVar2;
+        *piVar2 = *piVar2 + -1;
+        UNLOCK();
+        if (iVar11 == 1) {
+          (**(code **)(*piVar5 + 4))();
+        }
+      }
+    }
+  }
+  pCVar17 = (CMPVal *)MMC::PosMover::GetFinalPos(local_388);
+  CMPVal::operator=((CMPVal *)(param_1 + 0x80),pCVar17);
+  *(CMPVal *)(param_1 + 0x130) = pCVar17[0xb0];
+  *(undefined4 *)(param_1 + 0x134) = *(undefined4 *)(pCVar17 + 0xb4);
+  *(CMPVal *)(param_1 + 0x138) = pCVar17[0xb8];
+  CMOffset::~CMOffset(local_448);
+  uVar4 = *(undefined4 *)(param_2 + 0xc);
+  *(undefined4 *)(param_1 + 0x140) = *(undefined4 *)(param_2 + 8);
+  *(undefined4 *)(param_1 + 0x144) = uVar4;
+  param_1[0x148] = *(CycleData *)(param_2 + 0x10);
+  param_1[1] = local_12;
+  *param_1 = (CycleData)0x1;
+  iVar11 = (**(code **)(local_210[0] + 0x18))();
+  local_8 = (uint)local_8._1_3_ << 8;
+  param_1[0x150] =
+       (CycleData)(iVar11 < (int)((local_2cc ^ (int)local_2cc >> 0x1f) - ((int)local_2cc >> 0x1f)));
+  CMOffset::~CMOffset((CMOffset *)local_210);
+  CMOffset::~CMOffset(local_2c8);
+  CMOffset::~CMOffset((CMOffset *)local_388);
+  this = local_30;
+LAB_100cade5:
+  if ((this[0x18] == (DrvTracker)0x0) ||
+     (cVar8 = (**(code **)(*(int *)this + 0x7c))(param_1,*(undefined4 *)param_2), cVar8 == '\0')) {
+    CVar6 = (CycleData)0x0;
+  }
+  else {
+    CVar6 = (CycleData)0x1;
+  }
+  param_1[0x16e] = CVar6;
+  ExceptionList = local_10;
+  return param_1;
+}
+
+
+
+=== FUNCTION 100caf80 MoveCheck2 ===
+
+/* protected: virtual bool __thiscall DrvTracker::MoveCheck2(class MMC::CycleResult const &,unsigned
+   long)const  */
+
+bool __thiscall DrvTracker::MoveCheck2(DrvTracker *this,CycleResult *param_1,ulong param_2)
+
+{
+  bool bVar1;
+  bool bVar2;
+
+                    /* 0xcaf80  4188  ?MoveCheck2@DrvTracker@@MBE_NABVCycleResult@MMC@@K@Z */
+  if ((param_1[0x154] == (CycleResult)0x0) && (param_1[0x155] == (CycleResult)0x0)) {
+    bVar1 = false;
+  }
+  else {
+    bVar1 = true;
+  }
+  if (this[0x110] != (DrvTracker)0x0) {
+    if (*param_1 == (CycleResult)0x0) {
+      FUN_10006ae0("The requested value is not available");
+                    /* WARNING: Subroutine does not return */
+      FUN_10006ab0();
+    }
+    if (param_1[1] == (CycleResult)0x0) {
+      bVar2 = true;
+      goto LAB_100cafd2;
+    }
+  }
+  bVar2 = false;
+LAB_100cafd2:
+  if (!bVar1) {
+    return true;
+  }
+  if ((uint)(*(int *)(param_1 + 0x160) + *(int *)(this + 0x118) + *(int *)(this + 0x114)) < param_2)
+  {
+    return false;
+  }
+  return !bVar2;
+}
+
+
+
+=== FUNCTION 100ff330 queryRealCurrent ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+/* protected: virtual void __thiscall MMC::Faulhaber::CMMCDrvFaulhaber::queryRealCurrent(int &) */
+
+void __thiscall
+MMC::Faulhaber::CMMCDrvFaulhaber::queryRealCurrent(CMMCDrvFaulhaber *this,int *param_1)
+
+{
+  int *piVar1;
+  code *pcVar2;
+  char cVar3;
+  int *piVar4;
+  undefined4 uVar5;
+  char ****ppppcVar6;
+  long lVar7;
+  uint uVar8;
+  char ****local_2c [5];
+  uint local_18;
+  uint local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  char ***local_8;
+
+                    /* 0xff330  5183  ?queryRealCurrent@CMMCDrvFaulhaber@Faulhaber@MMC@@MAEXAAH@Z */
+  local_8 = (char ***)0xffffffff;
+  puStack_c = &LAB_10140d0d;
+  local_10 = ExceptionList;
+  local_14 = DAT_101fc040 ^ (uint)(local_2c + 10);
+  ExceptionList = &local_10;
+  piVar1 = *(int **)(this + 0x344);
+  piVar4 = (int *)(**(code **)(*piVar1 + 8))(local_14);
+  piVar4 = (int *)(**(code **)(*piVar4 + 4))();
+  piVar4 = (int *)(**(code **)(*piVar4 + 0x1c))();
+  pcVar2 = *(code **)(*piVar4 + 0x1c);
+  uVar5 = (**(code **)(*piVar1 + 4))();
+  (*pcVar2)(local_2c,&DAT_101721fc,3,uVar5);
+  local_8 = (char ***)0x0;
+  cVar3 = FUN_1011b5d0(0x2e);
+  if (cVar3 == '\0') {
+    FUN_100f4780();
+    FUN_10006790(local_2c);
+    FUN_10006ae0(&PTR_101609a0);
+                    /* WARNING: Subroutine does not return */
+    FUN_100eb710(0xc);
+  }
+  ppppcVar6 = (char ****)local_2c;
+  if (0xf < local_18) {
+    ppppcVar6 = local_2c[0];
+  }
+  lVar7 = atol((char *)ppppcVar6);
+  *param_1 = lVar7;
+  if (0xf < local_18) {
+    uVar8 = local_18 + 1;
+    ppppcVar6 = local_2c[0];
+    if (0xfff < uVar8) {
+      ppppcVar6 = (char ****)local_2c[0][-1];
+      uVar8 = local_18 + 0x24;
+      if ((char *)0x1f < (char *)((int)local_2c[0] + (-4 - (int)ppppcVar6))) {
+                    /* WARNING: Subroutine does not return */
+        _invalid_parameter_noinfo_noreturn();
+      }
+    }
+    FUN_1013e335(ppppcVar6,uVar8);
+  }
+  ExceptionList = local_10;
+  return;
+}

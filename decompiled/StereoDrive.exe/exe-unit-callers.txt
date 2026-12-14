@@ -1,0 +1,3716 @@
+FORMATTER 005edc70 FUN_005edc70
+CALLER 004225b0 FUN_004225b0 @0042268a
+ PARENT 00476510 FUN_00476510
+CALLER 005edfe0 FUN_005edfe0 @005ee3a0
+ PARENT 004226d0 FUN_004226d0
+ PARENT 005ee5a0 FUN_005ee5a0
+ PARENT 005aa670 FUN_005aa670
+CALLER 005edfe0 FUN_005edfe0 @005ee3ed
+ PARENT 004226d0 FUN_004226d0
+ PARENT 005ee5a0 FUN_005ee5a0
+ PARENT 005aa670 FUN_005aa670
+CALLER 005eeae0 FUN_005eeae0 @005eeba6
+ PARENT 005eecf0 FUN_005eecf0
+CALLER 0052c820 FUN_0052c820 @0052c94c
+ PARENT 0048c2e0 FUN_0048c2e0
+ PARENT 0048c2e0 FUN_0048c2e0
+ PARENT 0048e2e0 FUN_0048e2e0
+ PARENT 0048e2e0 FUN_0048e2e0
+ PARENT 0048f810 FUN_0048f810
+ PARENT 0048f810 FUN_0048f810
+ PARENT 0049d6c0 FUN_0049d6c0
+ PARENT 00564a50 FUN_00564a50
+ PARENT 00564a50 FUN_00564a50
+ PARENT 00564a50 FUN_00564a50
+CALLER 00492e30 FUN_00492e30 @0049300b
+CALLER 00493050 FUN_00493050 @00493147
+CALLER 0052c9e0 FUN_0052c9e0 @0052cb0a
+ PARENT 004acea0 FUN_004acea0
+ PARENT 004b1770 FUN_004b1770
+CALLER 005ee7b0 FUN_005ee7b0 @005ee8eb
+ PARENT 004eaf70 FUN_004eaf70
+ PARENT 005ee9b0 FUN_005ee9b0
+CALLER 0058c220 FUN_0058c220 @0058c34b
+FORMATTER 005edfe0 FUN_005edfe0
+CALLER 004226d0 FUN_004226d0 @00422706
+CALLER 005ee5a0 FUN_005ee5a0 @005ee74e
+ PARENT 00476720 FUN_00476720
+CALLER 005aa670 FUN_005aa670 @005aaa66
+
+=== FUNCTION 005edc70 FUN_005edc70 ===
+
+undefined4 __fastcall
+FUN_005edc70(undefined4 param_1,int param_2,int param_3,char param_4,char param_5,
+            undefined1 *param_6)
+
+{
+  bool bVar1;
+  char cVar2;
+  undefined1 uVar3;
+  char *pcVar4;
+  char *pcVar5;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_1c [4];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_18 [7];
+  char local_11;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0065c7e7;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_18);
+  local_8 = 0;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+  local_8 = CONCAT31(local_8._1_3_,1);
+  local_11 = '\x01';
+  switch(param_2) {
+  case 0:
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,"");
+    cVar2 = '\0';
+    goto LAB_005ede8b;
+  case 1:
+    pcVar5 = "meter";
+    pcVar4 = "m";
+    goto LAB_005edd7a;
+  case 2:
+    pcVar5 = &DAT_0069b188;
+    if (param_4 == '\0') {
+      pcVar5 = &DAT_0069b184;
+    }
+    break;
+  case 3:
+    pcVar5 = "Volt";
+    pcVar4 = "V";
+    goto LAB_005edd7a;
+  case 4:
+    pcVar5 = "Ampere";
+    pcVar4 = "A";
+    goto LAB_005edd7a;
+  case 5:
+    pcVar5 = &DAT_0069b16c;
+    break;
+  case 6:
+    pcVar5 = "Byte";
+    pcVar4 = "B";
+    goto LAB_005edd7a;
+  case 7:
+    if (param_3 == 1) {
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,"min");
+      bVar1 = true;
+      cVar2 = '\0';
+    }
+    else if (param_3 == 2) {
+      pcVar5 = "hour";
+      if (param_4 == '\0') {
+        pcVar5 = "h";
+      }
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,pcVar5)
+      ;
+      bVar1 = true;
+      cVar2 = '\0';
+    }
+    else if (param_3 < 3) {
+      if (param_3 < 1) {
+        pcVar5 = "second";
+        if (param_4 == '\0') {
+          pcVar5 = "s";
+        }
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                  (local_18,pcVar5);
+      }
+      bVar1 = true;
+      cVar2 = local_11;
+    }
+    else {
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,"day");
+      bVar1 = true;
+      cVar2 = '\0';
+    }
+    goto LAB_005ede8d;
+  case 8:
+    pcVar5 = "meter/sec";
+    if (param_4 == '\0') {
+      pcVar5 = (char *)&PTR_DAT_0069b154;
+    }
+    break;
+  case 9:
+    pcVar5 = "meter/sec2";
+    if (param_4 == '\0') {
+      pcVar5 = &DAT_0069b140;
+    }
+    break;
+  case 10:
+    pcVar5 = &DAT_0069b13c;
+    break;
+  case 0xb:
+    pcVar5 = &DAT_0069b134;
+    break;
+  case 0xc:
+    pcVar5 = "deg/sec";
+    if (param_4 == '\0') {
+      pcVar5 = &DAT_0069b128;
+    }
+    break;
+  case 0xd:
+    pcVar5 = "step/sec";
+    if (param_4 == '\0') {
+      pcVar5 = &DAT_0069b1d8;
+    }
+    break;
+  case 0xe:
+    pcVar5 = &DAT_0069b1d4;
+    break;
+  case 0xf:
+    pcVar5 = &DAT_0069b1d0;
+    break;
+  case 0x10:
+    pcVar5 = "gram";
+    pcVar4 = "g";
+    goto LAB_005edd7a;
+  case 0x11:
+    pcVar5 = "liter";
+    pcVar4 = "l";
+    goto LAB_005edd7a;
+  case 0x12:
+    pcVar5 = &DAT_0069b1c4;
+    break;
+  case 0x13:
+    pcVar5 = &DAT_0069b1b4;
+    break;
+  case 0x14:
+    pcVar5 = "count";
+    pcVar4 = "c";
+LAB_005edd7a:
+    if (param_4 == '\0') {
+      pcVar5 = pcVar4;
+    }
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,pcVar5);
+    bVar1 = true;
+    cVar2 = '\x01';
+    goto LAB_005ede8d;
+  default:
+    pcVar5 = &DAT_0069b1a4;
+  }
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,pcVar5);
+  cVar2 = local_11;
+LAB_005ede8b:
+  bVar1 = false;
+LAB_005ede8d:
+  if ((param_5 != '\0') && (cVar2 != '\0')) {
+    switch(param_3) {
+    case 0:
+      pcVar5 = "";
+      break;
+    case 3:
+      pcVar5 = "k";
+      break;
+    case 6:
+      pcVar5 = "M";
+      break;
+    case 9:
+      pcVar5 = "G";
+      break;
+    case -9:
+      pcVar5 = "n";
+      break;
+    default:
+      pcVar5 = "??";
+      break;
+    case -6:
+      pcVar5 = &DAT_0069b19c;
+      break;
+    case -3:
+      pcVar5 = "m";
+      break;
+    case -2:
+      if (param_2 == 1) {
+        pcVar5 = "c";
+      }
+      else {
+        pcVar5 = "??";
+      }
+    }
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_1c,pcVar5);
+  }
+  if (param_6 != (undefined1 *)0x0) {
+    if ((param_4 == '\0') || (!bVar1)) {
+      uVar3 = 0;
+    }
+    else {
+      uVar3 = 1;
+    }
+    *param_6 = uVar3;
+  }
+  FUN_00482af0(local_18);
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_18);
+  ExceptionList = local_10;
+  return param_1;
+}
+
+
+
+=== FUNCTION 004225b0 FUN_004225b0 ===
+
+CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> * __thiscall
+FUN_004225b0(int param_1,CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *param_2,
+            char *param_3)
+
+{
+  char cVar1;
+  bool bVar2;
+  uint uVar3;
+  char *pcVar4;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this;
+  char *pcVar5;
+  undefined4 local_18;
+  undefined4 local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  puStack_c = &LAB_00626411;
+  local_10 = ExceptionList;
+  uVar3 = DAT_00726040 ^ (int)register0x00000010 - 4U;
+  ExceptionList = &local_10;
+  local_8 = 0;
+  local_14 = 0;
+  if (param_3 != (char *)0x0) {
+    pcVar4 = param_3;
+    do {
+      cVar1 = *pcVar4;
+      pcVar4 = pcVar4 + 1;
+    } while (cVar1 != '\0');
+    pcVar5 = param_3;
+    if (pcVar4 != param_3 + 1) goto LAB_00422603;
+  }
+  pcVar5 = "";
+LAB_00422603:
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&param_3,pcVar5);
+  local_8 = 1;
+  bVar2 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)&param_3);
+  if ((bVar2) && (*(char *)(param_1 + 0x50) != '\0')) {
+    FUN_00423ba0(uVar3);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Format
+              (this,(char *)&param_3);
+  }
+  bVar2 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)&param_3);
+  if (bVar2) {
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&param_3,"%.2f");
+  }
+  (**(code **)(*(int *)(param_1 + 8) + 0x78))(param_2,param_3);
+  local_18 = CONCAT31(local_18._1_3_,*(undefined1 *)(param_1 + 0x41));
+  local_14 = 1;
+  FUN_005edc70(*(undefined4 *)(param_1 + 0x3c),local_18,1,0);
+  local_14 = 3;
+  local_8 = CONCAT31(local_8._1_3_,2);
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator+=
+            (param_2,(CSimpleStringT<char,1> *)&local_18);
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_18);
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&param_3);
+  ExceptionList = local_10;
+  return param_2;
+}
+
+
+
+=== FUNCTION 00476510 FUN_00476510 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+void __fastcall FUN_00476510(CDialog *param_1)
+
+{
+  int iVar1;
+  undefined4 uVar2;
+  char cVar3;
+  char ****ppppcVar4;
+  undefined8 in_XMM0_Qa;
+  undefined1 auStack_ee [2];
+  int local_e0;
+  undefined4 local_b0;
+  undefined4 local_ac;
+  undefined8 local_90;
+  uint local_78;
+  uint local_6c;
+  undefined1 local_5c [24];
+  char ****local_44 [5];
+  uint local_30;
+  int local_1c;
+  uint local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  char ***local_8;
+
+  local_8 = (char ***)0xffffffff;
+  puStack_c = &LAB_00630215;
+  local_10 = ExceptionList;
+  local_14 = DAT_00726040 ^ (uint)(local_44 + 0x10);
+  ExceptionList = &local_10;
+  FrameStx::Toolset::ToolCalibUsrFix::GetRange_Delta();
+  uVar2 = DAT_00727fc4;
+  iVar1 = DAT_00727fc0;
+  local_6c = local_6c & 0xffffff00;
+  local_78 = local_78 & 0xffffff00;
+  FUN_00476270();
+  local_8 = (char ***)0x0;
+  if (((local_1c != 0) && (cVar3 = FUN_00476720(), cVar3 != '\0')) && (iVar1 == 1)) {
+    FUN_00422820(local_5c,local_b0);
+    FUN_00423c00(local_ac);
+    cVar3 = (**(code **)(local_e0 + 0x8c))(in_XMM0_Qa);
+    if (cVar3 != '\0') {
+      param_1[0xd8] = (CDialog)0x0;
+      *(undefined4 *)(param_1 + 0xdc) = 1;
+      *(undefined4 *)(param_1 + 0xe0) = uVar2;
+      *(undefined8 *)(param_1 + 0xd0) = local_90;
+      param_1[0xe4] = (CDialog)0x1;
+      param_1[0xe5] = (CDialog)0x0;
+      param_1[0xe6] = (CDialog)0x1;
+      *(uint *)(param_1 + 0xe8) = local_78;
+      *(undefined4 *)(param_1 + 0xec) = 0;
+      param_1[0xf0] = (CDialog)0x0;
+      *(uint *)(param_1 + 0xf4) = local_6c;
+      *(undefined4 *)(param_1 + 0xf8) = 0;
+      CDialog::OnOK(param_1);
+      goto LAB_004766f4;
+    }
+  }
+  FUN_004225b0(auStack_ee + -6,&DAT_00673d64);
+  FUN_00431ba0(local_44,"Type a delta value in the range %s",0x22);
+  local_8 = (char ***)CONCAT31(local_8._1_3_,1);
+  ppppcVar4 = (char ****)local_44;
+  if (0xf < local_30) {
+    ppppcVar4 = local_44[0];
+  }
+  AfxMessageBox((char *)ppppcVar4,0x40,0);
+  FUN_0041f5d0();
+LAB_004766f4:
+  FUN_0041f5d0();
+  ExceptionList = local_10;
+  return;
+}
+
+
+
+=== FUNCTION 005edfe0 FUN_005edfe0 ===
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+char __fastcall FUN_005edfe0(char *param_1,int *param_2)
+
+{
+  bool bVar1;
+  int iVar2;
+  int iVar3;
+  CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *pCVar4;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this;
+  undefined4 extraout_ECX;
+  undefined4 extraout_ECX_00;
+  undefined4 extraout_ECX_01;
+  undefined4 uVar5;
+  char cVar6;
+  int iVar7;
+  uint uVar8;
+  undefined **ppuVar9;
+  char *pcVar10;
+  int local_68 [9];
+  int *local_44;
+  char *local_40;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_3c [4];
+  int local_38;
+  char *local_34;
+  char *local_30;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_2c [4];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_28 [4];
+  int local_24;
+  char *local_20;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_1c [4];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_18 [6];
+  char local_12;
+  char local_11;
+  void *local_10;
+  undefined1 *puStack_c;
+  uint local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0065c878;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  local_24 = 0;
+  local_44 = param_2;
+  local_34 = param_1;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_20,param_1);
+  local_8 = 0;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::TrimLeft
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_20," \t");
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::TrimRight
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_20," \t");
+  cVar6 = '\0';
+  local_68[0] = _DAT_0069e0a0;
+  local_68[1] = _UNK_0069e0a4;
+  local_68[2] = _UNK_0069e0a8;
+  local_68[3] = _UNK_0069e0ac;
+  local_68[8] = 9;
+  iVar7 = 1;
+  local_68[4] = _DAT_0069dd80;
+  local_68[5] = _UNK_0069dd84;
+  local_68[6] = _UNK_0069dd88;
+  local_68[7] = _UNK_0069dd8c;
+  local_11 = '\0';
+  local_38 = 0;
+  do {
+    if (cVar6 != '\0') break;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_28);
+    local_8._0_1_ = 2;
+    switch(iVar7) {
+    case 0:
+      this = local_1c;
+      goto LAB_005ee13f;
+    case 1:
+      ppuVar9 = (undefined **)&DAT_0069b190;
+      break;
+    case 2:
+      ppuVar9 = (undefined **)&DAT_0069b184;
+      break;
+    case 3:
+      ppuVar9 = (undefined **)&DAT_0069b178;
+      break;
+    case 4:
+      ppuVar9 = (undefined **)&DAT_006881b8;
+      break;
+    case 5:
+      ppuVar9 = (undefined **)&DAT_0069b16c;
+      break;
+    case 6:
+      ppuVar9 = (undefined **)&DAT_006944e4;
+      break;
+    case 7:
+      ppuVar9 = (undefined **)&DAT_00698e00;
+      break;
+    case 8:
+      ppuVar9 = &PTR_DAT_0069b154;
+      break;
+    case 9:
+      ppuVar9 = (undefined **)&DAT_0069b140;
+      break;
+    case 10:
+      ppuVar9 = (undefined **)&DAT_0069b13c;
+      break;
+    case 0xb:
+      ppuVar9 = (undefined **)&DAT_0069b134;
+      break;
+    case 0xc:
+      ppuVar9 = (undefined **)&DAT_0069b128;
+      break;
+    case 0xd:
+      ppuVar9 = (undefined **)&DAT_0069b1d8;
+      break;
+    case 0xe:
+      ppuVar9 = (undefined **)&DAT_0069b1d4;
+      break;
+    case 0xf:
+      ppuVar9 = (undefined **)&DAT_0069b1d0;
+      break;
+    case 0x10:
+    case 0x12:
+      ppuVar9 = (undefined **)&DAT_0069b1c4;
+      break;
+    case 0x11:
+      ppuVar9 = (undefined **)&DAT_0069b1b8;
+      break;
+    case 0x13:
+      ppuVar9 = (undefined **)&DAT_0069b1b4;
+      break;
+    case 0x14:
+      ppuVar9 = (undefined **)&DAT_0069b1a8;
+      break;
+    default:
+      ppuVar9 = (undefined **)&DAT_0069b1a4;
+    }
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+              (local_1c,(char *)ppuVar9);
+    this = local_28;
+LAB_005ee13f:
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(this,"");
+    FUN_00482af0(local_1c);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_28);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_18);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_2c);
+    local_8 = CONCAT31(local_8._1_3_,5);
+    switch(iVar7) {
+    case 0:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,"");
+      goto LAB_005ee1a2;
+    case 1:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                (local_18,"meter");
+      bVar1 = true;
+      goto LAB_005ee331;
+    case 2:
+      pcVar10 = "Herz";
+      break;
+    case 3:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,"Volt")
+      ;
+      bVar1 = true;
+      goto LAB_005ee331;
+    case 4:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                (local_18,"Ampere");
+      bVar1 = true;
+      goto LAB_005ee331;
+    case 5:
+      pcVar10 = "Ohm";
+      break;
+    case 6:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,"Byte")
+      ;
+      bVar1 = true;
+      goto LAB_005ee331;
+    case 7:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                (local_18,"second");
+      bVar1 = true;
+      goto LAB_005ee331;
+    case 8:
+      pcVar10 = "meter/sec";
+      break;
+    case 9:
+      pcVar10 = "meter/sec2";
+      break;
+    case 10:
+      pcVar10 = "RPM";
+      break;
+    case 0xb:
+      pcVar10 = "RPS2";
+      break;
+    case 0xc:
+      pcVar10 = "deg/sec";
+      break;
+    case 0xd:
+      pcVar10 = "step/sec";
+      break;
+    case 0xe:
+      pcVar10 = &DAT_0069b1d4;
+      break;
+    case 0xf:
+      pcVar10 = &DAT_0069b1d0;
+      break;
+    case 0x10:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,"gram")
+      ;
+      bVar1 = true;
+      goto LAB_005ee331;
+    case 0x11:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                (local_18,"liter");
+      bVar1 = true;
+      goto LAB_005ee331;
+    case 0x12:
+      pcVar10 = "g";
+      break;
+    case 0x13:
+      pcVar10 = "rot";
+      break;
+    case 0x14:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                (local_18,"count");
+      bVar1 = true;
+      goto LAB_005ee331;
+    default:
+      pcVar10 = "??";
+    }
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,pcVar10);
+    bVar1 = false;
+LAB_005ee331:
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_2c,"");
+    if (bVar1) {
+      bVar1 = true;
+    }
+    else {
+LAB_005ee1a2:
+      bVar1 = false;
+    }
+    FUN_00482af0(local_18);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_2c);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_18);
+    local_8._0_1_ = 6;
+    FUN_005eeec0(extraout_ECX);
+    local_8 = CONCAT31(local_8._1_3_,7);
+    iVar2 = ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::CompareNoCase
+                      ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_20,
+                       local_40);
+    if (((iVar2 == 0) ||
+        (iVar2 = ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::CompareNoCase
+                           ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)
+                            &local_20,local_30), iVar2 == 0)) ||
+       ((bVar1 && (iVar2 = ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+                           CompareNoCase(local_3c,local_20), iVar2 == 0)))) {
+      local_11 = '\x01';
+      local_24 = iVar7;
+    }
+    cVar6 = local_11;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_3c);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_30);
+    local_8 = local_8 & 0xffffff00;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_40);
+    iVar7 = iVar7 + 1;
+  } while (iVar7 < 0x15);
+  iVar7 = 1;
+  do {
+    if (cVar6 != '\0') break;
+    uVar8 = 0;
+    do {
+      iVar2 = local_68[uVar8];
+      FUN_005edc70(iVar2,0,1,0);
+      local_8 = CONCAT31(local_8._1_3_,8);
+      bVar1 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)local_1c);
+      if (bVar1) {
+        FUN_00423d40("D:\\PROJ-VC\\StereoDrive-6.13.2\\Lib\\UCore\\MKS.cpp",0x1ec);
+      }
+      iVar3 = ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Compare
+                        (local_1c,local_34);
+      if (iVar3 == 0) {
+        local_11 = '\x01';
+        local_38 = iVar2;
+        local_24 = iVar7;
+LAB_005ee4ae:
+        cVar6 = '\x01';
+        local_8 = local_8 & 0xffffff00;
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+        goto LAB_005ee4bb;
+      }
+      pCVar4 = (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+               FUN_005edc70(iVar2,1,1,&local_12);
+      local_8._0_1_ = 9;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_1c,pCVar4)
+      ;
+      local_8 = CONCAT31(local_8._1_3_,8);
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_40);
+      bVar1 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)local_1c);
+      uVar5 = extraout_ECX_00;
+      if (bVar1) {
+        FUN_00423d40("D:\\PROJ-VC\\StereoDrive-6.13.2\\Lib\\UCore\\MKS.cpp",0x1f9);
+        uVar5 = extraout_ECX_01;
+      }
+      FUN_005eeec0(uVar5);
+      local_8 = CONCAT31(local_8._1_3_,10);
+      iVar3 = ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Compare
+                        (local_1c,local_34);
+      if ((iVar3 == 0) ||
+         ((local_12 != '\0' &&
+          (iVar3 = ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Compare
+                             ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)
+                              &local_30,local_34), iVar3 == 0)))) {
+        local_11 = '\x01';
+        local_38 = iVar2;
+        local_24 = iVar7;
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                  ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_30);
+        goto LAB_005ee4ae;
+      }
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_30);
+      local_8 = local_8 & 0xffffff00;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+      uVar8 = uVar8 + 1;
+    } while (uVar8 < 9);
+    cVar6 = local_11;
+LAB_005ee4bb:
+    iVar7 = iVar7 + 1;
+  } while (iVar7 < 0x15);
+  if (local_44 != (int *)0x0) {
+    *local_44 = local_24;
+    local_44[1] = local_38;
+  }
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_20);
+  ExceptionList = local_10;
+  return cVar6;
+}
+
+
+
+=== FUNCTION 004226d0 FUN_004226d0 ===
+
+uint __thiscall FUN_004226d0(int param_1,char *param_2)
+
+{
+  char cVar1;
+  uint uVar2;
+  char *pcVar3;
+
+  uVar2 = (**(code **)(*(int *)(param_1 + 8) + 0xa0))(param_2);
+  if (0 < (int)uVar2) {
+    pcVar3 = param_2;
+    do {
+      cVar1 = *pcVar3;
+      pcVar3 = pcVar3 + 1;
+    } while (cVar1 != '\0');
+    if (uVar2 < (uint)((int)pcVar3 - (int)(param_2 + 1))) {
+      cVar1 = FUN_005edfe0();
+      if (cVar1 != '\0') {
+        pcVar3 = param_2 + 1;
+        do {
+          cVar1 = *param_2;
+          param_2 = param_2 + 1;
+        } while (cVar1 != '\0');
+        return (int)param_2 - (int)pcVar3;
+      }
+    }
+  }
+  return uVar2;
+}
+
+
+
+=== FUNCTION 005ee5a0 FUN_005ee5a0 ===
+
+undefined1 __fastcall FUN_005ee5a0(char *param_1,double *param_2,undefined4 *param_3)
+
+{
+  char cVar1;
+  lconv *plVar2;
+  int iVar3;
+  char cVar4;
+  char cVar5;
+  undefined1 uVar6;
+  bool bVar7;
+  double dVar8;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_1c [4];
+  char *local_18 [2];
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0065c8b7;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  if (param_2 != (double *)0x0) {
+    *param_2 = 0.0;
+  }
+  plVar2 = localeconv();
+  cVar1 = *plVar2->decimal_point;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)local_18);
+  local_8 = 0;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+  local_8 = CONCAT31(local_8._1_3_,1);
+  cVar5 = *param_1;
+  while ((cVar5 != '\0' && (iVar3 = isspace((int)cVar5), iVar3 != 0))) {
+    cVar5 = param_1[1];
+    param_1 = param_1 + 1;
+  }
+  cVar5 = *param_1;
+  if (cVar5 != '\0') {
+    bVar7 = cVar5 == '\0';
+    do {
+      if (((((bVar7 || cVar5 < '\0') || (iVar3 = isdigit((int)*param_1), iVar3 == 0)) &&
+           (cVar4 = *param_1, cVar4 != cVar1)) && ((cVar4 != '-' && (cVar4 != '+')))) &&
+         ((cVar4 != 'e' && (cVar4 != 'E')))) break;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator+=
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)local_18,*param_1)
+      ;
+      cVar5 = param_1[1];
+      param_1 = param_1 + 1;
+      bVar7 = cVar5 == '\0';
+      cVar4 = '\0';
+    } while (!bVar7);
+    if (cVar4 != '\0') {
+      cVar5 = *param_1;
+      do {
+        if ((cVar5 != ' ') && (cVar5 != '\t')) break;
+        cVar5 = param_1[1];
+        param_1 = param_1 + 1;
+      } while (cVar5 != '\0');
+    }
+  }
+  cVar5 = *param_1;
+  if (cVar5 != '\0') {
+    do {
+      if ((cVar5 == ' ') || (cVar5 == '\t')) break;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator+=(local_1c,cVar5)
+      ;
+      cVar5 = param_1[1];
+      param_1 = param_1 + 1;
+    } while (cVar5 != '\0');
+  }
+  bVar7 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)local_18);
+  if ((!bVar7) ||
+     (bVar7 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)local_1c), !bVar7)) {
+    bVar7 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)local_18);
+    if (((bVar7) || (cVar1 = FUN_005f1f90(cVar1), cVar1 != '\0')) &&
+       ((bVar7 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)local_18), !bVar7 ||
+        (bVar7 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)local_1c), bVar7))))
+    {
+      if (param_2 != (double *)0x0) {
+        dVar8 = atof(local_18[0]);
+        *param_2 = dVar8;
+      }
+      bVar7 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)local_1c);
+      if (!bVar7) {
+        cVar1 = FUN_005edfe0();
+        if (cVar1 == '\0') goto LAB_005ee791;
+        if (param_3 != (undefined4 *)0x0) {
+          *param_3 = 0;
+          param_3[1] = 0;
+        }
+      }
+      uVar6 = 1;
+      goto LAB_005ee76b;
+    }
+LAB_005ee791:
+    if (param_3 != (undefined4 *)0x0) {
+      param_3[1] = 0;
+      *param_3 = 0;
+    }
+  }
+  uVar6 = 0;
+LAB_005ee76b:
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)local_18);
+  ExceptionList = local_10;
+  return uVar6;
+}
+
+
+
+=== FUNCTION 005aa670 FUN_005aa670 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+void __fastcall FUN_005aa670(int *param_1)
+
+{
+  Reference *pRVar1;
+  bool bVar2;
+  char cVar3;
+  undefined4 *puVar4;
+  undefined4 *puVar5;
+  undefined4 uVar6;
+  undefined4 extraout_ECX;
+  undefined4 extraout_ECX_00;
+  int iVar7;
+  int *piVar8;
+  int iVar9;
+  code *pcVar10;
+  uint uVar11;
+  double in_XMM0_Qa;
+  CStringList *pCVar12;
+  uint uStack_18c;
+  CStringList local_17c [4];
+  undefined4 *local_178;
+  V3 *local_15c;
+  undefined4 *local_158;
+  int local_154;
+  double local_150;
+  int local_148;
+  undefined4 *local_144;
+  int *local_140;
+  int *local_13c;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_138 [4];
+  double local_134;
+  char local_12c;
+  int local_128;
+  undefined4 *local_124;
+  undefined2 local_120;
+  undefined1 local_11e;
+  uint local_11c;
+  undefined4 local_118;
+  undefined1 local_114;
+  uint local_110;
+  undefined4 local_10c;
+  undefined4 *local_104;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_100 [4];
+  undefined4 local_fc;
+  undefined **local_f8;
+  int *local_f4;
+  int local_f0;
+  V3 *local_ec;
+  V3 local_e8 [72];
+  Reference local_a0 [40];
+  V3 local_78 [32];
+  char local_58;
+  char local_57;
+  char local_56;
+  CStringArray local_2c [4];
+  int local_28;
+  int local_24;
+  uint local_18;
+  undefined1 *local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_00655f78;
+  local_10 = ExceptionList;
+  uStack_18c = DAT_00726040 ^ (uint)(local_2c + 0x28);
+  local_14 = (undefined1 *)&uStack_18c;
+  ExceptionList = &local_10;
+  local_140 = param_1;
+  local_13c = param_1;
+  local_18 = uStack_18c;
+  CStringList::CStringList(local_17c,10);
+  local_8 = 1;
+  FUN_005f2e10(1);
+  local_8 = 0;
+  pCVar12 = local_17c;
+  local_154 = (**(code **)(*param_1 + 0xb8))();
+  if ((local_154 != 1) && (local_154 != 2)) {
+    FUN_0041f7f0("The header of the sequence file was not recognized");
+                    /* WARNING: Subroutine does not return */
+    FUN_0041f7c0();
+  }
+  local_f8 = SmartPointer::Ref<_Internals::SeqMan::SeqStepDsc>::vftable;
+  local_f4 = (int *)0x0;
+  local_8._0_1_ = 4;
+  TOL::V3::V3(local_78);
+  local_8._0_1_ = 5;
+  iVar7 = 0;
+  piVar8 = (int *)0x0;
+  pcVar10 = operator_new_exref;
+  do {
+    while( true ) {
+      local_f0 = iVar7;
+      if (local_178 == (undefined4 *)0x0) {
+        TOL::V3::~V3(local_78);
+        local_8 = CONCAT31(local_8._1_3_,0x12);
+        if (piVar8 != (int *)0x0) {
+          (**(code **)(*piVar8 + 4))();
+        }
+        CStringList::~CStringList(local_17c);
+        ExceptionList = local_10;
+        return;
+      }
+      local_158 = (undefined4 *)*local_178;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                (local_100,
+                 (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+                 (local_178 + 2));
+      local_8._0_1_ = 6;
+      bVar2 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)local_100);
+      if ((!bVar2) &&
+         (cVar3 = ATL::CSimpleStringT<char,1>::operator[]((CSimpleStringT<char,1> *)local_100,0),
+         cVar3 != '#')) break;
+      local_8._0_1_ = 5;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_100);
+      iVar7 = iVar7 + 1;
+      local_178 = local_158;
+    }
+    CStringArray::CStringArray(local_2c);
+    local_8._0_1_ = 7;
+    FUN_005f1db0(&DAT_00675b78);
+    puVar4 = (undefined4 *)(*pcVar10)(0x1a8);
+    local_8._0_1_ = 8;
+    local_104 = puVar4;
+    if (puVar4 == (undefined4 *)0x0) {
+      puVar4 = (undefined4 *)0x0;
+    }
+    else {
+      *puVar4 = SmartPointer::Base0::vftable;
+      *(undefined1 *)(puVar4 + 1) = 0;
+      puVar5 = (undefined4 *)(*pcVar10)(8);
+      if (puVar5 == (undefined4 *)0x0) {
+        puVar5 = (undefined4 *)0x0;
+      }
+      else {
+        *puVar5 = 0;
+        puVar5[1] = 1;
+      }
+      puVar4[2] = puVar5;
+      local_15c = (V3 *)(puVar4 + 4);
+      local_8._0_1_ = 9;
+      *puVar4 = _Internals::SeqMan::SeqStepDsc::vftable;
+      TOL::V3::V3(local_15c);
+      local_8._0_1_ = 10;
+      FrameStx::Reference::Reference((Reference *)(puVar4 + 0x16),(Reference *)None_exref);
+      local_8._0_1_ = 0xb;
+      local_ec = (V3 *)(puVar4 + 0x3c);
+      puVar4[0x20] = 0;
+      *(undefined1 *)(puVar4 + 0x24) = 0;
+      puVar4[0x25] = 0;
+      puVar4[0x26] = 0;
+      puVar4[0x29] = 0;
+      *(undefined1 *)(puVar4 + 0x2b) = 0;
+      puVar4[0x2c] = 0;
+      *(undefined2 *)(puVar4 + 0x27) = 1;
+      *(undefined1 *)((int)puVar4 + 0x9e) = 1;
+      *(undefined1 *)(puVar4 + 0x28) = 0;
+      *(undefined1 *)(puVar4 + 0x2a) = 0;
+      *(undefined1 *)(puVar4 + 0x30) = 0;
+      puVar4[0x31] = 0;
+      puVar4[0x32] = 0;
+      puVar4[0x35] = 0;
+      *(undefined1 *)(puVar4 + 0x37) = 0;
+      puVar4[0x38] = 0;
+      *(undefined2 *)(puVar4 + 0x33) = 1;
+      *(undefined1 *)((int)puVar4 + 0xce) = 1;
+      *(undefined1 *)(puVar4 + 0x34) = 0;
+      *(undefined1 *)(puVar4 + 0x36) = 0;
+      puVar4[0x3a] = 0;
+      *(undefined2 *)(puVar4 + 0x3b) = 0;
+      TOL::V3::V3(local_ec);
+      local_8._0_1_ = 0xc;
+      FrameStx::Reference::Reference((Reference *)(puVar4 + 0x4e),(Reference *)None_exref);
+      local_8._0_1_ = 0xd;
+      TOL::V3::V3((V3 *)(puVar4 + 0x58));
+    }
+    local_8._0_1_ = 7;
+    FUN_0042b310(puVar4);
+    TOL::V3::Invalidate(local_78);
+    uVar11 = 0;
+    for (iVar9 = 0; iVar9 < local_24; iVar9 = iVar9 + 1) {
+      if (iVar9 < 0) {
+                    /* WARNING: Subroutine does not return */
+        AfxThrowInvalidArgException();
+      }
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_fc,
+                 (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+                 (local_28 + iVar9 * 4));
+      local_8._0_1_ = 0xe;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::TrimLeft
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_fc);
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::TrimRight
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_fc);
+      bVar2 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)&local_fc);
+      if (bVar2) {
+        FUN_0041f7f0("The sequence file is incorrect: empty tag found at line %d, column %d");
+        FUN_005ac720();
+LAB_005ab085:
+        FUN_0041f7f0("The sequence file is incorrect: unrecognized tag found at line %d, column %d")
+        ;
+LAB_005ab09a:
+        FUN_005ac720();
+        goto LAB_005ab09f;
+      }
+      local_128 = 0;
+      local_124 = (undefined4 *)0x0;
+      local_118 = 0;
+      local_110 = local_110 & 0xffffff00;
+      local_10c = 0;
+      local_120 = 1;
+      local_11e = 1;
+      local_11c = local_11c & 0xffffff00;
+      local_12c = bVar2;
+      local_114 = bVar2;
+      cVar3 = FUN_00476720(local_fc);
+      if (cVar3 == '\0') goto LAB_005ab085;
+      if (((local_154 == 1) || (local_154 != 2)) || (iVar9 = iVar9 + 1, local_24 <= iVar9)) {
+        local_104 = local_124;
+        local_150 = local_134;
+        uVar6 = extraout_ECX;
+        iVar7 = local_128;
+        in_XMM0_Qa = local_134;
+      }
+      else {
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                  (local_138,
+                   (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+                   (local_28 + iVar9 * 4));
+        local_8._0_1_ = 0xf;
+        local_148 = 0;
+        local_144 = (undefined4 *)0x0;
+        cVar3 = FUN_005edfe0();
+        if (cVar3 == '\0') goto LAB_005ab085;
+        FUN_00423bd0();
+        iVar7 = local_148;
+        local_12c = '\x01';
+        local_104 = local_144;
+        local_128 = local_148;
+        local_124 = local_144;
+        local_8._0_1_ = 0xe;
+        local_150 = in_XMM0_Qa;
+        local_134 = in_XMM0_Qa;
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_138);
+        uVar6 = extraout_ECX_00;
+      }
+      if (uVar11 < 3) {
+        if ((local_12c != '\0') && (iVar7 != 0)) {
+          if (iVar7 != 1) goto LAB_005aab0a;
+          if (uVar11 == 0) {
+            FUN_00423c00(0xfffffffd,uVar6);
+            iVar7 = *(int *)(Stg_exref + 0x124);
+LAB_005aab8a:
+            TOL::V3::Set(local_78,*(int *)(iVar7 + 8),
+                         (double)CONCAT44(pCVar12,(int)((ulonglong)in_XMM0_Qa >> 0x20)));
+          }
+          else {
+            if (uVar11 == 1) {
+              FUN_00423c00(0xfffffffd,uVar6);
+              iVar7 = *(int *)(Stg_exref + 300);
+              goto LAB_005aab8a;
+            }
+            if (uVar11 == 2) {
+              FUN_00423c00(0xfffffffd,uVar6);
+              iVar7 = *(int *)(Stg_exref + 0x134);
+              goto LAB_005aab8a;
+            }
+          }
+          pRVar1 = DAT_007527d4;
+          if (((local_58 != '\0') && (local_57 != '\0')) && (local_56 != '\0')) {
+            TOL::V3::V3(local_e8,local_78);
+            local_8._0_1_ = 0x10;
+            FrameStx::Reference::Reference(local_a0,pRVar1);
+            local_8._0_1_ = 0x11;
+            iVar7 = FUN_0041d870();
+            TOL::V3::operator=((V3 *)(iVar7 + 0x10),local_e8);
+            FrameStx::Reference::operator=((Reference *)(iVar7 + 0x58),local_a0);
+            FrameStx::Reference::~Reference(local_a0);
+            TOL::V3::~V3(local_e8);
+          }
+          goto LAB_005aaf67;
+        }
+        FUN_0041f7f0("The sequence file is incorrect: unrecognized tag found at line %d, column %d")
+        ;
+        goto LAB_005ab09a;
+      }
+      if (*(char *)((int)local_13c + 0x101) == '\0') {
+        if ((local_12c == '\0') || (iVar7 == 0)) {
+LAB_005aae09:
+          FUN_0041f7f0(
+                      "The sequence file is incorrect: unrecognized tag found at line %d, column %d"
+                      );
+          goto LAB_005ab09a;
+        }
+        if ((uVar11 == 3) || (uVar11 == 6)) {
+          if (iVar7 != 7) {
+LAB_005aab0a:
+            FUN_0041f7f0("The sequence file is incorrect: incorrect tag found at line %d, column %d"
+                        );
+            goto LAB_005ab09a;
+          }
+          if (uVar11 == 3) goto LAB_005aaf41;
+          bVar2 = uVar11 == 6;
+LAB_005aaf17:
+          if (bVar2) {
+            FUN_00423c00(0,uVar6);
+            uVar6 = FUN_0048d900();
+            iVar7 = FUN_0041d870();
+            *(undefined4 *)(iVar7 + 0xe8) = uVar6;
+          }
+        }
+        else if (uVar11 == 4) {
+          if (iVar7 != 0x11) goto LAB_005aab0a;
+          iVar7 = FUN_0041d870();
+          *(char *)(iVar7 + 0x90) = local_12c;
+          *(undefined4 **)(iVar7 + 0x98) = local_104;
+          *(double *)(iVar7 + 0x88) = local_150;
+          *(undefined4 *)(iVar7 + 0x94) = 0x11;
+          *(undefined1 *)(iVar7 + 0x9c) = (undefined1)local_120;
+          *(undefined1 *)(iVar7 + 0x9d) = local_120._1_1_;
+          *(undefined1 *)(iVar7 + 0x9e) = local_11e;
+          *(uint *)(iVar7 + 0xa0) = local_11c;
+          *(undefined4 *)(iVar7 + 0xa4) = local_118;
+          *(undefined1 *)(iVar7 + 0xa8) = local_114;
+          *(uint *)(iVar7 + 0xac) = local_110;
+          *(undefined4 *)(iVar7 + 0xb0) = local_10c;
+          in_XMM0_Qa = local_150;
+        }
+        else if (uVar11 == 5) {
+          if (iVar7 != 7) goto LAB_005aab0a;
+          iVar7 = FUN_0041d870();
+          *(char *)(iVar7 + 0xc0) = local_12c;
+          *(undefined4 **)(iVar7 + 200) = local_104;
+          *(double *)(iVar7 + 0xb8) = local_150;
+          *(undefined4 *)(iVar7 + 0xc4) = 7;
+          *(undefined1 *)(iVar7 + 0xcc) = (undefined1)local_120;
+          *(undefined1 *)(iVar7 + 0xcd) = local_120._1_1_;
+          *(undefined1 *)(iVar7 + 0xce) = local_11e;
+          *(uint *)(iVar7 + 0xd0) = local_11c;
+          *(undefined4 *)(iVar7 + 0xd4) = local_118;
+          *(undefined1 *)(iVar7 + 0xd8) = local_114;
+          *(uint *)(iVar7 + 0xdc) = local_110;
+          *(undefined4 *)(iVar7 + 0xe0) = local_10c;
+          in_XMM0_Qa = local_150;
+        }
+      }
+      else if ((uVar11 == 3) || (uVar11 == 5)) {
+        if ((local_12c == '\0') || (iVar7 == 0)) goto LAB_005aae09;
+        if (iVar7 != 7) goto LAB_005aab0a;
+        if (uVar11 != 3) {
+          bVar2 = uVar11 == 5;
+          goto LAB_005aaf17;
+        }
+LAB_005aaf41:
+        FUN_00423c00(0,uVar6);
+        uVar6 = FUN_0048d900();
+        iVar7 = FUN_0041d870();
+        *(undefined4 *)(iVar7 + 0x80) = uVar6;
+      }
+      else if ((uVar11 == 4) || (uVar11 == 6)) {
+        if (local_12c == '\0') goto LAB_005aae09;
+        if (uVar11 == 4) {
+          FUN_00423bd0();
+          if (in_XMM0_Qa == 0.0) {
+            iVar7 = FUN_0041d870();
+            *(undefined1 *)(iVar7 + 0xec) = 0;
+          }
+          else {
+            iVar7 = FUN_0041d870();
+            *(undefined1 *)(iVar7 + 0xec) = 1;
+          }
+        }
+        else if (uVar11 == 6) {
+          FUN_00423bd0();
+          if (in_XMM0_Qa == 0.0) {
+            iVar7 = FUN_0041d870();
+            *(undefined1 *)(iVar7 + 0xed) = 0;
+          }
+          else {
+            iVar7 = FUN_0041d870();
+            *(undefined1 *)(iVar7 + 0xed) = 1;
+          }
+        }
+      }
+LAB_005aaf67:
+      local_8._0_1_ = 7;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_fc);
+      uVar11 = uVar11 + 1;
+      iVar7 = local_f0;
+    }
+    if ((int)uVar11 < 6) {
+      if (0 < (int)uVar11) {
+LAB_005ab09f:
+        FUN_0041f7f0("The sequence file is incorrect: too few tags found at line %d");
+                    /* WARNING: Subroutine does not return */
+        FUN_005ac750();
+      }
+    }
+    else {
+      FUN_005ac8c0(local_13c[0x41],&local_f8);
+      FUN_0042b310(0);
+    }
+    CStringArray::~CStringArray(local_2c);
+    local_8._0_1_ = 5;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_100);
+    iVar7 = iVar7 + 1;
+    local_178 = local_158;
+    piVar8 = local_f4;
+    pcVar10 = operator_new_exref;
+  } while( true );
+}
+
+
+
+=== FUNCTION 005eeae0 FUN_005eeae0 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> * __thiscall
+FUN_005eeae0(CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *param_1,int param_2,
+            char *param_3,double param_4)
+
+{
+  uint uVar1;
+  int iVar2;
+  CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *pCVar3;
+  char *pcVar4;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this_00;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this_01;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_3c [4];
+  undefined4 local_38;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *local_34;
+  int local_30 [7];
+  uint local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  int local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0065c9c3;
+  local_10 = ExceptionList;
+  uVar1 = DAT_00726040 ^ (uint)(local_30 + 0xb);
+  ExceptionList = &local_10;
+  local_30[0] = param_2;
+  local_38 = 0;
+  local_34 = param_1;
+  local_14 = uVar1;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_3c);
+  local_8 = 1;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(param_1);
+  local_38 = 1;
+  iVar2 = _finite(param_4);
+  if (iVar2 == 0) {
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Format(this,(char *)param_1)
+    ;
+  }
+  else if ((*param_3 == '\0') ||
+          (((DAT_0069dca8 <= param_4 && (param_4 <= DAT_0069d998)) && (param_3[2] == '\0')))) {
+    pcVar4 = (char *)FUN_00436300(&DAT_00675a98,2,uVar1);
+    local_8._0_1_ = 5;
+    if (0xf < *(uint *)(pcVar4 + 0x14)) {
+      pcVar4 = *(char **)pcVar4;
+    }
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)local_30,pcVar4);
+    local_38 = 5;
+    FUN_0041f5d0();
+    local_8 = CONCAT31(local_8._1_3_,6);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Format
+              (this_01,(char *)param_1);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)local_30);
+  }
+  else {
+    pCVar3 = (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+             FUN_005edc70(*(undefined4 *)(local_30[0] + 4),param_3[1],1,0);
+    local_8._0_1_ = 2;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_3c,pCVar3);
+    local_8._0_1_ = 1;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_34);
+    pcVar4 = (char *)FUN_00436300("%s %%s",6);
+    local_8._0_1_ = 3;
+    if (0xf < *(uint *)(pcVar4 + 0x14)) {
+      pcVar4 = *(char **)pcVar4;
+    }
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)local_30,pcVar4);
+    local_38 = 3;
+    FUN_0041f5d0();
+    local_8 = CONCAT31(local_8._1_3_,4);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Format
+              (this_00,(char *)param_1);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)local_30);
+  }
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_3c);
+  ExceptionList = local_10;
+  return param_1;
+}
+
+
+
+=== FUNCTION 005eecf0 FUN_005eecf0 ===
+
+CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> * __thiscall
+FUN_005eecf0(CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *param_1,int param_2,
+            undefined4 param_3,double param_4)
+
+{
+  uint uVar1;
+  int iVar2;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_1c [4];
+  int local_18;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_14 [4];
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0065ca07;
+  local_10 = ExceptionList;
+  uVar1 = DAT_00726040 ^ (uint)(local_14 + 0x10);
+  ExceptionList = &local_10;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+  local_8 = 0;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_14);
+  local_8 = CONCAT31(local_8._1_3_,1);
+  iVar2 = _finite(param_4);
+  if (iVar2 == 0) {
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Format
+              (this,(char *)local_14);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              (param_1,(CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+                       local_14);
+  }
+  else {
+    local_18 = *(int *)(param_2 + 4);
+    FUN_005edb80(uVar1);
+    FUN_0041e9b0(local_18 == *(int *)(param_2 + 4),"Invalid MKS factor requested for this type",0x2a
+                );
+    FUN_005eeae0(param_2,param_3,param_4);
+  }
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_14);
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+  ExceptionList = local_10;
+  return param_1;
+}
+
+
+
+=== FUNCTION 0052c820 FUN_0052c820 ===
+
+CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> * __thiscall
+FUN_0052c820(CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *param_1,char *param_2)
+
+{
+  int iVar1;
+  CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *pCVar2;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this_00;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this_01;
+  double in_XMM1_Qa;
+  undefined8 local_20;
+  undefined4 local_18;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_14 [4];
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_00646901;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  local_18 = 0;
+  local_20 = in_XMM1_Qa;
+  if (*(int *)(*(int *)ThreadLocalStoragePointer + 4) < DAT_00757e3c) {
+    FUN_00623fbf(&DAT_00757e3c,DAT_00726040 ^ (uint)(local_14 + 0x10));
+    if (DAT_00757e3c == -1) {
+      DAT_00757e40 = DAT_00671650;
+      DAT_00757e44 = DAT_00671654;
+      FUN_00623f6e(&DAT_00757e3c);
+    }
+  }
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_14);
+  local_8 = 1;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(param_1);
+  local_18 = 1;
+  iVar1 = _finite(local_20);
+  if (iVar1 == 0) {
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Format(this,(char *)param_1)
+    ;
+  }
+  else {
+    FUN_005f5d30();
+    if ((DAT_0069dca8 <= local_20) && (local_20 <= DAT_0069d998)) {
+      local_20 = 0.0;
+    }
+    if ((*param_2 == '\0') ||
+       (((DAT_0069dca8 <= local_20 && (local_20 <= DAT_0069d998)) && (param_2[2] == '\0')))) {
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Format
+                (this_00,(char *)param_1);
+    }
+    else {
+      pCVar2 = (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+               FUN_005edc70(DAT_00757e44,param_2[1],1,0);
+      local_8._0_1_ = 2;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_14,pCVar2)
+      ;
+      local_8 = CONCAT31(local_8._1_3_,1);
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)
+                 ((int)&local_20 + 4));
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Format
+                (this_01,(char *)param_1);
+    }
+  }
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_14);
+  ExceptionList = local_10;
+  return param_1;
+}
+
+
+
+=== FUNCTION 0048c2e0 FUN_0048c2e0 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+undefined4 __fastcall FUN_0048c2e0(CDialog *param_1)
+
+{
+  int iVar1;
+  char cVar2;
+  uint uVar3;
+  int *piVar4;
+  V3 *pVVar5;
+  undefined4 *puVar6;
+  undefined4 extraout_ECX;
+  code *pcVar7;
+  float10 fVar8;
+  undefined8 local_190;
+  undefined2 local_188;
+  undefined1 local_186;
+  undefined1 local_184;
+  undefined4 local_180;
+  undefined1 local_17c;
+  undefined1 local_178;
+  undefined4 local_174;
+  undefined8 local_170;
+  code *local_168;
+  V3 local_164 [72];
+  Reference local_11c [40];
+  V3 local_f4 [72];
+  Reference local_ac [40];
+  int local_84 [18];
+  Reference local_3c [40];
+  uint local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0063269e;
+  local_10 = ExceptionList;
+  uVar3 = DAT_00726040 ^ (uint)(local_3c + 0x38);
+  ExceptionList = &local_10;
+  local_168 = (code *)0x0;
+  local_14 = uVar3;
+  CDialog::OnInitDialog(param_1);
+  iVar1 = *(int *)(param_1 + 0xa8);
+  if (iVar1 == 0) goto LAB_0048c5d4;
+  piVar4 = (int *)(**(code **)(*(int *)(iVar1 + 8) + 0x30))(uVar3);
+  cVar2 = (**(code **)(*piVar4 + 0x74))();
+  if (cVar2 == '\0') {
+LAB_0048c385:
+    TOL::V3::V3(local_f4,(V3 *)&DAT_007548f0);
+    local_8 = 1;
+    FrameStx::Reference::Reference(local_ac,(Reference *)&DAT_00754938);
+    pVVar5 = local_f4;
+    local_8 = 2;
+    pcVar7 = (code *)0x2;
+  }
+  else {
+    cVar2 = (**(code **)(piVar4[0x12] + 0x14))();
+    if (cVar2 == '\0') goto LAB_0048c385;
+    FUN_0041d870();
+    pVVar5 = (V3 *)FUN_005722f0(local_164,piVar4,extraout_ECX);
+    local_8 = 0;
+    pcVar7 = (code *)0x1;
+  }
+  local_168 = pcVar7;
+  TOL::V3::V3((V3 *)local_84,pVVar5);
+  local_8 = 3;
+  FrameStx::Reference::Reference(local_3c,(Reference *)(pVVar5 + 0x48));
+  local_8 = 4;
+  if (((uint)pcVar7 & 2) != 0) {
+    pcVar7 = (code *)((uint)pcVar7 & 0xfffffffd);
+    FrameStx::Reference::~Reference(local_ac);
+    TOL::V3::~V3(local_f4);
+  }
+  local_8._0_1_ = 6;
+  if (((uint)pcVar7 & 1) != 0) {
+    FrameStx::Reference::~Reference(local_11c);
+    TOL::V3::~V3(local_164);
+  }
+  cVar2 = (**(code **)(local_84[0] + 0x70))(*(undefined4 *)(*(int *)(Stg_exref + 0x124) + 8));
+  if (cVar2 != '\0') {
+    local_188 = 0;
+    local_186 = 0;
+    local_184 = 1;
+    local_180 = 0xfffffffd;
+    local_17c = 1;
+    local_178 = 0;
+    local_174 = 0;
+    local_168 = *(code **)(local_84[0] + 0x68);
+    fVar8 = (float10)(*local_168)(*(undefined4 *)(*(int *)(Stg_exref + 0x124) + 8));
+    local_190 = (double)fVar8;
+    puVar6 = (undefined4 *)FUN_0052c820(&local_188);
+    local_8._0_1_ = 7;
+    CWnd::SetWindowTextA((CWnd *)(param_1 + 0xc0),(char *)*puVar6);
+    local_8._0_1_ = 6;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)
+               ((int)&local_170 + 4));
+  }
+  cVar2 = (**(code **)(local_84[0] + 0x70))(*(undefined4 *)(*(int *)(Stg_exref + 300) + 8));
+  if (cVar2 != '\0') {
+    local_188 = 0;
+    local_186 = 0;
+    local_184 = 1;
+    local_180 = 0xfffffffd;
+    local_17c = 1;
+    local_178 = 0;
+    local_174 = 0;
+    local_170 = (double)CONCAT44(*(code **)(local_84[0] + 0x68),(undefined4)local_170);
+    fVar8 = (float10)(**(code **)(local_84[0] + 0x68))
+                               (*(undefined4 *)(*(int *)(Stg_exref + 300) + 8));
+    local_170 = (double)fVar8;
+    puVar6 = (undefined4 *)FUN_0052c820(&local_188);
+    local_8._0_1_ = 8;
+    CWnd::SetWindowTextA((CWnd *)(param_1 + 0x140),(char *)*puVar6);
+    local_8._0_1_ = 6;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)
+               ((int)&local_190 + 4));
+  }
+  FUN_0048b8c0(iVar1);
+  local_8 = 0xffffffff;
+  FrameStx::Reference::~Reference(local_3c);
+  TOL::V3::~V3((V3 *)local_84);
+LAB_0048c5d4:
+  CWnd::UpdateData((CWnd *)param_1,0);
+  FUN_0048c270();
+  ExceptionList = local_10;
+  return 1;
+}
+
+
+
+=== FUNCTION 0048e2e0 FUN_0048e2e0 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+undefined4 __fastcall FUN_0048e2e0(CDialog *param_1)
+
+{
+  char cVar1;
+  uint uVar2;
+  V3 *pVVar3;
+  undefined4 *puVar4;
+  undefined4 extraout_ECX;
+  code *pcVar5;
+  float10 fVar6;
+  undefined8 local_190;
+  undefined2 local_188;
+  undefined1 local_186;
+  undefined1 local_184;
+  undefined4 local_180;
+  undefined1 local_17c;
+  undefined1 local_178;
+  undefined4 local_174;
+  undefined8 local_170;
+  code *local_168;
+  V3 local_164 [72];
+  Reference local_11c [40];
+  V3 local_f4 [72];
+  Reference local_ac [40];
+  int local_84 [18];
+  Reference local_3c [40];
+  uint local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0063290e;
+  local_10 = ExceptionList;
+  uVar2 = DAT_00726040 ^ (uint)(local_3c + 0x38);
+  ExceptionList = &local_10;
+  local_168 = (code *)0x0;
+  local_14 = uVar2;
+  CDialog::OnInitDialog(param_1);
+  cVar1 = (**(code **)(*(int *)(param_1 + 0xa8) + 0x74))(uVar2);
+  if (cVar1 != '\0') {
+    cVar1 = (**(code **)(*(int *)(param_1 + 0xf0) + 0x14))();
+    if (cVar1 != '\0') {
+      FUN_0041d870();
+      pVVar3 = (V3 *)FUN_005722f0(local_164,param_1 + 0xa8,extraout_ECX);
+      local_8 = 0;
+      pcVar5 = (code *)0x1;
+      goto LAB_0048e3ac;
+    }
+  }
+  TOL::V3::V3(local_f4,(V3 *)&DAT_007548f0);
+  local_8 = 1;
+  FrameStx::Reference::Reference(local_ac,(Reference *)&DAT_00754938);
+  pVVar3 = local_f4;
+  local_8 = 2;
+  pcVar5 = (code *)0x2;
+LAB_0048e3ac:
+  local_168 = pcVar5;
+  TOL::V3::V3((V3 *)local_84,pVVar3);
+  local_8 = 3;
+  FrameStx::Reference::Reference(local_3c,(Reference *)(pVVar3 + 0x48));
+  local_8 = 4;
+  if (((uint)pcVar5 & 2) != 0) {
+    pcVar5 = (code *)((uint)pcVar5 & 0xfffffffd);
+    FrameStx::Reference::~Reference(local_ac);
+    TOL::V3::~V3(local_f4);
+  }
+  local_8._0_1_ = 6;
+  if (((uint)pcVar5 & 1) != 0) {
+    FrameStx::Reference::~Reference(local_11c);
+    TOL::V3::~V3(local_164);
+  }
+  cVar1 = (**(code **)(local_84[0] + 0x70))(*(undefined4 *)(*(int *)(Stg_exref + 0x124) + 8));
+  if (cVar1 != '\0') {
+    local_188 = 0;
+    local_186 = 0;
+    local_184 = 1;
+    local_180 = 0xfffffffd;
+    local_17c = 1;
+    local_178 = 0;
+    local_174 = 0;
+    local_168 = *(code **)(local_84[0] + 0x68);
+    fVar6 = (float10)(*local_168)(*(undefined4 *)(*(int *)(Stg_exref + 0x124) + 8));
+    local_190 = (double)fVar6;
+    puVar4 = (undefined4 *)FUN_0052c820(&local_188);
+    local_8._0_1_ = 7;
+    CWnd::SetWindowTextA((CWnd *)(param_1 + 0x130),(char *)*puVar4);
+    local_8._0_1_ = 6;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)
+               ((int)&local_170 + 4));
+  }
+  cVar1 = (**(code **)(local_84[0] + 0x70))(*(undefined4 *)(*(int *)(Stg_exref + 300) + 8));
+  if (cVar1 != '\0') {
+    local_188 = 0;
+    local_186 = 0;
+    local_184 = 1;
+    local_180 = 0xfffffffd;
+    local_17c = 1;
+    local_178 = 0;
+    local_174 = 0;
+    local_170 = (double)CONCAT44(*(code **)(local_84[0] + 0x68),(undefined4)local_170);
+    fVar6 = (float10)(**(code **)(local_84[0] + 0x68))
+                               (*(undefined4 *)(*(int *)(Stg_exref + 300) + 8));
+    local_170 = (double)fVar6;
+    puVar4 = (undefined4 *)FUN_0052c820(&local_188);
+    local_8._0_1_ = 8;
+    CWnd::SetWindowTextA((CWnd *)(param_1 + 0x1b0),(char *)*puVar4);
+    local_8._0_1_ = 6;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)
+               ((int)&local_190 + 4));
+  }
+  FUN_0048e080();
+  FrameStx::Reference::~Reference(local_3c);
+  TOL::V3::~V3((V3 *)local_84);
+  ExceptionList = local_10;
+  return 1;
+}
+
+
+
+=== FUNCTION 0048f810 FUN_0048f810 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+undefined4 __fastcall FUN_0048f810(CDialog *param_1)
+
+{
+  int iVar1;
+  char cVar2;
+  uint uVar3;
+  int *piVar4;
+  V3 *pVVar5;
+  undefined4 *puVar6;
+  undefined4 extraout_ECX;
+  code *pcVar7;
+  float10 fVar8;
+  undefined8 local_190;
+  undefined2 local_188;
+  undefined1 local_186;
+  undefined1 local_184;
+  undefined4 local_180;
+  undefined1 local_17c;
+  undefined1 local_178;
+  undefined4 local_174;
+  undefined8 local_170;
+  code *local_168;
+  V3 local_164 [72];
+  Reference local_11c [40];
+  V3 local_f4 [72];
+  Reference local_ac [40];
+  int local_84 [18];
+  Reference local_3c [40];
+  uint local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0063269e;
+  local_10 = ExceptionList;
+  uVar3 = DAT_00726040 ^ (uint)(local_3c + 0x38);
+  ExceptionList = &local_10;
+  local_168 = (code *)0x0;
+  local_14 = uVar3;
+  CDialog::OnInitDialog(param_1);
+  iVar1 = *(int *)(param_1 + 0xa8);
+  if (iVar1 == 0) goto LAB_0048fb04;
+  piVar4 = (int *)(**(code **)(*(int *)(iVar1 + 8) + 0x30))(uVar3);
+  cVar2 = (**(code **)(*piVar4 + 0x74))();
+  if (cVar2 == '\0') {
+LAB_0048f8b5:
+    TOL::V3::V3(local_f4,(V3 *)&DAT_007548f0);
+    local_8 = 1;
+    FrameStx::Reference::Reference(local_ac,(Reference *)&DAT_00754938);
+    pVVar5 = local_f4;
+    local_8 = 2;
+    pcVar7 = (code *)0x2;
+  }
+  else {
+    cVar2 = (**(code **)(piVar4[0x12] + 0x14))();
+    if (cVar2 == '\0') goto LAB_0048f8b5;
+    FUN_0041d870();
+    pVVar5 = (V3 *)FUN_005722f0(local_164,piVar4,extraout_ECX);
+    local_8 = 0;
+    pcVar7 = (code *)0x1;
+  }
+  local_168 = pcVar7;
+  TOL::V3::V3((V3 *)local_84,pVVar5);
+  local_8 = 3;
+  FrameStx::Reference::Reference(local_3c,(Reference *)(pVVar5 + 0x48));
+  local_8 = 4;
+  if (((uint)pcVar7 & 2) != 0) {
+    pcVar7 = (code *)((uint)pcVar7 & 0xfffffffd);
+    FrameStx::Reference::~Reference(local_ac);
+    TOL::V3::~V3(local_f4);
+  }
+  local_8._0_1_ = 6;
+  if (((uint)pcVar7 & 1) != 0) {
+    FrameStx::Reference::~Reference(local_11c);
+    TOL::V3::~V3(local_164);
+  }
+  cVar2 = (**(code **)(local_84[0] + 0x70))(*(undefined4 *)(*(int *)(Stg_exref + 0x124) + 8));
+  if (cVar2 != '\0') {
+    local_188 = 0;
+    local_186 = 0;
+    local_184 = 1;
+    local_180 = 0xfffffffd;
+    local_17c = 1;
+    local_178 = 0;
+    local_174 = 0;
+    local_168 = *(code **)(local_84[0] + 0x68);
+    fVar8 = (float10)(*local_168)(*(undefined4 *)(*(int *)(Stg_exref + 0x124) + 8));
+    local_190 = (double)fVar8;
+    puVar6 = (undefined4 *)FUN_0052c820(&local_188);
+    local_8._0_1_ = 7;
+    CWnd::SetWindowTextA((CWnd *)(param_1 + 0xc0),(char *)*puVar6);
+    local_8._0_1_ = 6;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)
+               ((int)&local_170 + 4));
+  }
+  cVar2 = (**(code **)(local_84[0] + 0x70))(*(undefined4 *)(*(int *)(Stg_exref + 300) + 8));
+  if (cVar2 != '\0') {
+    local_188 = 0;
+    local_186 = 0;
+    local_184 = 1;
+    local_180 = 0xfffffffd;
+    local_17c = 1;
+    local_178 = 0;
+    local_174 = 0;
+    local_170 = (double)CONCAT44(*(code **)(local_84[0] + 0x68),(undefined4)local_170);
+    fVar8 = (float10)(**(code **)(local_84[0] + 0x68))
+                               (*(undefined4 *)(*(int *)(Stg_exref + 300) + 8));
+    local_170 = (double)fVar8;
+    puVar6 = (undefined4 *)FUN_0052c820(&local_188);
+    local_8._0_1_ = 8;
+    CWnd::SetWindowTextA((CWnd *)(param_1 + 0x140),(char *)*puVar6);
+    local_8._0_1_ = 6;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)
+               ((int)&local_190 + 4));
+  }
+  FUN_0048f030(iVar1);
+  local_8 = 0xffffffff;
+  FrameStx::Reference::~Reference(local_3c);
+  TOL::V3::~V3((V3 *)local_84);
+LAB_0048fb04:
+  CWnd::UpdateData((CWnd *)param_1,0);
+  FUN_0048f7a0();
+  ExceptionList = local_10;
+  return 1;
+}
+
+
+
+=== FUNCTION 0049d6c0 FUN_0049d6c0 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void FUN_0049d6c0(CDC *param_1,int *param_2,int param_3,undefined4 **param_4,int param_5)
+
+{
+  char cVar1;
+  char *pcVar2;
+  undefined4 *puVar3;
+  undefined4 *puVar4;
+  undefined4 *puVar5;
+  uint uVar6;
+  void *pvVar7;
+  LPCSTR ***ppppCVar8;
+  undefined4 **ppuVar9;
+  undefined4 **ppuVar10;
+  char *pcVar11;
+  int iVar12;
+  uint *puVar13;
+  undefined4 **ppuVar14;
+  int *piVar15;
+  uint *puVar16;
+  code *pcVar17;
+  tagSIZE local_bc;
+  tagSIZE local_b4;
+  undefined4 ***local_ac;
+  undefined4 *local_a8;
+  undefined4 ***local_a4;
+  undefined4 *local_a0;
+  uint local_9c;
+  tagSIZE local_98;
+  uint *local_90;
+  tagSIZE local_8c;
+  undefined4 *local_84;
+  uint local_80;
+  undefined4 *local_7c;
+  int local_78;
+  undefined4 **local_74;
+  int local_70;
+  undefined4 *local_6c;
+  uint *local_68;
+  int local_64;
+  undefined4 **local_60;
+  undefined4 *local_5c;
+  int *local_58;
+  CDC *local_54;
+  undefined4 **local_50;
+  undefined4 **local_4c;
+  undefined4 **local_48;
+  undefined4 local_44;
+  undefined4 uStack_40;
+  undefined4 uStack_3c;
+  undefined4 uStack_38;
+  undefined4 local_34;
+  undefined4 local_30;
+  LPCSTR ***local_2c;
+  undefined4 uStack_28;
+  undefined4 uStack_24;
+  undefined4 uStack_20;
+  int local_1c;
+  uint local_18;
+  uint local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_006341fa;
+  local_10 = ExceptionList;
+  local_14 = DAT_00726040 ^ (int)register0x00000010 - 4U;
+  ExceptionList = &local_10;
+  local_54 = param_1;
+  local_80 = 0;
+  if ((*(int *)(*(int *)ThreadLocalStoragePointer + 4) < DAT_00757ac8) &&
+     (FUN_00623fbf(&DAT_00757ac8,local_14), DAT_00757ac8 == -1)) {
+    _DAT_00757acc = 0;
+    DAT_00757ace = 0;
+    DAT_00757ad0 = 1;
+    _DAT_00757ad4 = 0xfffffffd;
+    DAT_00757ad8 = 1;
+    DAT_00757adc = 0;
+    _DAT_00757ae0 = 0;
+    FUN_00623f6e(&DAT_00757ac8);
+  }
+  pcVar17 = operator_new_exref;
+  local_7c = (undefined4 *)0x0;
+  local_78 = 0;
+  local_7c = operator_new(0x14);
+  *local_7c = local_7c;
+  local_7c[1] = local_7c;
+  local_8 = 0;
+  local_48 = (undefined4 **)*param_2;
+  local_4c = (undefined4 **)param_2[1];
+  if (local_48 != local_4c) {
+    do {
+      puVar13 = (uint *)0x0;
+      local_90 = (uint *)0x0;
+      local_8c.cx = 0;
+      local_8c.cy = 0;
+      local_8._0_1_ = 1;
+      piVar15 = *(int **)(Stg_exref + 0x118);
+      local_58 = *(int **)(Stg_exref + 0x11c);
+      if (piVar15 != local_58) {
+        do {
+          (*(code *)(*local_48)[0x19])(*(undefined4 *)(*piVar15 + 8));
+          (*(code *)(*local_48)[0x19])(*(undefined4 *)(*piVar15 + 8));
+          puVar5 = (undefined4 *)FUN_0052c820(&DAT_00757acc);
+          local_8._0_1_ = 2;
+          pcVar2 = (char *)*puVar5;
+          local_2c = (LPCSTR ***)0x0;
+          uStack_28 = 0;
+          uStack_24 = 0;
+          uStack_20 = 0;
+          local_1c = 0;
+          local_18 = 0;
+          local_50 = (undefined4 **)(pcVar2 + 1);
+          pcVar11 = pcVar2;
+          do {
+            cVar1 = *pcVar11;
+            pcVar11 = pcVar11 + 1;
+          } while (cVar1 != '\0');
+          FUN_0041ebe0(pcVar2,(int)pcVar11 - (int)local_50);
+          local_8 = CONCAT31(local_8._1_3_,4);
+          ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+          ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                    ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_64);
+          if (puVar13 == (uint *)local_8c.cy) {
+            FUN_0049dfd0(puVar13,&local_2c);
+          }
+          else {
+            FUN_0041f4f0(&local_2c);
+            local_8c.cx = (LONG)(puVar13 + 6);
+          }
+          puVar13 = (uint *)local_8c.cx;
+          local_8._0_1_ = 1;
+          FUN_0041f5d0();
+          piVar15 = piVar15 + 2;
+        } while (piVar15 != local_58);
+      }
+      puVar16 = local_90;
+      local_6c = local_7c;
+      if (local_78 == 0xccccccc) {
+LAB_0049da77:
+                    /* WARNING: Subroutine does not return */
+        std::_Xlength_error("list too long");
+      }
+      local_60 = &local_7c;
+      local_8._0_1_ = 5;
+      local_5c = (undefined4 *)0x0;
+      local_84 = operator_new(0x14);
+      local_68 = local_84 + 2;
+      local_84[2] = 0;
+      local_84[3] = 0;
+      local_84[4] = 0;
+      local_58 = (int *)(((int)puVar13 - (int)puVar16) / 0x18);
+      if (local_58 != (int *)0x0) {
+        local_5c = local_84;
+        if (0xaaaaaaa < local_58) {
+                    /* WARNING: Subroutine does not return */
+          FUN_0041efd0();
+        }
+        local_50 = (undefined4 **)local_58;
+        uVar6 = FUN_0049e1a0();
+        local_50 = (undefined4 **)local_68;
+        *local_68 = uVar6;
+        local_68[1] = uVar6;
+        local_68[2] = uVar6 + (int)local_58 * 0x18;
+        local_9c = *local_68;
+        local_98.cy = (LONG)local_68;
+        local_8._0_1_ = 7;
+        local_58 = (int *)local_9c;
+        if (puVar16 != puVar13) {
+          do {
+            local_98.cx = (LONG)local_58;
+            FUN_0041f4f0(puVar16);
+            puVar16 = puVar16 + 6;
+            local_58 = (int *)((int)local_58 + 0x18);
+          } while (puVar16 != puVar13);
+        }
+        local_68[1] = (uint)local_58;
+        local_9c = (uint)local_58;
+        local_98.cx = (LONG)local_58;
+      }
+      local_78 = local_78 + 1;
+      local_5c = (undefined4 *)0x0;
+      puVar5 = (undefined4 *)local_6c[1];
+      local_8 = (uint)local_8._1_3_ << 8;
+      *local_84 = local_6c;
+      local_84[1] = puVar5;
+      local_6c[1] = local_84;
+      *puVar5 = local_84;
+      FUN_0049ded0();
+      local_48 = local_48 + 0x12;
+    } while (local_48 != local_4c);
+    pcVar17 = operator_new_exref;
+  }
+  local_58 = (int *)0x0;
+  do {
+    local_60 = (undefined4 **)0x0;
+    local_5c = (undefined4 *)0x0;
+    local_60 = (undefined4 **)(*pcVar17)(0x20);
+    *local_60 = local_60;
+    local_60[1] = local_60;
+    local_8._0_1_ = 8;
+    local_74 = (undefined4 **)0x0;
+    local_70 = 0;
+    local_74 = (undefined4 **)(*pcVar17)(0x20);
+    *local_74 = local_74;
+    local_74[1] = local_74;
+    local_8 = CONCAT31(local_8._1_3_,9);
+    local_64 = 0;
+    local_68 = (uint *)0x0;
+    local_84 = local_7c;
+    puVar5 = (undefined4 *)*local_7c;
+    if (puVar5 != local_7c) {
+      do {
+        local_48 = (undefined4 **)(puVar5[2] + (int)local_58);
+        local_50 = local_48;
+        if ((undefined4 *)0xf < local_48[5]) {
+          local_50 = (undefined4 **)*local_48;
+        }
+        if ((local_48[4] == (undefined4 *)0x0) ||
+           (pvVar7 = memchr(local_50,0x2e,(size_t)local_48[4]), pvVar7 == (void *)0x0)) {
+          local_50 = (undefined4 **)0xffffffff;
+        }
+        else {
+          local_50 = (undefined4 **)((int)pvVar7 - (int)local_50);
+        }
+        local_2c = (LPCSTR ***)0x0;
+        uStack_28 = 0;
+        uStack_24 = 0;
+        uStack_20 = 0;
+        local_1c = 0;
+        local_18 = 0;
+        puVar13 = (uint *)local_50;
+        if (local_48[4] < local_50) {
+          puVar13 = local_48[4];
+        }
+        ppuVar9 = local_48;
+        if ((undefined4 *)0xf < local_48[5]) {
+          ppuVar9 = (undefined4 **)*local_48;
+        }
+        local_4c = local_50;
+        FUN_0041ebe0(ppuVar9,puVar13);
+        puVar4 = local_84;
+        local_80 = local_80 | 1;
+        local_8._0_1_ = 10;
+        local_44 = 0;
+        uStack_40 = 0;
+        uStack_3c = 0;
+        uStack_38 = 0;
+        local_34 = 0;
+        local_30 = 0;
+        if (local_48[4] < local_50) {
+                    /* WARNING: Subroutine does not return */
+          FUN_004275a0();
+        }
+        iVar12 = (int)local_48[4] - (int)local_50;
+        local_4c = (undefined4 **)-1;
+        if (iVar12 != -1) {
+          local_4c = (undefined4 **)iVar12;
+        }
+        ppuVar9 = local_48;
+        if ((undefined4 *)0xf < local_48[5]) {
+          ppuVar9 = (undefined4 **)*local_48;
+        }
+        FUN_0041ebe0((code *)((int)ppuVar9 + (int)local_50),local_4c);
+        local_80 = local_80 | 2;
+        local_8._0_1_ = 0xb;
+        local_4c = local_60;
+        if (local_5c == (undefined4 *)0x7ffffff) goto LAB_0049da77;
+        local_a4 = &local_60;
+        local_8._0_1_ = 0xc;
+        local_a0 = (undefined4 *)0x0;
+        local_a0 = operator_new(0x20);
+        local_6c = local_a0;
+        FUN_0041f4f0(&local_2c);
+        local_8._0_1_ = 0xb;
+        local_5c = (undefined4 *)((int)local_5c + 1);
+        puVar3 = local_4c[1];
+        *local_6c = local_4c;
+        local_6c[1] = puVar3;
+        local_4c[1] = local_6c;
+        *puVar3 = local_6c;
+        local_a0 = (undefined4 *)0x0;
+        local_4c = local_74;
+        if (local_70 == 0x7ffffff) goto LAB_0049da77;
+        local_ac = &local_74;
+        local_8 = CONCAT31(local_8._1_3_,0xd);
+        local_a8 = (undefined4 *)0x0;
+        local_a8 = operator_new(0x20);
+        local_6c = local_a8;
+        FUN_0041f4f0(&local_44);
+        local_70 = local_70 + 1;
+        local_a8 = (undefined4 *)0x0;
+        puVar3 = local_4c[1];
+        *local_6c = local_4c;
+        local_6c[1] = puVar3;
+        local_4c[1] = local_6c;
+        *puVar3 = local_6c;
+        ppppCVar8 = (LPCSTR ***)&local_2c;
+        if (0xf < local_18) {
+          ppppCVar8 = local_2c;
+        }
+        GetTextExtentPoint32A(*(HDC *)(local_54 + 8),(LPCSTR)ppppCVar8,local_1c,&local_b4);
+        if (local_64 <= local_b4.cx) {
+          ppppCVar8 = (LPCSTR ***)&local_2c;
+          if (0xf < local_18) {
+            ppppCVar8 = local_2c;
+          }
+          GetTextExtentPoint32A(*(HDC *)(local_54 + 8),(LPCSTR)ppppCVar8,local_1c,&local_bc);
+          local_64 = local_bc.cx;
+        }
+        ppuVar9 = local_48;
+        if ((undefined4 *)0xf < local_48[5]) {
+          ppuVar9 = (undefined4 **)*local_48;
+        }
+        GetTextExtentPoint32A(*(HDC *)(local_54 + 8),(LPCSTR)ppuVar9,(int)local_48[4],&local_98);
+        if ((int)local_68 <= local_98.cx) {
+          ppuVar9 = local_48;
+          if ((undefined4 *)0xf < local_48[5]) {
+            ppuVar9 = (undefined4 **)*local_48;
+          }
+          GetTextExtentPoint32A(*(HDC *)(local_54 + 8),(LPCSTR)ppuVar9,(int)local_48[4],&local_8c);
+          local_68 = (uint *)local_8c.cx;
+        }
+        FUN_0041f5d0();
+        local_8 = CONCAT31(local_8._1_3_,9);
+        FUN_0041f5d0();
+        puVar5 = (undefined4 *)*puVar5;
+      } while (puVar5 != puVar4);
+    }
+    ppuVar9 = (undefined4 **)*local_74;
+    local_48 = param_4;
+    ppuVar14 = (undefined4 **)*local_60;
+    if (ppuVar14 != local_60) {
+      do {
+        if (ppuVar9 == local_74) break;
+        CDC::SetTextAlign(local_54,2);
+        local_4c = *(undefined4 ***)(*(int *)local_54 + 100);
+        ppuVar10 = ppuVar14 + 2;
+        if ((undefined4 *)0xf < ppuVar14[7]) {
+          ppuVar10 = (undefined4 **)*ppuVar10;
+        }
+        (*(code *)local_4c)(local_64 + param_3,local_48,ppuVar10,ppuVar14[6]);
+        CDC::SetTextAlign(local_54,0);
+        ppuVar10 = ppuVar9 + 2;
+        if ((undefined4 *)0xf < ppuVar9[7]) {
+          ppuVar10 = (undefined4 **)*ppuVar10;
+        }
+        (**(code **)(*(int *)local_54 + 100))(local_64 + param_3,local_48,ppuVar10,ppuVar9[6]);
+        local_48 = (undefined4 **)((int)local_48 + param_5);
+        ppuVar14 = (undefined4 **)*ppuVar14;
+        ppuVar9 = (undefined4 **)*ppuVar9;
+      } while (ppuVar14 != local_60);
+    }
+    param_3 = param_3 + (int)((double)(int)local_68 * DAT_0069dad8);
+    *local_74[1] = 0;
+    puVar5 = *local_74;
+    while (puVar5 != (undefined4 *)0x0) {
+      puVar4 = (undefined4 *)*puVar5;
+      FUN_0041f5d0();
+      FUN_00623f12(puVar5,0x20);
+      puVar5 = puVar4;
+    }
+    FUN_00623f12(local_74,0x20);
+    local_8 = local_8 & 0xffffff00;
+    *local_60[1] = 0;
+    puVar5 = *local_60;
+    while (puVar5 != (undefined4 *)0x0) {
+      puVar4 = (undefined4 *)*puVar5;
+      FUN_0041f5d0();
+      FUN_00623f12(puVar5,0x20);
+      puVar5 = puVar4;
+    }
+    FUN_00623f12(local_60,0x20);
+    local_58 = local_58 + 6;
+    if (0x47 < (int)local_58) {
+      *(undefined4 *)local_7c[1] = 0;
+      puVar5 = (undefined4 *)*local_7c;
+      while (puVar5 != (undefined4 *)0x0) {
+        puVar4 = (undefined4 *)*puVar5;
+        FUN_0049ded0();
+        FUN_00623f12(puVar5,0x14);
+        puVar5 = puVar4;
+      }
+      FUN_00623f12(local_7c,0x14);
+      ExceptionList = local_10;
+      return;
+    }
+    pcVar17 = operator_new_exref;
+  } while( true );
+}
+
+
+
+=== FUNCTION 00564a50 FUN_00564a50 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+undefined4 __fastcall FUN_00564a50(CDialog *param_1)
+
+{
+  CDialog *pCVar1;
+  char cVar2;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *pCVar3;
+  char *pcVar4;
+  CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *pCVar5;
+  float10 fVar6;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> aCStack_66 [6];
+  undefined2 local_54;
+  undefined1 local_52;
+  undefined1 local_50;
+  undefined4 local_4c;
+  undefined1 local_48;
+  undefined1 local_44;
+  undefined4 local_40;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_3c [4];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_38 [4];
+  undefined8 local_34;
+  undefined1 local_2c [24];
+  uint local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0064cd6a;
+  local_10 = ExceptionList;
+  local_14 = DAT_00726040 ^ (uint)(local_2c + 0x28);
+  ExceptionList = &local_10;
+  CDialog::OnInitDialog(param_1);
+  pCVar1 = param_1 + 0xb0;
+  local_54 = 0;
+  local_52 = 0;
+  local_50 = 1;
+  local_4c = 0xfffffffd;
+  local_48 = 1;
+  local_44 = 0;
+  local_40 = 0;
+  cVar2 = (**(code **)(*(int *)(param_1 + 0xf8) + 4))();
+  if (cVar2 != '\0') {
+    pCVar3 = NamedEnum<FrameStx::Reference,0>::GetName
+                       ((NamedEnum<FrameStx::Reference,0> *)(param_1 + 0xf8));
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              (local_38,(CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *
+                        )pCVar3);
+    local_8 = 0;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              (aCStack_66 + -6,
+               (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)local_38
+              );
+    pcVar4 = (char *)FUN_00431ba0(local_2c,"Target Position - %s coordinates:",0x21);
+    local_8 = CONCAT31(local_8._1_3_,1);
+    if (0xf < *(uint *)(pcVar4 + 0x14)) {
+      pcVar4 = *(char **)pcVar4;
+    }
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)((int)&local_34 + 4)
+               ,pcVar4);
+    FUN_0041f5d0();
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_38);
+    local_8 = 2;
+    CWnd::SetWindowTextA((CWnd *)(param_1 + 0x130),local_34._4_4_);
+    local_8 = 0xffffffff;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)((int)&local_34 + 4)
+              );
+  }
+  cVar2 = (**(code **)(*(int *)pCVar1 + 0x70))();
+  if (cVar2 != '\0') {
+    cVar2 = (**(code **)(*(int *)(param_1 + 0xf8) + 0x14))();
+    if (cVar2 != '\0') {
+      local_34 = (double)CONCAT44(*(code **)(*(int *)pCVar1 + 0x68),(undefined4)local_34);
+      fVar6 = (float10)(**(code **)(*(int *)pCVar1 + 0x68))
+                                 (*(undefined4 *)(*(int *)(Stg_exref + 0x124) + 8));
+      local_34 = (double)fVar6;
+      pCVar5 = (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+               FUN_0052c820(&local_54);
+      local_8 = 3;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)(param_1 + 0x120),
+                 pCVar5);
+      local_8 = 0xffffffff;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_38);
+    }
+  }
+  cVar2 = (**(code **)(*(int *)pCVar1 + 0x70))(*(undefined4 *)(*(int *)(Stg_exref + 300) + 8));
+  if (cVar2 != '\0') {
+    cVar2 = (**(code **)(*(int *)(param_1 + 0xf8) + 0x14))();
+    if (cVar2 != '\0') {
+      local_34 = (double)CONCAT44(*(code **)(*(int *)pCVar1 + 0x68),(undefined4)local_34);
+      fVar6 = (float10)(**(code **)(*(int *)pCVar1 + 0x68))
+                                 (*(undefined4 *)(*(int *)(Stg_exref + 300) + 8));
+      local_34 = (double)fVar6;
+      pCVar5 = (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+               FUN_0052c820(&local_54);
+      local_8 = 4;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)(param_1 + 0x124),
+                 pCVar5);
+      local_8 = 0xffffffff;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_38);
+    }
+  }
+  cVar2 = (**(code **)(*(int *)pCVar1 + 0x70))(*(undefined4 *)(*(int *)(Stg_exref + 0x134) + 8));
+  if (cVar2 != '\0') {
+    cVar2 = (**(code **)(*(int *)(param_1 + 0xf8) + 0x14))();
+    if (cVar2 != '\0') {
+      local_34 = (double)CONCAT44(*(code **)(*(int *)pCVar1 + 0x68),(undefined4)local_34);
+      fVar6 = (float10)(**(code **)(*(int *)pCVar1 + 0x68))
+                                 (*(undefined4 *)(*(int *)(Stg_exref + 0x134) + 8));
+      local_34 = (double)fVar6;
+      pCVar5 = (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+               FUN_0052c820(&local_54);
+      local_8 = 5;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)(param_1 + 0x128),
+                 pCVar5);
+      local_8 = 0xffffffff;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_3c);
+    }
+  }
+  CWnd::UpdateData((CWnd *)param_1,0);
+  ExceptionList = local_10;
+  return 1;
+}
+
+
+
+=== FUNCTION 00492e30 FUN_00492e30 ===
+
+void __thiscall FUN_00492e30(int param_1,rdouble *param_2)
+
+{
+  uint uVar1;
+  undefined4 uVar2;
+  undefined8 *puVar3;
+  int *piVar4;
+  undefined4 *puVar5;
+  code *pcVar6;
+  undefined1 local_f4 [88];
+  undefined1 local_9c [40];
+  undefined1 local_74 [24];
+  undefined2 local_5c;
+  undefined1 local_5a;
+  undefined1 local_58;
+  undefined4 local_54;
+  undefined1 local_50;
+  undefined1 local_4c;
+  undefined4 local_48;
+  undefined8 local_44;
+  char local_3c;
+  int local_38;
+  undefined4 local_34;
+  undefined1 local_30;
+  undefined1 local_2f;
+  undefined1 local_2e;
+  undefined4 local_2c;
+  undefined4 local_28;
+  undefined1 local_24;
+  undefined4 local_20;
+  undefined4 local_1c;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_14 [4];
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_00632f17;
+  local_10 = ExceptionList;
+  uVar1 = DAT_00726040 ^ (uint)(local_14 + 0x10);
+  ExceptionList = &local_10;
+  uVar2 = MSrvs::HeatingPad::HeatingInf::GetTempTargetRange((MKSName)local_9c);
+  FUN_00492cd0(&local_44,uVar2);
+  *(rdouble **)(param_1 + 0xa8) = param_2;
+  *(undefined4 *)(param_1 + 0xac) = 0;
+  pcVar6 = SetWindowTextA_exref;
+  if ((local_3c == '\0') || (local_38 == 0)) {
+    CWnd::SetWindowTextA((CWnd *)(param_1 + 0x330),"");
+  }
+  else {
+    puVar3 = (undefined8 *)MSrvs::HeatingPad::TemperatureConv::Convert((MKSName)local_74,param_2);
+    local_44 = *puVar3;
+    local_3c = *(char *)(puVar3 + 1);
+    local_38 = *(undefined4 *)((int)puVar3 + 0xc);
+    local_34 = *(undefined4 *)(puVar3 + 2);
+    local_30 = *(undefined1 *)((int)puVar3 + 0x14);
+    local_2f = *(undefined1 *)((int)puVar3 + 0x15);
+    local_2e = *(undefined1 *)((int)puVar3 + 0x16);
+    local_2c = *(undefined4 *)(puVar3 + 3);
+    local_28 = *(undefined4 *)((int)puVar3 + 0x1c);
+    local_24 = *(undefined1 *)(puVar3 + 4);
+    local_20 = *(undefined4 *)((int)puVar3 + 0x24);
+    local_1c = *(undefined4 *)(puVar3 + 5);
+    piVar4 = (int *)MSrvs::HeatingPad::HeatingInf::GetTempTargetRange((MKSName)local_f4);
+    puVar3 = (undefined8 *)(**(code **)(*piVar4 + 0x9c))(local_74,&local_44,uVar1);
+    local_44 = *puVar3;
+    local_3c = *(char *)(puVar3 + 1);
+    local_38 = *(int *)((int)puVar3 + 0xc);
+    local_34 = *(undefined4 *)(puVar3 + 2);
+    local_30 = *(undefined1 *)((int)puVar3 + 0x14);
+    local_2f = *(undefined1 *)((int)puVar3 + 0x15);
+    local_2e = *(undefined1 *)((int)puVar3 + 0x16);
+    local_2c = *(undefined4 *)(puVar3 + 3);
+    local_28 = *(undefined4 *)((int)puVar3 + 0x1c);
+    local_24 = *(undefined1 *)(puVar3 + 4);
+    local_20 = *(undefined4 *)((int)puVar3 + 0x24);
+    local_1c = *(undefined4 *)(puVar3 + 5);
+    local_5c = 0;
+    local_5a = 0;
+    local_58 = 1;
+    local_54 = 0;
+    local_50 = 1;
+    local_4c = 0;
+    local_48 = 0;
+    puVar5 = (undefined4 *)FUN_0043c480(local_14,&DAT_0067bbe4,&local_5c);
+    pcVar6 = SetWindowTextA_exref;
+    local_8 = 0;
+    CWnd::SetWindowTextA((CWnd *)(param_1 + 0x330),(char *)*puVar5);
+    local_8 = 0xffffffff;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_14);
+  }
+  FUN_005edc70(*(undefined4 *)(param_1 + 0xac),0,0,0);
+  local_8 = 1;
+  (*pcVar6)(param_2);
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&param_2);
+  ExceptionList = local_10;
+  return;
+}
+
+
+
+=== FUNCTION 00493050 FUN_00493050 ===
+
+undefined4 __fastcall FUN_00493050(CDialog *param_1)
+
+{
+  int iVar1;
+  int iVar2;
+  uint uVar3;
+  int *piVar4;
+  int iVar5;
+  undefined8 *puVar6;
+  undefined4 *puVar7;
+  undefined4 extraout_ECX;
+  HWND pHVar8;
+  undefined1 local_d0 [88];
+  undefined1 local_78 [24];
+  undefined2 local_60;
+  undefined1 local_5e;
+  undefined1 local_5c;
+  undefined4 local_58;
+  undefined1 local_54;
+  undefined1 local_50;
+  undefined4 local_4c;
+  undefined8 local_48;
+  undefined1 local_40;
+  undefined4 local_3c;
+  undefined4 local_38;
+  undefined1 local_34;
+  undefined1 local_33;
+  undefined1 local_32;
+  undefined4 local_30;
+  undefined4 local_2c;
+  undefined1 local_28;
+  undefined4 local_24;
+  undefined4 local_20;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_18 [4];
+  char *local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_00632f57;
+  local_10 = ExceptionList;
+  uVar3 = DAT_00726040 ^ (uint)(local_18 + 0x14);
+  ExceptionList = &local_10;
+  CDialog::OnInitDialog(param_1);
+  piVar4 = (int *)FUN_005ae360(extraout_ECX);
+  (**(code **)(*piVar4 + 0x90))(1,uVar3);
+  iVar5 = FUN_0041d870();
+  iVar1 = *(int *)(iVar5 + 0x130);
+  iVar2 = *(int *)(iVar5 + 0x134);
+  *(int *)(param_1 + 0xa8) = iVar1;
+  *(int *)(param_1 + 0xac) = iVar2;
+  if ((iVar1 == DAT_0072a254) && (iVar2 == DAT_0072a258)) {
+    pHVar8 = *(HWND *)(param_1 + 0xd0);
+  }
+  else {
+    if ((iVar1 != DAT_0072a25c) || (iVar2 != DAT_0072a260)) goto LAB_00493105;
+    pHVar8 = *(HWND *)(param_1 + 0x150);
+  }
+  SendMessageA(pHVar8,0xf1,1,0);
+LAB_00493105:
+  if (*(char *)(iVar5 + 0x138) == '\0') {
+    pHVar8 = *(HWND *)(param_1 + 0x1d0);
+  }
+  else if (*(char *)(iVar5 + 0x139) == '\0') {
+    pHVar8 = *(HWND *)(param_1 + 0x2d0);
+  }
+  else {
+    pHVar8 = *(HWND *)(param_1 + 0x250);
+  }
+  SendMessageA(pHVar8,0xf1,1,0);
+  FUN_005edc70(*(undefined4 *)(param_1 + 0xac),0,0,0);
+  local_8 = 0;
+  CWnd::SetWindowTextA((CWnd *)(param_1 + 0x3b0),local_14);
+  local_8 = 0xffffffff;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_14);
+  if ((*(char *)(iVar5 + 0x148) != '\0') && (*(int *)(iVar5 + 0x14c) != 0)) {
+    MSrvs::HeatingPad::TemperatureConv::Convert((MKSName)&local_48,*(rdouble **)(param_1 + 0xa8));
+    piVar4 = (int *)MSrvs::HeatingPad::HeatingInf::GetTempTargetRange((MKSName)local_d0);
+    puVar6 = (undefined8 *)(**(code **)(*piVar4 + 0x9c))(local_78,&local_48);
+    local_48 = *puVar6;
+    local_40 = *(undefined1 *)(puVar6 + 1);
+    local_3c = *(undefined4 *)((int)puVar6 + 0xc);
+    local_38 = *(undefined4 *)(puVar6 + 2);
+    local_34 = *(undefined1 *)((int)puVar6 + 0x14);
+    local_33 = *(undefined1 *)((int)puVar6 + 0x15);
+    local_32 = *(undefined1 *)((int)puVar6 + 0x16);
+    local_30 = *(undefined4 *)(puVar6 + 3);
+    local_2c = *(undefined4 *)((int)puVar6 + 0x1c);
+    local_28 = *(undefined1 *)(puVar6 + 4);
+    local_24 = *(undefined4 *)((int)puVar6 + 0x24);
+    local_20 = *(undefined4 *)(puVar6 + 5);
+    local_60 = 0;
+    local_5e = 0;
+    local_5c = 1;
+    local_58 = 0;
+    local_54 = 1;
+    local_50 = 0;
+    local_4c = 0;
+    puVar7 = (undefined4 *)FUN_0043c480(local_18,&DAT_0067bbe4,&local_60);
+    local_8 = 1;
+    CWnd::SetWindowTextA((CWnd *)(param_1 + 0x330),(char *)*puVar7);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_18);
+  }
+  ExceptionList = local_10;
+  return 1;
+}
+
+
+
+=== FUNCTION 0052c9e0 FUN_0052c9e0 ===
+
+CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> * __thiscall
+FUN_0052c9e0(CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *param_1,int param_2)
+
+{
+  char *pcVar1;
+  bool bVar2;
+  CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *pCVar3;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this;
+  float10 fVar4;
+  double dVar5;
+  char *in_stack_0000004c;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_1c [4];
+  undefined8 local_18;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  pcVar1 = in_stack_0000004c;
+  puStack_c = &LAB_0064695a;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  local_18 = (double)CONCAT44(param_1,(undefined4)local_18);
+  local_8 = 1;
+  if ((*(int *)(*(int *)ThreadLocalStoragePointer + 4) < DAT_00757e48) &&
+     (FUN_00623fbf(&DAT_00757e48,DAT_00726040 ^ (uint)(local_1c + 0x18)), DAT_00757e48 == -1)) {
+    DAT_00757e4c = DAT_00671650;
+    DAT_00757e50 = DAT_00671654;
+    FUN_00623f6e(&DAT_00757e48);
+  }
+  local_18 = (double)CONCAT44(*(code **)(param_2 + 0x68),(undefined4)local_18);
+  (**(code **)(param_2 + 0x68))(*(undefined4 *)(*(int *)(Stg_exref + 0x124) + 8));
+  local_18 = (double)CONCAT44(*(code **)(param_2 + 0x68),(undefined4)local_18);
+  (**(code **)(param_2 + 0x68))(*(undefined4 *)(*(int *)(Stg_exref + 300) + 8));
+  local_18 = (double)CONCAT44(*(code **)(param_2 + 0x68),(undefined4)local_18);
+  fVar4 = (float10)(**(code **)(param_2 + 0x68))(*(undefined4 *)(*(int *)(Stg_exref + 0x134) + 8));
+  dVar5 = (double)fVar4;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+  local_8._0_1_ = 2;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(param_1);
+  if (*pcVar1 != '\0') {
+    pCVar3 = (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+             FUN_005edc70(DAT_00757e50,pcVar1[1],1,0);
+    local_8._0_1_ = 3;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_1c,pCVar3);
+    local_8._0_1_ = 2;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)((int)&local_18 + 4)
+              );
+  }
+  FUN_005f5d30();
+  FUN_005f5d30();
+  FUN_005f5d30();
+  local_18 = dVar5;
+  if ((DAT_0069dca8 <= dVar5) && (dVar5 <= DAT_0069d998)) {
+    local_18 = 0.0;
+  }
+  bVar2 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)local_1c);
+  if (bVar2) {
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Format(this,(char *)param_1)
+    ;
+  }
+  else {
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Format(this,(char *)param_1)
+    ;
+  }
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+  TOL::V3::~V3((V3 *)&param_2);
+  ExceptionList = local_10;
+  return param_1;
+}
+
+
+
+=== FUNCTION 004acea0 FUN_004acea0 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+undefined1 __thiscall FUN_004acea0(V3 *param_1,int *param_2,int *param_3)
+
+{
+  V3 *pVVar1;
+  V3 *pVVar2;
+  char cVar3;
+  V3 *pVVar4;
+  int iVar5;
+  int iVar6;
+  int *piVar7;
+  int iVar8;
+  code *pcVar9;
+  V3 aVStack_1fc [4];
+  undefined4 uStack_1f8;
+  V3 *pVStack_1f4;
+  uint uStack_1f0;
+  V3 **ppVStack_1ec;
+  int iStack_1e8;
+  int iStack_1e4;
+  int iStack_1e0;
+  undefined4 uStack_1dc;
+  undefined4 uStack_1d8;
+  undefined4 uStack_1d4;
+  V3 *pVStack_1d0;
+  undefined4 uStack_1cc;
+  undefined4 uStack_1c8;
+  int iStack_1c4;
+  V3 *pVStack_1c0;
+  V3 *pVStack_1bc;
+  V3 *pVStack_1b8;
+  V3 local_1a0 [4];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_19c [4];
+  Reference local_198 [12];
+  undefined2 local_18c;
+  undefined1 local_18a;
+  undefined1 local_188;
+  undefined4 local_184;
+  V3 *local_180;
+  V3 *local_17c;
+  V3 *local_178;
+  V3 *local_174;
+  int *local_170;
+  V3 *local_16c;
+  undefined1 local_165;
+  V3 local_164 [72];
+  Reference local_11c [40];
+  int local_f4 [10];
+  V3 local_cc [32];
+  undefined4 local_ac;
+  int local_84 [18];
+  int local_3c [10];
+  uint local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  int local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_00635f76;
+  local_10 = ExceptionList;
+  local_14 = DAT_00726040 ^ (uint)(local_3c + 0xe);
+  ExceptionList = &local_10;
+  local_170 = param_3;
+  local_16c = param_1;
+  (**(code **)(*(int *)param_1 + 0x20))();
+  FUN_0041d870();
+  FUN_00518880();
+  TOL::V3::V3((V3 *)local_84);
+  local_8 = 0;
+  pVStack_1b8 = (V3 *)0x4acf16;
+  FrameStx::Reference::Reference((Reference *)local_3c,(Reference *)None_exref);
+  pcVar9 = ~V3_exref;
+  local_8 = 1;
+  if (*param_2 != 0) {
+    pVStack_1b8 = (V3 *)0x4acf34;
+    pVVar4 = (V3 *)FUN_004c8400();
+    pVStack_1b8 = (V3 *)0x4acf41;
+    TOL::V3::V3(local_cc,pVVar4);
+    local_8._0_1_ = 2;
+    if (((local_ac._0_1_ != (Reference)0x0) && (local_ac._1_1_ != '\0')) && (local_ac._2_1_ != '\0')
+       ) {
+      pVStack_1b8 = (V3 *)local_198;
+      pVStack_1bc = (V3 *)0x4acf77;
+      pVStack_1b8 = (V3 *)FUN_005704e0();
+      pVStack_1bc = local_cc;
+      local_8._0_1_ = 3;
+      pVStack_1c0 = local_164;
+      iStack_1c4 = 0x4acf96;
+      pVVar4 = (V3 *)FUN_00572080();
+      local_8._0_1_ = 4;
+      pVStack_1b8 = (V3 *)0x4acfa6;
+      TOL::V3::operator=((V3 *)local_84,pVVar4);
+      pVStack_1b8 = (V3 *)0x4acfb3;
+      FrameStx::Reference::operator=((Reference *)local_3c,(Reference *)(pVVar4 + 0x48));
+      FrameStx::Reference::~Reference(local_11c);
+      TOL::V3::~V3(local_164);
+      FrameStx::Reference::~Reference(local_198);
+    }
+    local_8 = CONCAT31(local_8._1_3_,1);
+    TOL::V3::~V3(local_cc);
+  }
+  cVar3 = (**(code **)(local_84[0] + 0x74))();
+  if ((cVar3 == '\0') || (cVar3 = (**(code **)(local_3c[0] + 0x14))(), cVar3 == '\0')) {
+    pVStack_1b8 = local_16c + 0x28;
+    pVStack_1bc = local_164;
+    pVStack_1c0 = (V3 *)0x4ad016;
+    pVVar4 = (V3 *)FUN_005722f0();
+    local_8._0_1_ = 5;
+    pVStack_1b8 = (V3 *)0x4ad026;
+    TOL::V3::operator=((V3 *)local_84,pVVar4);
+    pVStack_1b8 = (V3 *)0x4ad033;
+    FrameStx::Reference::operator=((Reference *)local_3c,(Reference *)(pVVar4 + 0x48));
+    local_8 = CONCAT31(local_8._1_3_,1);
+    FrameStx::Reference::~Reference(local_11c);
+    TOL::V3::~V3(local_164);
+  }
+  cVar3 = (**(code **)(local_84[0] + 0x74))();
+  if ((cVar3 == '\0') || (cVar3 = (**(code **)(local_3c[0] + 0x14))(), cVar3 == '\0')) {
+    local_165 = 0;
+  }
+  else {
+    pVStack_1b8 = local_16c + 0x98;
+    pVStack_1bc = (V3 *)local_f4;
+    pVStack_1c0 = (V3 *)0x4ad08c;
+    FUN_005722f0();
+    local_8._0_1_ = 6;
+    cVar3 = (**(code **)(local_f4[0] + 0x74))();
+    if ((cVar3 == '\0') || (cVar3 = (**(code **)(local_ac + 0x14))(), cVar3 == '\0')) {
+      local_18c = 1;
+      local_18a = 0;
+      local_188 = 1;
+      local_184 = 0xfffffffd;
+      local_180 = (V3 *)CONCAT31(local_180._1_3_,1);
+      local_17c = (V3 *)((uint)local_17c & 0xffffff00);
+      local_178 = (V3 *)0x0;
+      TOL::V3::V3(aVStack_1fc,(V3 *)local_84);
+      FUN_0052c9e0();
+      local_8._0_1_ = 10;
+      pVStack_1b8 = (V3 *)0x4ad313;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_16c,
+                 "Drill Pos: ");
+      local_8._0_1_ = 0xb;
+      pVStack_1b8 = (V3 *)0x4ad325;
+      FUN_00482af0();
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_16c);
+      local_8 = CONCAT31(local_8._1_3_,0xe);
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_19c);
+      iVar5 = *local_170;
+      pVStack_1b8 = (V3 *)0x4ad35e;
+      iVar6 = (**(code **)(iVar5 + 4))();
+      pVStack_1b8 = local_174;
+      pVStack_1bc = (V3 *)(*(int *)(iVar6 + 4) / 2);
+      pVStack_1c0 = (V3 *)0x0;
+      iStack_1c4 = 0x18;
+      uStack_1c8 = 0x4ad375;
+      (**(code **)(iVar5 + 0xc))();
+      uStack_1f0 = 0x4ad381;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_174);
+    }
+    else {
+      local_180 = (V3 *)0x0;
+      local_17c = (V3 *)0x0;
+      local_178 = (V3 *)0x0;
+      local_8 = CONCAT31(local_8._1_3_,7);
+      pVStack_1b8 = (V3 *)0x0;
+      pVStack_1bc = (V3 *)0x4ad0f5;
+      FUN_004a1490();
+      pVVar4 = local_17c;
+      if (local_17c == local_178) {
+        pVStack_1b8 = local_17c;
+        pVStack_1bc = (V3 *)0x4ad12d;
+        FUN_004a1490();
+      }
+      else {
+        pVStack_1b8 = (V3 *)0x4ad112;
+        TOL::V3::V3(local_17c,(V3 *)local_f4);
+        *(undefined ***)pVVar4 = TOL::V3::vftable;
+        local_17c = local_17c + 0x48;
+      }
+      pVStack_1b8 = (V3 *)0x4ad13e;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_16c,"Drill"
+                );
+      local_8._0_1_ = 8;
+      pVStack_1b8 = (V3 *)0x4ad153;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_174,
+                 "For target");
+      piVar7 = local_170;
+      local_8 = CONCAT31(local_8._1_3_,9);
+      pVStack_1b8 = (V3 *)0x4ad169;
+      iVar5 = (**(code **)*local_170)();
+      pVStack_1b8 = local_16c;
+      pVStack_1bc = (V3 *)0x4ad179;
+      iVar6 = (**(code **)*piVar7)();
+      pVStack_1bc = local_1a0;
+      pVStack_1c0 = (V3 *)0x4ad18b;
+      piVar7 = (int *)(**(code **)(*piVar7 + 4))();
+      if (iVar5 <= iVar6) {
+        iVar5 = iVar6;
+      }
+      iVar6 = *piVar7;
+      pVStack_1c0 = (V3 *)0x4ad1a0;
+      iVar8 = (**(code **)(*local_170 + 8))();
+      pVStack_1c0 = local_16c;
+      uStack_1c8 = 0;
+      uStack_1cc = 0;
+      pVStack_1d0 = (V3 *)0x4ad1be;
+      iStack_1c4 = -iVar8;
+      (**(code **)(*local_170 + 0xc))();
+      pVStack_1d0 = local_174;
+      uStack_1d4 = 0;
+      uStack_1d8 = 0;
+      uStack_1dc = 0;
+      iStack_1e0 = 0x4ad1d5;
+      (**(code **)(*local_170 + 0xc))();
+      ppVStack_1ec = &local_180;
+      uStack_1f0 = 0x4ad1ea;
+      iStack_1e8 = iVar5 + iVar6 * 2;
+      iStack_1e4 = -iVar8;
+      iStack_1e0 = iVar8;
+      (**(code **)(*local_170 + 0x10))();
+      uStack_1f0 = 0x4ad1f6;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_174);
+      uStack_1f0 = 0x4ad202;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_16c);
+      pVVar2 = local_17c;
+      pVVar4 = pVStack_1f4;
+      pVVar1 = local_180;
+      if (local_180 != (V3 *)0x0) {
+        for (; pVVar1 != pVVar2; pVVar1 = pVVar1 + 0x48) {
+          uStack_1f0 = 0;
+          pVStack_1f4 = (V3 *)0x4ad21e;
+          (*(code *)**(undefined4 **)pVVar1)();
+          pVVar4 = pVStack_1f4;
+        }
+        uStack_1f0 = (((int)local_178 - (int)local_180) / 0x48) * 0x48;
+        pVStack_1f4 = local_180;
+        if (0xfff < uStack_1f0) {
+          pVStack_1f4 = *(V3 **)(local_180 + -4);
+          uStack_1f0 = uStack_1f0 + 0x23;
+          if ((V3 *)0x1f < local_180 + (-4 - (int)pVStack_1f4)) {
+                    /* WARNING: Subroutine does not return */
+            uStack_1f0 = 0x4ad26a;
+            pVStack_1f4 = pVVar4;
+            _invalid_parameter_noinfo_noreturn();
+          }
+        }
+        uStack_1f8 = 0x4ad271;
+        FUN_00623f12();
+      }
+      pcVar9 = ~V3_exref;
+    }
+    uStack_1f0 = 0x4ad286;
+    FrameStx::Reference::~Reference((Reference *)&local_ac);
+    uStack_1f0 = 0x4ad28e;
+    (*pcVar9)();
+    local_165 = 1;
+  }
+  FrameStx::Reference::~Reference((Reference *)local_3c);
+  (*pcVar9)();
+  ExceptionList = local_10;
+  return local_165;
+}
+
+
+
+=== FUNCTION 004b1770 FUN_004b1770 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+undefined1 __thiscall FUN_004b1770(int param_1,undefined4 param_2,int *param_3)
+
+{
+  code *pcVar1;
+  int iVar2;
+  char cVar3;
+  bool bVar4;
+  int *piVar5;
+  V3 *pVVar6;
+  char *pcVar7;
+  int iVar8;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this;
+  undefined1 uVar9;
+  uint uVar10;
+  code *pcVar11;
+  V3 aVStack_1fc [32];
+  undefined4 uStack_1dc;
+  undefined4 uStack_1d8;
+  undefined4 uStack_1d4;
+  int iStack_1d0;
+  undefined4 uStack_1cc;
+  undefined1 *puStack_1c8;
+  undefined4 uStack_1c4;
+  undefined4 uStack_1c0;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> aCStack_1ae [2];
+  undefined1 local_198 [8];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_190 [4];
+  uint local_18c;
+  undefined4 local_188;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_184 [4];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_180 [4];
+  V3 local_17c [72];
+  Reference local_134 [40];
+  V3 local_10c [72];
+  Reference local_c4 [40];
+  int local_9c [18];
+  int local_54 [10];
+  char local_2c [4];
+  undefined1 local_28;
+  undefined4 local_24;
+  undefined1 local_20;
+  undefined1 local_1c;
+  undefined4 local_18;
+  uint local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  int local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_00636870;
+  local_10 = ExceptionList;
+  local_14 = DAT_00726040 ^ (uint)(local_54 + 0x14);
+  ExceptionList = &local_10;
+  local_18c = 0;
+  FUN_00518880();
+  piVar5 = (int *)(**(code **)(*(int *)(param_1 + 8) + 0x30))();
+  cVar3 = (**(code **)(*piVar5 + 0x74))();
+  if (cVar3 == '\0') {
+LAB_004b180a:
+    TOL::V3::V3(local_10c,(V3 *)&DAT_007548f0);
+    local_8 = 1;
+    FrameStx::Reference::Reference(local_c4,(Reference *)&DAT_00754938);
+    pVVar6 = local_10c;
+    local_8 = 2;
+    uVar10 = 2;
+  }
+  else {
+    cVar3 = (**(code **)(piVar5[0x12] + 0x14))();
+    if (cVar3 == '\0') goto LAB_004b180a;
+    uStack_1c0 = (char *)0x4b17fa;
+    pVVar6 = (V3 *)FUN_005722f0();
+    local_8 = 0;
+    uVar10 = 1;
+  }
+  local_18c = uVar10;
+  TOL::V3::V3((V3 *)local_9c,pVVar6);
+  local_8 = 3;
+  FrameStx::Reference::Reference((Reference *)local_54,(Reference *)(pVVar6 + 0x48));
+  pcVar11 = ~V3_exref;
+  local_8 = 4;
+  if ((uVar10 & 2) != 0) {
+    uVar10 = uVar10 & 0xfffffffd;
+    FrameStx::Reference::~Reference(local_c4);
+    TOL::V3::~V3(local_10c);
+  }
+  local_8._0_1_ = 6;
+  if ((uVar10 & 1) != 0) {
+    FrameStx::Reference::~Reference(local_134);
+    TOL::V3::~V3(local_17c);
+  }
+  cVar3 = (**(code **)(local_9c[0] + 0x74))();
+  if (cVar3 != '\0') {
+    cVar3 = (**(code **)(local_54[0] + 0x14))();
+    if (cVar3 != '\0') {
+      local_2c[0] = '\x01';
+      local_2c[1] = '\0';
+      local_2c[2] = 0;
+      local_28 = 1;
+      local_24 = 0xfffffffd;
+      local_20 = 1;
+      local_1c = 0;
+      local_18 = 0;
+      TOL::V3::V3(aVStack_1fc,(V3 *)local_9c);
+      FUN_0052c9e0();
+      local_8._0_1_ = 7;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_180,"Center: ");
+      local_8._0_1_ = 8;
+      FUN_00482af0();
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_180);
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_184);
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_188);
+      local_8._0_1_ = 0xc;
+      if (*(int *)(param_1 + 0x138) == 1) {
+        if (((*(char *)(param_1 + 0x148) != '\0') && (*(int *)(param_1 + 0x14c) != 0)) &&
+           ((*(char *)(param_1 + 0x178) != '\0' && (*(int *)(param_1 + 0x17c) != 0)))) {
+          local_28 = 1;
+          local_20 = 1;
+          local_2c[0] = '\0';
+          local_2c[1] = '\0';
+          local_2c[2] = 0;
+          local_24 = 0xfffffffd;
+          local_1c = 0;
+          local_18 = 0;
+          uStack_1c0 = (char *)0x4b19ff;
+          FUN_0043c480();
+          local_8._0_1_ = 0xd;
+          local_2c[0] = '\0';
+          local_2c[1] = '\0';
+          local_2c[2] = 0;
+          local_28 = 1;
+          local_24 = 0xfffffffd;
+          local_20 = 1;
+          local_1c = 0;
+          local_18 = 0;
+          uStack_1c0 = (char *)0x4b1a42;
+          FUN_0043c480();
+          local_8._0_1_ = 0xf;
+          ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+          CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                    (aCStack_1ae + -6,
+                     (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+                     local_184);
+          local_8._0_1_ = 0x10;
+          uStack_1c0 = (char *)0x4b1a70;
+          ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+          CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                    (aCStack_1ae + -10,
+                     (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+                     &local_18c);
+          uStack_1c0 = "Rectange %s x %s mm";
+          local_8._0_1_ = 0xf;
+          uStack_1c4 = 0x4b1a8e;
+          pcVar7 = (char *)FUN_0042c330();
+          local_8._0_1_ = 0x11;
+          if (0xf < *(uint *)(pcVar7 + 0x14)) {
+            pcVar7 = *(char **)pcVar7;
+          }
+          ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+          CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_180,pcVar7);
+          FUN_0041f5d0();
+          ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+          ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                    ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_18c);
+          ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+          ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_184);
+          local_8 = CONCAT31(local_8._1_3_,0x12);
+          ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                    ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_188,
+                     (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+                     local_180);
+          this = local_180;
+LAB_004b1bca:
+          local_8._0_1_ = 0xc;
+          ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+          ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(this);
+        }
+      }
+      else if (((*(int *)(param_1 + 0x138) == 2) && (*(char *)(param_1 + 0x1a8) != '\0')) &&
+              (*(int *)(param_1 + 0x1ac) != 0)) {
+        local_2c[0] = '\0';
+        local_2c[1] = '\0';
+        local_2c[2] = 0;
+        local_28 = 1;
+        local_24 = 0xfffffffd;
+        local_20 = 1;
+        local_1c = 0;
+        local_18 = 0;
+        uStack_1c0 = (char *)0x4b1b4e;
+        FUN_0043c480();
+        local_8._0_1_ = 0x13;
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                  (aCStack_1ae + -6,
+                   (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+                   local_180);
+        uStack_1c0 = local_2c;
+        uStack_1c4 = 0x4b1b7d;
+        pcVar7 = (char *)FUN_00431ba0();
+        local_8._0_1_ = 0x14;
+        if (0xf < *(uint *)(pcVar7 + 0x14)) {
+          pcVar7 = *(char **)pcVar7;
+        }
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_184,pcVar7);
+        FUN_0041f5d0();
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_180);
+        local_8 = CONCAT31(local_8._1_3_,0x15);
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                  ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_188,
+                   (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+                   local_184);
+        this = local_184;
+        goto LAB_004b1bca;
+      }
+      bVar4 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)&local_188);
+      pcVar11 = *(code **)(*param_3 + 4);
+      pcVar1 = *(code **)(*param_3 + 0xc);
+      if (bVar4) {
+        (*pcVar11)();
+        uStack_1c0 = (char *)0x0;
+        uStack_1c4 = 0x18;
+        puStack_1c8 = (undefined1 *)0x4b1c15;
+        (*pcVar1)();
+      }
+      else {
+        (*pcVar11)();
+        uStack_1c0 = (char *)0x0;
+        uStack_1c4 = 8;
+        puStack_1c8 = (undefined1 *)0x4b1c31;
+        (*pcVar1)();
+        iVar2 = *param_3;
+        puStack_1c8 = local_198;
+        uStack_1cc = 0x4b1c45;
+        iVar8 = (**(code **)(iVar2 + 4))();
+        uStack_1cc = local_188;
+        iStack_1d0 = (int)(*(int *)(iVar8 + 4) + (*(int *)(iVar8 + 4) >> 0x1f & 3U)) >> 2;
+        uStack_1d4 = 0;
+        uStack_1d8 = 0;
+        uStack_1dc = 0x4b1c5c;
+        (**(code **)(iVar2 + 0xc))();
+      }
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_188);
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_190);
+      uVar9 = 1;
+      pcVar11 = ~V3_exref;
+      goto LAB_004b1c80;
+    }
+  }
+  uVar9 = 0;
+LAB_004b1c80:
+  FrameStx::Reference::~Reference((Reference *)local_54);
+  (*pcVar11)();
+  ExceptionList = local_10;
+  return uVar9;
+}
+
+
+
+=== FUNCTION 005ee7b0 FUN_005ee7b0 ===
+
+CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> * __fastcall
+FUN_005ee7b0(CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *param_1,int param_2,
+            char *param_3)
+
+{
+  uint uVar1;
+  int iVar2;
+  CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *pCVar3;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *extraout_ECX;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *extraout_ECX_00;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *extraout_ECX_01;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this_00;
+  double in_XMM3_Qa;
+  double dVar4;
+  int local_2c [2];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_24 [4];
+  undefined1 *puStack_20;
+  void *local_1c;
+  undefined1 *puStack_18;
+  undefined4 local_14;
+
+  puStack_20 = local_24 + 0x20;
+  local_14 = 0xffffffff;
+  puStack_18 = &LAB_0065c911;
+  local_1c = ExceptionList;
+  uVar1 = DAT_00726040 ^ (uint)(local_24 + 0x14);
+  ExceptionList = &local_1c;
+  local_2c[1] = 0;
+  local_2c[0] = param_2;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_24);
+  local_14 = 1;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(param_1);
+  local_2c[1] = 1;
+  iVar2 = _finite(in_XMM3_Qa);
+  this = extraout_ECX;
+  if (iVar2 != 0) {
+    this = (CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)(param_3 + 0x10);
+    if (*this == (CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>)0x0) {
+      dVar4 = (double)CONCAT44((uint)((ulonglong)(in_XMM3_Qa - (double)(int)in_XMM3_Qa) >> 0x20) &
+                               DAT_0069dff0._4_4_,
+                               SUB84(in_XMM3_Qa - (double)(int)in_XMM3_Qa,0) & (uint)DAT_0069dff0);
+      if (dVar4 <= DAT_0069d998) {
+        iVar2 = 0;
+      }
+      else {
+        libm_sse2_log10_precise(uVar1);
+        dVar4 = ceil((double)CONCAT44((uint)((ulonglong)dVar4 >> 0x20) & DAT_0069dff0._4_4_,
+                                      SUB84(dVar4,0) & (uint)DAT_0069dff0));
+        iVar2 = (int)dVar4;
+        this = extraout_ECX_01;
+      }
+    }
+    else {
+      iVar2 = FUN_00423ba0();
+      this = extraout_ECX_00;
+    }
+    if ((*param_3 != '\0') &&
+       ((((in_XMM3_Qa < DAT_0069dca8 || (DAT_0069d998 < in_XMM3_Qa)) || (0 < iVar2)) ||
+        (param_3[2] != '\0')))) {
+      pCVar3 = (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+               FUN_005edc70(*(undefined4 *)(local_2c[0] + 4),param_3[1],1,0);
+      local_14._0_1_ = 2;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_24,pCVar3)
+      ;
+      local_14 = CONCAT31(local_14._1_3_,1);
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)local_2c);
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Format
+                (this_00,(char *)param_1);
+      goto LAB_005ee98d;
+    }
+    if (((in_XMM3_Qa < DAT_0069dca8) || (DAT_0069d998 < in_XMM3_Qa)) || (0 < iVar2)) {
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Format
+                (this,(char *)param_1);
+      goto LAB_005ee98d;
+    }
+  }
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Format(this,(char *)param_1);
+LAB_005ee98d:
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_24);
+  ExceptionList = local_1c;
+  return param_1;
+}
+
+
+
+=== FUNCTION 004eaf70 FUN_004eaf70 ===
+
+CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> * __thiscall
+FUN_004eaf70(int param_1,CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *param_2)
+
+{
+  char local_10;
+  undefined4 uStack_c;
+
+  if (*(char *)(param_1 + 8) == '\0') {
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(param_2,"###");
+    return param_2;
+  }
+  if (*(char *)(param_1 + 0x20) == '\0') {
+    local_10 = '\0';
+    uStack_c = 0;
+  }
+  else if (*(char *)(param_1 + 0x18) == '\0') {
+    uStack_c = *(undefined4 *)(param_1 + 0x10);
+    local_10 = '\x01';
+  }
+  else {
+    local_10 = (char)*(undefined4 *)(param_1 + 0x18);
+    uStack_c = *(undefined4 *)(param_1 + 0x1c);
+  }
+  if (local_10 == '\0') {
+    FUN_00436280();
+    FUN_005ee9b0(param_1 + 0x14);
+    return param_2;
+  }
+  FUN_00423c00(uStack_c,param_1);
+  FUN_005ee7b0(param_1 + 0x14);
+  return param_2;
+}
+
+
+
+=== FUNCTION 005ee9b0 FUN_005ee9b0 ===
+
+CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> * __thiscall
+FUN_005ee9b0(CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *param_1,int param_2)
+
+{
+  int iVar1;
+  int iVar2;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this;
+  double in_XMM3_Qa;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_1c [4];
+  int local_18;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0065c947;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  if (*(char *)(param_2 + 4) == '\0') {
+    iVar1 = FUN_005ed910(DAT_00726040 ^ (uint)(local_1c + 0x18));
+  }
+  else {
+    iVar1 = *(int *)(param_2 + 8);
+  }
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+  local_8 = 0;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&param_2);
+  local_8 = CONCAT31(local_8._1_3_,1);
+  iVar2 = _finite(in_XMM3_Qa);
+  if (iVar2 == 0) {
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Format
+              (this,(char *)&param_2);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              (param_1,(CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+                       &param_2);
+  }
+  else {
+    local_18 = iVar1;
+    FUN_005edb80();
+    FUN_0041e9b0(local_18 == iVar1,"Invalid MKS factor requested for this type",0x2a);
+    FUN_005ee7b0();
+  }
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&param_2);
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+  ExceptionList = local_10;
+  return param_1;
+}
+
+
+
+=== FUNCTION 0058c220 FUN_0058c220 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+bool FUN_0058c220(undefined4 param_1,char *param_2)
+
+{
+  char *pcVar1;
+  char cVar2;
+  int *piVar3;
+  char ****ppppcVar4;
+  int iVar5;
+  undefined1 local_8c [24];
+  undefined1 local_74 [24];
+  char ****local_5c [5];
+  uint local_48;
+  undefined2 local_44;
+  undefined1 local_42;
+  undefined1 local_40;
+  undefined4 local_3c;
+  undefined1 local_38;
+  undefined1 local_34;
+  undefined4 local_30;
+  int local_2c;
+  int iStack_28;
+  int iStack_24;
+  int iStack_20;
+  undefined8 local_1c;
+  uint local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  char ***local_8;
+
+  puStack_c = &LAB_00651edf;
+  local_10 = ExceptionList;
+  local_14 = DAT_00726040 ^ (uint)(local_5c + 0x16);
+  ExceptionList = &local_10;
+  iStack_28 = 0;
+  iStack_24 = 0;
+  iStack_20 = 0;
+  local_1c = 0xf00000000;
+  local_2c = 0;
+  local_8 = (char ***)0x0;
+  if (param_2 != (char *)0x0) {
+    pcVar1 = param_2 + 1;
+    do {
+      cVar2 = *param_2;
+      param_2 = param_2 + 1;
+    } while (cVar2 != '\0');
+    if (param_2 != pcVar1) {
+      piVar3 = (int *)FUN_0043d420();
+      goto LAB_0058c2f0;
+    }
+  }
+  piVar3 = (int *)FUN_00436300();
+LAB_0058c2f0:
+  if (&local_2c != piVar3) {
+    FUN_0041f5d0();
+    local_2c = *piVar3;
+    iStack_28 = piVar3[1];
+    iStack_24 = piVar3[2];
+    iStack_20 = piVar3[3];
+    local_1c = *(undefined8 *)(piVar3 + 4);
+    *(undefined1 *)piVar3 = 0;
+    piVar3[5] = 0xf;
+    piVar3[4] = 0;
+  }
+  FUN_0041f5d0();
+  FUN_005edc70();
+  local_8._0_1_ = 1;
+  local_44 = 1;
+  local_42 = 1;
+  local_40 = 0;
+  local_3c = 0;
+  local_38 = 1;
+  local_34 = 0;
+  local_30 = 0;
+  FUN_00539670();
+  local_8 = (char ***)((uint)local_8._1_3_ << 8);
+  FUN_0042c330();
+  local_8._0_1_ = 2;
+  FUN_0041f4f0(local_8c);
+  FUN_004350f0("Do you want the speed to be adjusted automatically to %s?",0x39);
+  local_8._0_1_ = 3;
+  FUN_0041f4f0(local_74);
+  local_8._0_1_ = 4;
+  FUN_0041f4f0(&local_2c);
+  local_8._0_1_ = 3;
+  FUN_00466b80(&DAT_00678180,5);
+  local_8 = (char ***)CONCAT31(local_8._1_3_,5);
+  ppppcVar4 = (char ****)local_5c;
+  if (0xf < local_48) {
+    ppppcVar4 = local_5c[0];
+  }
+  iVar5 = AfxMessageBox((char *)ppppcVar4,0x41,0);
+  FUN_0041f5d0();
+  FUN_0041f5d0();
+  FUN_0041f5d0();
+  if (0xf < local_1c._4_4_) {
+    if ((0xfff < local_1c._4_4_ + 1) && (0x1f < (local_2c - *(int *)(local_2c + -4)) - 4U)) {
+                    /* WARNING: Subroutine does not return */
+      _invalid_parameter_noinfo_noreturn();
+    }
+    FUN_00623f12();
+  }
+  ExceptionList = local_10;
+  return iVar5 == 1;
+}
+
+
+
+=== FUNCTION 00476720 FUN_00476720 ===
+
+undefined4 __thiscall FUN_00476720(undefined8 *param_1,byte *param_2)
+
+{
+  byte bVar1;
+  char cVar2;
+  uint uVar3;
+  byte *pbVar4;
+  bool bVar5;
+  undefined8 local_10;
+
+  pbVar4 = &DAT_006755e8;
+  do {
+    bVar1 = *param_2;
+    bVar5 = bVar1 < *pbVar4;
+    if (bVar1 != *pbVar4) {
+LAB_00476755:
+      uVar3 = -(uint)bVar5 | 1;
+      goto LAB_0047675a;
+    }
+    if (bVar1 == 0) break;
+    bVar1 = param_2[1];
+    bVar5 = bVar1 < pbVar4[1];
+    if (bVar1 != pbVar4[1]) goto LAB_00476755;
+    param_2 = param_2 + 2;
+    pbVar4 = pbVar4 + 2;
+  } while (bVar1 != 0);
+  uVar3 = 0;
+LAB_0047675a:
+  if (uVar3 == 0) {
+    *(undefined1 *)(param_1 + 1) = 0;
+    return 1;
+  }
+  cVar2 = FUN_005ee5a0((int)param_1 + 0xc);
+  if (cVar2 == '\0') {
+    *(undefined1 *)(param_1 + 1) = 0;
+    return 0;
+  }
+  *param_1 = local_10;
+  *(undefined1 *)(param_1 + 1) = 1;
+  return 1;
+}

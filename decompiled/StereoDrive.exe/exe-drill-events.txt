@@ -1,0 +1,1045 @@
+FORMATTER 00533fb0 FUN_00533fb0
+CALLER 00533b70 FUN_00533b70 @00533c09
+ PARENT 00533850 FUN_00533850
+ PARENT 005357a0 FUN_005357a0
+CALLER 00533930 FUN_00533930 @005339c6
+CALLER 00533930 FUN_00533930 @00533a58
+FORMATTER 00534d20 FUN_00534d20
+CALLER 00533c40 FUN_00533c40 @00533d8e
+ PARENT 00533b70 FUN_00533b70
+ PARENT 00533fb0 FUN_00533fb0
+ PARENT 00533930 FUN_00533930
+CALLER 00533930 FUN_00533930 @00533a71
+FORMATTER 00534790 FUN_00534790
+CALLER 00533c40 FUN_00533c40 @00533d26
+ PARENT 00533b70 FUN_00533b70
+ PARENT 00533fb0 FUN_00533fb0
+ PARENT 00533930 FUN_00533930
+FORMATTER 00534510 FUN_00534510
+CALLER 00533c40 FUN_00533c40 @00533cfc
+ PARENT 00533b70 FUN_00533b70
+ PARENT 00533fb0 FUN_00533fb0
+ PARENT 00533930 FUN_00533930
+FORMATTER 00535520 FUN_00535520
+CALLER 00533850 FUN_00533850 @0053391e
+CALLER 00533c40 FUN_00533c40 @00533d9f
+ PARENT 00533b70 FUN_00533b70
+ PARENT 00533fb0 FUN_00533fb0
+ PARENT 00533930 FUN_00533930
+CALLER 00533930 FUN_00533930 @00533af3
+CALLER 005357a0 FUN_005357a0 @00535c39
+
+=== FUNCTION 00533fb0 FUN_00533fb0 ===
+
+void __thiscall FUN_00533fb0(int param_1,int *param_2,char param_3)
+
+{
+  int *piVar1;
+  char cVar2;
+  LRESULT LVar3;
+  BOOL BVar4;
+  WPARAM wParam;
+  int iVar5;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0064741d;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  piVar1 = (int *)(param_1 + 0x234);
+  cVar2 = (**(code **)(*param_2 + 4))(piVar1,DAT_00726040 ^ (int)register0x00000010 - 4U);
+  if (cVar2 != '\0') {
+    cVar2 = (**(code **)(*piVar1 + 4))(&PTR_vftable_0072c530);
+    if (cVar2 != '\0') {
+      FUN_00533760(piVar1,0);
+    }
+    cVar2 = (**(code **)(*param_2 + 4))(&PTR_vftable_0072c530);
+    if (cVar2 != '\0') {
+      FUN_00533760(param_2,1);
+      wParam = 0;
+      LVar3 = SendMessageA(*(HWND *)(param_1 + 0xcf8),0x146,0,0);
+      if (0 < LVar3) {
+        do {
+          LVar3 = SendMessageA(*(HWND *)(param_1 + 0xcf8),0x150,wParam,0);
+          if (LVar3 == *(int *)(param_1 + 0x238)) {
+            SendMessageA(*(HWND *)(param_1 + 0xcf8),0x14e,wParam,0);
+            break;
+          }
+          wParam = wParam + 1;
+          LVar3 = SendMessageA(*(HWND *)(param_1 + 0xcf8),0x146,0,0);
+        } while ((int)wParam < LVar3);
+      }
+      if (param_3 != '\0') {
+        if ((*(int **)(param_1 + 0x1cc) == (int *)0x0) || (**(int **)(param_1 + 0x1cc) < 1)) {
+          iVar5 = 0;
+        }
+        else {
+          iVar5 = *(int *)(param_1 + 0x1c8);
+          if (iVar5 != 0) {
+            FUN_0041e980();
+          }
+        }
+        local_8 = 0;
+        if (iVar5 != 0) {
+          FUN_00533c40(iVar5);
+        }
+        local_8 = 1;
+        if (iVar5 != 0) {
+          (**(code **)(*(int *)(iVar5 + 0xa0) + 4))();
+        }
+      }
+    }
+    BVar4 = IsWindowVisible(*(HWND *)(param_1 + 0x20));
+    if (BVar4 != 0) {
+      RedrawWindow(*(HWND *)(param_1 + 0x20),(RECT *)0x0,(HRGN)0x0,0x105);
+    }
+  }
+  ExceptionList = local_10;
+  return;
+}
+
+
+
+=== FUNCTION 00533b70 FUN_00533b70 ===
+
+void __thiscall FUN_00533b70(int param_1,int param_2)
+
+{
+  BOOL BVar1;
+  undefined **local_24;
+  undefined4 local_20;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_1c [4];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_18 [8];
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_006473a5;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  if (param_2 != 0) {
+    BVar1 = IsWindow(*(HWND *)(param_1 + 0xd78));
+    if (BVar1 != 0) {
+      FUN_00533df0(param_2);
+      local_20 = *(undefined4 *)(param_2 + 0x15c);
+      local_24 = NamedEnum<Drill::DrillTech,0>::vftable;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                (local_1c,(CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_>
+                           *)(param_2 + 0x160));
+      local_8 = 0;
+      local_24 = Drill::DrillTech::vftable;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                (local_18,(CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_>
+                           *)(param_2 + 0x164));
+      local_8 = 1;
+      FUN_00533fb0(&local_24,0);
+      FUN_00533c40(param_2);
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_18);
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+    }
+  }
+  ExceptionList = local_10;
+  return;
+}
+
+
+
+=== FUNCTION 00533850 FUN_00533850 ===
+
+void __thiscall FUN_00533850(int param_1,undefined4 param_2)
+
+{
+  int iVar1;
+  char cVar2;
+  int iVar3;
+  int *piVar4;
+
+  iVar3 = __RTDynamicCast(param_2,0,&DOLI::CSubject::RTTI_Type_Descriptor,
+                          &Drill::DrillMan::RTTI_Type_Descriptor,0);
+  if (iVar3 == 0) {
+    piVar4 = (int *)__RTDynamicCast(param_2,0,&DOLI::CSubject::RTTI_Type_Descriptor,
+                                    &MMCMoveDirector::RTTI_Type_Descriptor,0);
+    if (piVar4 != (int *)0x0) {
+      cVar2 = (**(code **)(*piVar4 + 0xd4))(0);
+      *(bool *)(param_1 + 0xb2) = cVar2 == '\0';
+      FUN_00535520();
+    }
+    return;
+  }
+  if (*(char *)(iVar3 + 0xa4) == '\0') {
+    FUN_00423d40("D:\\PROJ-VC\\StereoDrive-6.13.2\\Lib\\UCore\\SmartPointer.cxx",0x1e4);
+  }
+  piVar4 = *(int **)(param_1 + 0xac);
+  if (piVar4 != (int *)0x0) {
+    iVar1 = piVar4[1];
+    piVar4[1] = iVar1 + -1;
+    if ((*piVar4 < 1) && (iVar1 + -1 == 0)) {
+      FUN_00623f12(piVar4,8);
+    }
+  }
+  *(int *)(param_1 + 0xa8) = iVar3;
+  iVar1 = *(int *)(iVar3 + 0xa8);
+  piVar4 = (int *)(iVar1 + 4);
+  *piVar4 = *piVar4 + 1;
+  *(int *)(param_1 + 0xac) = iVar1;
+  FUN_00533b70(iVar3);
+  return;
+}
+
+
+
+=== FUNCTION 005357a0 FUN_005357a0 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+undefined4 __fastcall FUN_005357a0(CDialog *param_1)
+
+{
+  CDialog *pCVar1;
+  code *pcVar2;
+  char cVar3;
+  char *pcVar4;
+  DWORD DVar5;
+  WPARAM WVar6;
+  int *piVar7;
+  int iVar8;
+  undefined8 *puVar9;
+  ulong uVar10;
+  undefined8 uVar11;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> aCStack_186 [114];
+  undefined1 local_10c [48];
+  undefined **local_dc;
+  int local_d8;
+  undefined8 *local_d4;
+  LPARAM local_d0;
+  CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> local_cc [4];
+  CDialog *local_c8;
+  tagRECT local_4c;
+  tagRECT local_3c;
+  undefined2 local_2c;
+  undefined1 local_2a;
+  undefined1 local_28;
+  undefined4 local_24;
+  undefined1 local_20;
+  undefined1 local_1c;
+  undefined4 local_18;
+  uint local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_00647774;
+  local_10 = ExceptionList;
+  local_14 = DAT_00726040 ^ (int)register0x00000010 - 4U;
+  ExceptionList = &local_10;
+  local_c8 = param_1;
+  CDialog::OnInitDialog(param_1);
+  pCVar1 = param_1 + 0x200;
+  (**(code **)(*(int *)(param_1 + 0x200) + 4))();
+  (**(code **)(*(int *)pCVar1 + 0xc))();
+  (**(code **)(*(int *)pCVar1 + 0xc))();
+  (**(code **)(*(int *)pCVar1 + 0xc))();
+  FUN_005fb830(0xc);
+  FUN_005fb830(0xe);
+  GetSysColor(8);
+  SendMessageA(*(HWND *)(param_1 + 0x278),0x14b,0,0);
+  local_d4 = DAT_00754bc0;
+  puVar9 = DAT_00754bbc;
+  if (DAT_00754bbc != DAT_00754bc0) {
+    do {
+      FUN_00421e40(local_10c,*puVar9);
+      local_2c = 1;
+      local_2a = 0;
+      local_28 = 0;
+      local_24 = 0;
+      local_20 = 0;
+      local_1c = 0;
+      local_18 = 0;
+      FUN_00539670(local_cc);
+      local_8 = 0;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(aCStack_186 + -6,local_cc);
+      pcVar4 = (char *)FUN_00431ba0(&local_2c,&DAT_00675a98,2);
+      local_8 = CONCAT31(local_8._1_3_,1);
+      if (0xf < *(uint *)(pcVar4 + 0x14)) {
+        pcVar4 = *(char **)pcVar4;
+      }
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_d0,pcVar4);
+      FUN_0041f5d0();
+      local_8 = 0xffffffff;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)local_cc);
+      SendMessageA(*(HWND *)(param_1 + 0x278),0x143,0,local_d0);
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_d0);
+      puVar9 = puVar9 + 1;
+    } while (puVar9 != local_d4);
+  }
+  CRichStatic::CreateLED((CRichStatic *)(param_1 + 0x4d8),0xe8e8ff,0x4040ff);
+  CRichStatic::SetStatus((CRichStatic *)(param_1 + 0x4d8),false);
+  pCVar1 = local_c8;
+  uVar11 = 0x100000000;
+  uVar10 = 0xff;
+  DVar5 = GetSysColor(8);
+  CRichStatic::CreateStatusText
+            ((CRichStatic *)(pCVar1 + 0x640),DVar5,uVar10,SUB81(uVar11,0),
+             SUB81((ulonglong)uVar11 >> 0x20,0));
+  CRichStatic::SetStatus((CRichStatic *)(pCVar1 + 0x640),"",false,true);
+  CRichStatic::CreateLED((CRichStatic *)(pCVar1 + 0x7a8),0xe8e8ff,0x4040ff);
+  CRichStatic::SetStatus((CRichStatic *)(pCVar1 + 0x7a8),false);
+  FUN_00423da0();
+  cVar3 = FUN_00423e90();
+  iVar8 = 0;
+  if (cVar3 != '\0') {
+    iVar8 = 5;
+  }
+  CWnd::ShowWindow((CWnd *)(pCVar1 + 0x358),iVar8);
+  CWnd::EnableWindow((CWnd *)(pCVar1 + 0x358),0);
+  CWnd::SetWindowTextA((CWnd *)(pCVar1 + 0x458),"");
+  FUN_00423da0();
+  cVar3 = FUN_00423e90();
+  iVar8 = 0;
+  if (cVar3 != '\0') {
+    iVar8 = 5;
+  }
+  CWnd::ShowWindow((CWnd *)(pCVar1 + 0x3d8),iVar8);
+  CWnd::EnableWindow((CWnd *)(pCVar1 + 0x3d8),0);
+  SendMessageA(*(HWND *)(pCVar1 + 0x1178),0x143,0,0x6894c4);
+  SendMessageA(*(HWND *)(pCVar1 + 0x1178),0x143,0,0x6894b4);
+  SendMessageA(*(HWND *)(pCVar1 + 0x10f8),0x143,0,0x6894ac);
+  SendMessageA(*(HWND *)(pCVar1 + 0x10f8),0x143,0,0x67ede8);
+  SendMessageA(*(HWND *)(pCVar1 + 0x10f8),0x143,0,0x68950c);
+  SendMessageA(*(HWND *)(pCVar1 + 0x10f8),0x143,0,0x689500);
+  CRichButton::SetButtonMode((CRichButton *)(pCVar1 + 0x990),1);
+  CRichButton::SetPushMode((CRichButton *)(pCVar1 + 0x990),0x22);
+  WVar6 = SendMessageA(*(HWND *)(pCVar1 + 0xf78),0x143,0,0x6894f0);
+  SendMessageA(*(HWND *)(pCVar1 + 0xf78),0x151,WVar6,1);
+  FUN_00423da0();
+  WVar6 = SendMessageA(*(HWND *)(pCVar1 + 0xf78),0x143,0,0x6894e0);
+  SendMessageA(*(HWND *)(pCVar1 + 0xf78),0x151,WVar6,2);
+  FUN_00423da0();
+  WVar6 = SendMessageA(*(HWND *)(pCVar1 + 0xf78),0x143,0,0x689824);
+  SendMessageA(*(HWND *)(pCVar1 + 0xf78),0x151,WVar6,3);
+  local_3c.left = 0;
+  local_3c.top = 0;
+  local_3c.right = 0;
+  local_3c.bottom = 0;
+  GetWindowRect(*(HWND *)(pCVar1 + 0xb78),&local_3c);
+  CWnd::ScreenToClient((CWnd *)local_c8,&local_3c);
+  local_4c.left = 0;
+  local_4c.top = 0;
+  local_4c.right = 0;
+  local_4c.bottom = 0;
+  *(LONG *)(local_c8 + 0x244) = local_3c.left;
+  *(LONG *)(local_c8 + 0x248) = local_3c.top;
+  GetWindowRect(*(HWND *)(local_c8 + 0xc78),&local_4c);
+  pCVar1 = local_c8;
+  CWnd::ScreenToClient((CWnd *)local_c8,&local_4c);
+  *(LONG *)(pCVar1 + 0x250) = local_4c.top;
+  *(LONG *)(pCVar1 + 0x24c) = local_4c.left;
+  piVar7 = (int *)FUN_005ae360();
+  iVar8 = (**(code **)(*piVar7 + 0x90))();
+  FUN_00534380(*(undefined4 *)(iVar8 + 0x4c));
+  CWnd::UpdateData((CWnd *)pCVar1,0);
+  FUN_00535520();
+  if ((*(int **)(pCVar1 + 0x1cc) == (int *)0x0) || (**(int **)(pCVar1 + 0x1cc) < 1)) {
+    iVar8 = 0;
+    local_dc = SmartPointer::Ref<Drill::DrillMan>::vftable;
+    local_d8 = 0;
+  }
+  else {
+    iVar8 = *(int *)(pCVar1 + 0x1c8);
+    local_dc = SmartPointer::Ref<Drill::DrillMan>::vftable;
+    local_d8 = iVar8;
+    if (iVar8 != 0) {
+      FUN_0041e980();
+    }
+  }
+  local_8 = 2;
+  if (iVar8 != 0) {
+    FUN_00533b70(iVar8);
+  }
+  local_8 = 3;
+  if (iVar8 != 0) {
+    (**(code **)(*(int *)(iVar8 + 0xa0) + 4))();
+  }
+  local_8 = 0xffffffff;
+  pcVar2 = *(code **)(*(int *)(pCVar1 + 0x120) + 0x30);
+  pcVar4 = (char *)__std_type_info_name(0x735aa4,&DAT_00751a28);
+  pcVar4 = MakeShortClassName(pcVar4);
+  (*pcVar2)(pcVar4,1,3);
+  pcVar2 = *(code **)(*(int *)(local_c8 + 0x120) + 0x30);
+  pcVar4 = (char *)__std_type_info_name(0x7360e8,&DAT_00751a28);
+  pcVar4 = MakeShortClassName(pcVar4);
+  (*pcVar2)(pcVar4,1,3);
+  ExceptionList = local_10;
+  return 1;
+}
+
+
+
+=== FUNCTION 00533930 FUN_00533930 ===
+
+undefined1 __thiscall FUN_00533930(CObserver *param_1,CSubject *param_2,CEvent *param_3)
+
+{
+  char cVar1;
+  int iVar2;
+  int iVar3;
+  char *pcVar4;
+  int *piVar5;
+  undefined1 uVar6;
+
+  DOLI::CObserver::OnNotifyObserver(param_1,param_2,param_3);
+  uVar6 = 0;
+  iVar2 = __RTDynamicCast(param_2,0,&DOLI::CSubject::RTTI_Type_Descriptor,
+                          &Drill::DrillMan::RTTI_Type_Descriptor,0);
+  if (iVar2 == 0) {
+    iVar2 = __RTDynamicCast(param_2,0,&DOLI::CSubject::RTTI_Type_Descriptor,
+                            &Drill::FSM::Mediator::RTTI_Type_Descriptor,0);
+    if (iVar2 != 0) {
+      return 0;
+    }
+    piVar5 = (int *)__RTDynamicCast(param_2,0,&DOLI::CSubject::RTTI_Type_Descriptor,
+                                    &MMCMoveDirector::RTTI_Type_Descriptor,0);
+    if (piVar5 == (int *)0x0) {
+      return 0;
+    }
+    iVar2 = DOLI::CEvent::GetEvent(param_3);
+    if (((iVar2 != 2) && (iVar2 != 7)) && (iVar2 != 8)) {
+      return 0;
+    }
+    cVar1 = (**(code **)(*piVar5 + 0xd4))(0);
+    param_1[0xb2] = (CObserver)(cVar1 == '\0');
+    FUN_00535520();
+  }
+  else {
+    if (*(int **)(param_1 + 0xac) == (int *)0x0) {
+      return 0;
+    }
+    if (**(int **)(param_1 + 0xac) < 1) {
+      return 0;
+    }
+    if (*(int *)(param_1 + 0xa8) != iVar2) {
+      return 0;
+    }
+    iVar3 = DOLI::CEvent::GetEvent(param_3);
+    switch(iVar3) {
+    case 5:
+      if (*(char *)(iVar2 + 0x154) != '\0') {
+        FUN_00533fb0(iVar2 + 0x158,1);
+        goto switchD_005339a4_caseD_7;
+      }
+      break;
+    case 6:
+      FUN_00533fb0(iVar2 + 0x158,1);
+      return 1;
+    case 7:
+    case 10:
+    case 0xd:
+switchD_005339a4_caseD_7:
+      FUN_00533c40(iVar2);
+      return 1;
+    case 8:
+      pcVar4 = (char *)FUN_00566770();
+      if (((*pcVar4 == '\0') || (pcVar4[1] == 0)) || (1 < (byte)pcVar4[1])) {
+        CRichStatic::SetStatus((CRichStatic *)(param_1 + 0x3b8),false);
+        return 1;
+      }
+      CRichStatic::SetStatus((CRichStatic *)(param_1 + 0x3b8),true);
+      return 1;
+    case 9:
+      FUN_00535120(iVar2);
+      return 1;
+    case 0xb:
+      FUN_00534d20(iVar2);
+      return 1;
+    default:
+      goto switchD_005339a4_caseD_c;
+    }
+  }
+  uVar6 = 1;
+switchD_005339a4_caseD_c:
+  return uVar6;
+}
+
+
+
+=== FUNCTION 00534d20 FUN_00534d20 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+void __thiscall FUN_00534d20(int param_1,int param_2)
+
+{
+  bool bVar1;
+  BOOL BVar2;
+  int iVar3;
+  char *pcVar4;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> aCStack_4e [2];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_44 [8];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_3c [4];
+  char *local_38;
+  CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> local_34 [4];
+  undefined1 local_30 [24];
+  uint local_18;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_006476b5;
+  local_10 = ExceptionList;
+  local_18 = DAT_00726040 ^ (uint)(local_30 + 0x2c);
+  ExceptionList = &local_10;
+  BVar2 = IsWindow(*(HWND *)(param_1 + 0xd78));
+  if (BVar2 != 0) {
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_38);
+    local_8 = 0;
+    if (param_2 != 0) {
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_44);
+      local_8._0_1_ = 1;
+      iVar3 = FUN_00566820();
+      if ((*(char *)(iVar3 + 0x40) != '\0') && (*(int *)(iVar3 + 0x44) != 0)) {
+        FUN_00534fc0(local_34);
+        local_8._0_1_ = 2;
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(aCStack_4e + -6,local_34);
+        pcVar4 = (char *)FUN_00431ba0(local_30,"%s [surf]",9);
+        local_8._0_1_ = 3;
+        if (0xf < *(uint *)(pcVar4 + 0x14)) {
+          pcVar4 = *(char **)pcVar4;
+        }
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_3c,pcVar4);
+        FUN_0041f5d0();
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                  ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)local_34);
+        local_8._0_1_ = 4;
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                  ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_38,
+                   (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+                   local_3c);
+        local_8._0_1_ = 1;
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_3c);
+      }
+      if ((*(char *)(iVar3 + 0x70) != '\0') && (*(int *)(iVar3 + 0x74) != 0)) {
+        FUN_00534fc0(local_3c);
+        local_8._0_1_ = 5;
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                  (aCStack_4e + -6,
+                   (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+                   local_3c);
+        pcVar4 = (char *)FUN_00431ba0(local_30,"%s [dura]",9);
+        local_8._0_1_ = 6;
+        if (0xf < *(uint *)(pcVar4 + 0x14)) {
+          pcVar4 = *(char **)pcVar4;
+        }
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                  ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)local_34,pcVar4)
+        ;
+        local_8 = CONCAT31(local_8._1_3_,8);
+        FUN_0041f5d0();
+        bVar1 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)local_34);
+        if (!bVar1) {
+          bVar1 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)&local_38);
+          if (!bVar1) {
+            ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator+=
+                      ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_38,
+                       "  ");
+          }
+          ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator+=
+                    ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_38,
+                     (CSimpleStringT<char,1> *)local_34);
+        }
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                  ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)local_34);
+        local_8._0_1_ = 1;
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_3c);
+      }
+      bVar1 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)&local_38);
+      if (((bVar1) && (*(char *)(iVar3 + 0x10) != '\0')) && (*(int *)(iVar3 + 0x14) != 0)) {
+        FUN_00534fc0(local_3c);
+        local_8._0_1_ = 9;
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                  (aCStack_4e + -6,
+                   (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+                   local_3c);
+        pcVar4 = (char *)FUN_00431ba0(local_30,"%s [THEOR]",10);
+        local_8._0_1_ = 10;
+        if (0xf < *(uint *)(pcVar4 + 0x14)) {
+          pcVar4 = *(char **)pcVar4;
+        }
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                  ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)local_34,pcVar4)
+        ;
+        FUN_0041f5d0();
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_3c);
+        local_8._0_1_ = 0xb;
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                  ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_38,
+                   local_34);
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                  ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)local_34);
+      }
+      local_8 = (uint)local_8._1_3_ << 8;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_44);
+    }
+    CWnd::SetWindowTextA((CWnd *)(param_1 + 0xd58),local_38);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_38);
+  }
+  ExceptionList = local_10;
+  return;
+}
+
+
+
+=== FUNCTION 00533c40 FUN_00533c40 ===
+
+void __thiscall FUN_00533c40(CWnd *param_1,int param_2)
+
+{
+  bool bVar1;
+  uint uVar2;
+  BOOL BVar3;
+  int *piVar4;
+  int iVar5;
+  int iVar6;
+  undefined4 uVar7;
+  char *pcVar8;
+  undefined4 extraout_ECX;
+  undefined4 extraout_ECX_00;
+  undefined1 local_30 [12];
+  undefined1 local_24 [4];
+  int *local_20;
+  undefined4 *local_1c;
+  int *local_18;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_006473ed;
+  local_10 = ExceptionList;
+  uVar2 = DAT_00726040 ^ (uint)(local_24 + 0x20);
+  if (param_2 == 0) {
+    return;
+  }
+  ExceptionList = &local_10;
+  BVar3 = IsWindow(*(HWND *)(param_1 + 0xcf8));
+  if (BVar3 == 0) {
+    ExceptionList = local_10;
+    return;
+  }
+  piVar4 = (int *)FUN_0041d870(uVar2);
+  (**(code **)(*piVar4 + 0x44))(local_30);
+  local_8 = 0;
+  FUN_00534130(local_30);
+  piVar4 = (int *)FUN_005ae360(extraout_ECX);
+  iVar5 = (**(code **)(*piVar4 + 0x98))(0);
+  if (iVar5 != 0) {
+    piVar4 = (int *)FUN_005ae360(extraout_ECX_00);
+    iVar6 = (**(code **)(*piVar4 + 0x90))(1);
+    FUN_00534380(*(undefined4 *)(iVar6 + 0x4c));
+    FUN_00534510(iVar5 + 0xe8);
+  }
+  FUN_004b4200();
+  local_8._0_1_ = 1;
+  uVar7 = (**(code **)*local_1c)(local_24);
+  local_8._0_1_ = 2;
+  FUN_00534790(local_30,uVar7);
+  local_8 = CONCAT31(local_8._1_3_,1);
+  if (local_20 != (int *)0x0) {
+    LOCK();
+    iVar5 = local_20[1] + -1;
+    local_20[1] = iVar5;
+    UNLOCK();
+    if (iVar5 == 0) {
+      (**(code **)*local_20)();
+      LOCK();
+      iVar5 = local_20[2] + -1;
+      local_20[2] = iVar5;
+      UNLOCK();
+      if (iVar5 == 0) {
+        (**(code **)(*local_20 + 4))();
+      }
+    }
+  }
+  pcVar8 = (char *)FUN_00566770();
+  if (((*pcVar8 == '\0') || (pcVar8[1] == 0)) || (1 < (byte)pcVar8[1])) {
+    bVar1 = false;
+  }
+  else {
+    bVar1 = true;
+  }
+  CRichStatic::SetStatus((CRichStatic *)(param_1 + 0x4d8),bVar1);
+  FUN_00535120(param_2);
+  FUN_00534d20(param_2);
+  CWnd::UpdateData(param_1,0);
+  FUN_00535520();
+  if (local_18 != (int *)0x0) {
+    LOCK();
+    iVar5 = local_18[1] + -1;
+    local_18[1] = iVar5;
+    UNLOCK();
+    if (iVar5 == 0) {
+      (**(code **)*local_18)();
+      LOCK();
+      piVar4 = local_18 + 2;
+      iVar5 = *piVar4;
+      *piVar4 = *piVar4 + -1;
+      UNLOCK();
+      if (iVar5 == 1) {
+        (**(code **)(*local_18 + 4))();
+      }
+    }
+  }
+  FUN_0048d740();
+  ExceptionList = local_10;
+  return;
+}
+
+
+
+=== FUNCTION 00534790 FUN_00534790 ===
+
+void __thiscall FUN_00534790(int param_1,undefined4 param_2,undefined4 *param_3)
+
+{
+  int iVar1;
+  int *piVar2;
+  undefined4 *puVar3;
+  undefined4 uVar4;
+  int iVar5;
+  int *piStack_c;
+
+  puVar3 = (undefined4 *)FUN_004b4200();
+  uVar4 = 0;
+  iVar1 = puVar3[1];
+  iVar5 = 0;
+  if (iVar1 != 0) {
+    uVar4 = *puVar3;
+    LOCK();
+    *(int *)(iVar1 + 8) = *(int *)(iVar1 + 8) + 1;
+    UNLOCK();
+    iVar5 = iVar1;
+  }
+  piVar2 = *(int **)(param_1 + 0xa4c);
+  *(undefined4 *)(param_1 + 0xa48) = uVar4;
+  *(int *)(param_1 + 0xa4c) = iVar5;
+  if (piVar2 != (int *)0x0) {
+    LOCK();
+    iVar1 = piVar2[2] + -1;
+    piVar2[2] = iVar1;
+    UNLOCK();
+    if (iVar1 == 0) {
+      (**(code **)(*piVar2 + 4))();
+    }
+  }
+  uVar4 = 0;
+  iVar1 = param_3[1];
+  iVar5 = 0;
+  if (iVar1 != 0) {
+    uVar4 = *param_3;
+    LOCK();
+    *(int *)(iVar1 + 8) = *(int *)(iVar1 + 8) + 1;
+    UNLOCK();
+    iVar5 = iVar1;
+  }
+  piVar2 = *(int **)(param_1 + 0xa54);
+  *(undefined4 *)(param_1 + 0xa50) = uVar4;
+  *(int *)(param_1 + 0xa54) = iVar5;
+  if (piVar2 != (int *)0x0) {
+    LOCK();
+    iVar1 = piVar2[2] + -1;
+    piVar2[2] = iVar1;
+    UNLOCK();
+    if (iVar1 == 0) {
+      (**(code **)(*piVar2 + 4))();
+    }
+  }
+  if (piStack_c != (int *)0x0) {
+    LOCK();
+    iVar1 = piStack_c[1] + -1;
+    piStack_c[1] = iVar1;
+    UNLOCK();
+    if (iVar1 == 0) {
+      (**(code **)*piStack_c)();
+      LOCK();
+      piVar2 = piStack_c + 2;
+      iVar1 = *piVar2;
+      *piVar2 = *piVar2 + -1;
+      UNLOCK();
+      if (iVar1 == 1) {
+        (**(code **)(*piStack_c + 4))();
+      }
+    }
+  }
+  InvalidateRect(*(HWND *)(param_1 + 0x9b0),(RECT *)0x0,1);
+  return;
+}
+
+
+
+=== FUNCTION 00534510 FUN_00534510 ===
+
+void __thiscall FUN_00534510(int param_1,int param_2)
+
+{
+  char cVar1;
+  undefined4 *puVar2;
+  uint uVar3;
+  WPARAM WVar4;
+  undefined2 local_40;
+  undefined1 local_3e;
+  undefined1 local_3c;
+  undefined4 local_38;
+  undefined1 local_34;
+  undefined1 local_30;
+  undefined4 local_2c;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_28 [4];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_24 [4];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_20 [4];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_1c [4];
+  uint local_18;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0064752d;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  local_18 = 0;
+  if (*(int *)(param_2 + 0x1a4) == 0) {
+    WVar4 = 0;
+  }
+  else if (*(int *)(param_2 + 0x1a4) == 1) {
+    WVar4 = 1;
+  }
+  else {
+    WVar4 = 0xffffffff;
+  }
+  SendMessageA(*(HWND *)(param_1 + 0x1178),0x14e,WVar4,0);
+  if ((*(char *)(param_2 + 0x18) == '\0') || (*(int *)(param_2 + 0x1c) == 0)) {
+    puVar2 = (undefined4 *)
+             ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+             CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c,"");
+    local_8 = 1;
+    uVar3 = 2;
+  }
+  else {
+    local_40 = 0;
+    local_3e = 0;
+    local_3c = 1;
+    local_38 = 0xfffffffd;
+    local_34 = 1;
+    local_30 = 0;
+    local_2c = 0;
+    puVar2 = (undefined4 *)FUN_0043c480(local_20,&DAT_0067bbe4,&local_40);
+    local_8 = 0;
+    uVar3 = 1;
+  }
+  local_18 = uVar3;
+  CWnd::SetWindowTextA((CWnd *)(param_1 + 0x910),(char *)*puVar2);
+  if ((uVar3 & 2) != 0) {
+    uVar3 = uVar3 & 0xfffffffd;
+    local_18 = uVar3;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+  }
+  local_8 = 0xffffffff;
+  if ((uVar3 & 1) != 0) {
+    uVar3 = uVar3 & 0xfffffffe;
+    local_18 = uVar3;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_20);
+  }
+  switch(*(undefined4 *)(param_2 + 0xdc)) {
+  default:
+    WVar4 = 0;
+    break;
+  case 1:
+    WVar4 = 1;
+    break;
+  case 2:
+    WVar4 = 2;
+    break;
+  case 3:
+    WVar4 = 3;
+  }
+  SendMessageA(*(HWND *)(param_1 + 0x10f8),0x14e,WVar4,0);
+  cVar1 = (*(code *)**(undefined4 **)(param_1 + 0x234))(&PTR_vftable_0072c550);
+  if (((cVar1 != '\0') ||
+      (cVar1 = (*(code *)**(undefined4 **)(param_1 + 0x234))(&PTR_vftable_0072c560), cVar1 != '\0'))
+     || (cVar1 = (*(code *)**(undefined4 **)(param_1 + 0x234))(&PTR_vftable_0072c570), cVar1 != '\0'
+        )) {
+    if ((*(char *)(param_2 + 0x48) == '\0') || (*(int *)(param_2 + 0x4c) == 0)) {
+      puVar2 = (undefined4 *)
+               ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+               CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_24,"");
+      local_8 = 3;
+      uVar3 = uVar3 | 8;
+    }
+    else {
+      local_40 = 0;
+      local_3e = 0;
+      local_3c = 1;
+      local_38 = 0xfffffffa;
+      local_34 = 1;
+      local_30 = 0;
+      local_2c = 0;
+      puVar2 = (undefined4 *)FUN_0043c480(local_28,&DAT_0067be68,&local_40);
+      local_8 = 2;
+      uVar3 = uVar3 | 4;
+    }
+    local_18 = uVar3;
+    CWnd::SetWindowTextA((CWnd *)(param_1 + 0xed8),(char *)*puVar2);
+    if ((uVar3 & 8) != 0) {
+      uVar3 = uVar3 & 0xfffffff7;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_24);
+    }
+    if ((uVar3 & 4) != 0) {
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_28);
+    }
+    if (*(char *)(param_1 + 0x254) != '\0') {
+      SendMessageA(*(HWND *)(param_1 + 0xbf8),0xf1,(uint)(*(char *)(param_2 + 0xd8) != '\0'),0);
+    }
+  }
+  ExceptionList = local_10;
+  return;
+}
+
+
+
+=== FUNCTION 00535520 FUN_00535520 ===
+
+void __fastcall FUN_00535520(int param_1)
+
+{
+  bool bVar1;
+  int iVar2;
+  int iVar3;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_00647730;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  bVar1 = false;
+  switch(*(undefined4 *)(param_1 + 0x238)) {
+  case 1:
+    break;
+  case 2:
+  case 3:
+  case 4:
+    bVar1 = true;
+    break;
+  default:
+    bVar1 = false;
+  }
+  if ((*(int **)(param_1 + 0x1cc) == (int *)0x0) || (**(int **)(param_1 + 0x1cc) < 1)) {
+    iVar3 = 0;
+  }
+  else {
+    iVar3 = *(int *)(param_1 + 0x1c8);
+    if (iVar3 != 0) {
+      FUN_0041e980(DAT_00726040 ^ (int)register0x00000010 - 4U);
+    }
+  }
+  local_8 = 0;
+  if (iVar3 != 0) {
+    (**(code **)(*(int *)(iVar3 + 0xa0) + 4))();
+  }
+  local_8 = 0xffffffff;
+  CWnd::EnableWindow((CWnd *)(param_1 + 0xcd8),(uint)*(byte *)(param_1 + 0x1d2));
+  CWnd::EnableWindow((CWnd *)(param_1 + 0x2d8),(uint)*(byte *)(param_1 + 0x1d2));
+  CWnd::EnableWindow((CWnd *)(param_1 + 0xed8),(uint)*(byte *)(param_1 + 0x1d2));
+  CWnd::EnableWindow((CWnd *)(param_1 + 0x910),(uint)(*(char *)(param_1 + 0x1d2) != '\0'));
+  if (((bVar1) && (iVar3 != 0)) && (*(char *)(param_1 + 0x1d2) != '\0')) {
+    iVar2 = 1;
+  }
+  else {
+    iVar2 = 0;
+  }
+  CWnd::EnableWindow((CWnd *)(param_1 + 0xc58),iVar2);
+  CWnd::EnableWindow((CWnd *)(param_1 + 0x990),(uint)*(byte *)(param_1 + 0x1d2));
+  CWnd::EnableWindow((CWnd *)(param_1 + 0xdd8),(uint)*(byte *)(param_1 + 0x1d2));
+  CWnd::EnableWindow((CWnd *)(param_1 + 0xe58),(uint)*(byte *)(param_1 + 0x1d2));
+  if (((bVar1) && (iVar3 != 0)) && (*(char *)(param_1 + 0x1d2) != '\0')) {
+    CWnd::EnableWindow((CWnd *)(param_1 + 0xa58),1);
+LAB_00535690:
+    if (*(char *)(param_1 + 0x1d2) == '\0') goto LAB_005356a7;
+    CWnd::EnableWindow((CWnd *)(param_1 + 0xad8),1);
+LAB_005356bb:
+    if (*(char *)(param_1 + 0x1d2) != '\0') {
+      iVar3 = 1;
+      goto LAB_005356cd;
+    }
+  }
+  else {
+    CWnd::EnableWindow((CWnd *)(param_1 + 0xa58),0);
+    if ((bVar1) && (iVar3 != 0)) goto LAB_00535690;
+LAB_005356a7:
+    CWnd::EnableWindow((CWnd *)(param_1 + 0xad8),0);
+    if ((bVar1) && (iVar3 != 0)) goto LAB_005356bb;
+  }
+  iVar3 = 0;
+LAB_005356cd:
+  CWnd::EnableWindow((CWnd *)(param_1 + 0xb58),iVar3);
+  if (*(char *)(param_1 + 0x254) == '\0') {
+    SendMessageA(*(HWND *)(param_1 + 0xbf8),0xf1,0,0);
+  }
+  CWnd::EnableWindow((CWnd *)(param_1 + 0xbd8),(uint)*(byte *)(param_1 + 0x254));
+  CWnd::EnableWindow((CWnd *)(param_1 + 0xf58),(uint)*(byte *)(param_1 + 0x1d2));
+  if ((*(char *)(param_1 + 0x1d1) == '\0') || (*(char *)(param_1 + 0x1d2) == '\0')) {
+    iVar3 = 0;
+  }
+  else {
+    iVar3 = 1;
+  }
+  CWnd::EnableWindow((CWnd *)(param_1 + 0x358),iVar3);
+  if ((*(char *)(param_1 + 0x1d1) == '\0') || (*(char *)(param_1 + 0x1d2) == '\0')) {
+    iVar3 = 0;
+  }
+  else {
+    iVar3 = 1;
+  }
+  CWnd::EnableWindow((CWnd *)(param_1 + 0x1158),iVar3);
+  CWnd::EnableWindow((CWnd *)(param_1 + 0xfd8),(uint)*(byte *)(param_1 + 0x1d2));
+  CWnd::EnableWindow((CWnd *)(param_1 + 0x1058),(uint)*(byte *)(param_1 + 0x1d2));
+  ExceptionList = local_10;
+  return;
+}

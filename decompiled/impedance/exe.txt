@@ -1,0 +1,537 @@
+TARGET 00566770 FUN_00566770
+REF 00533d5d 00533c40 FUN_00533c40
+REF 00535205 00535120 FUN_00535120
+REF 005339e6 00533930 FUN_00533930
+
+undefined * __fastcall FUN_00566770(int param_1)
+
+{
+  int iVar1;
+
+  if (*(int *)(*(int *)ThreadLocalStoragePointer + 4) < DAT_00757f44) {
+    FUN_00623fbf(&DAT_00757f44);
+    if (DAT_00757f44 == -1) {
+      FUN_004a95b0();
+      _atexit(FUN_00665a20);
+      FUN_00623f6e(&DAT_00757f44);
+    }
+  }
+  if (*(int *)(param_1 + 0x1a8) == 0) {
+    return &DAT_00757f48;
+  }
+  iVar1 = FUN_0041d870();
+  return (undefined *)(iVar1 + 0x30);
+}
+
+
+TARGET 005667e0 FUN_005667e0
+REF 004b753a 004b7470 FUN_004b7470
+REF 004b7613 004b75d0 FUN_004b75d0
+REF 004b7ca4 004b7bc0 FUN_004b7bc0
+REF 004b7d93 004b7d40 FUN_004b7d40
+REF 004c53b1 004c5360 FUN_004c5360
+REF 004c55a1 004c5550 FUN_004c5550
+REF 004c5791 004c5740 FUN_004c5740
+REF 004c5981 004c5930 FUN_004c5930
+REF 004c51c1 004c5170 FUN_004c5170
+REF 00535173 00535120 FUN_00535120
+REF 0053743d 00536f70 FUN_00536f70
+REF 0053b29c 0053b0a0 FUN_0053b0a0
+REF 0053b3a8 0053b0a0 FUN_0053b0a0
+REF 00593d60 00593bc0 FUN_00593bc0
+REF 0059a102 0059a010 FUN_0059a010
+REF 0059a2c5 0059a1f0 FUN_0059a1f0
+
+undefined4 __fastcall FUN_005667e0(int param_1)
+
+{
+  FUN_0041e9b0(*(int *)(param_1 + 0x1a8) != 0,"The requested object is not available (drill helper)"
+               ,0x34);
+  return *(undefined4 *)(param_1 + 0x1a8);
+}
+
+
+TARGET 00535120 FUN_00535120
+REF 00533d86 00533c40 FUN_00533c40
+REF 00533a37 00533930 FUN_00533930
+
+/* WARNING: Heritage AFTER dead removal. Example location: s0xffffffb5 : 0x0053530d */
+/* WARNING: Restarted to delay deadcode elimination for space: stack */
+/* WARNING: Exceeded maximum restarts with more pending */
+
+void __thiscall FUN_00535120(int param_1,char *param_2)
+
+{
+  char cVar1;
+  uint uVar2;
+  int iVar3;
+  undefined4 *puVar4;
+  undefined1 uVar5;
+  undefined4 extraout_ECX;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this;
+  ushort uVar6;
+  code *pcVar7;
+  DrillAStopSensty local_130 [112];
+  undefined8 local_c0;
+  undefined1 local_b8;
+  int local_b4;
+  undefined4 local_b0;
+  undefined2 local_ac;
+  undefined1 local_aa;
+  uint local_a8;
+  undefined4 local_a4;
+  undefined1 local_a0;
+  uint local_9c;
+  undefined4 local_98;
+  undefined8 local_90;
+  char local_88;
+  int local_84;
+  undefined4 local_80;
+  undefined2 local_7c;
+  undefined1 local_7a;
+  uint local_78;
+  undefined4 local_74;
+  undefined1 local_70;
+  uint local_6c;
+  undefined4 local_68;
+  undefined8 local_60;
+  undefined1 local_58;
+  int local_54;
+  undefined4 local_50;
+  undefined2 local_4c;
+  undefined1 local_4a [2];
+  uint local_48;
+  undefined4 local_44;
+  undefined1 local_40 [4];
+  uint local_3c;
+  undefined4 local_38;
+  undefined1 *local_30;
+  uint *local_2c;
+  undefined1 *local_28;
+  int local_24;
+  uint local_20;
+  uint *local_1c;
+  int local_18;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_00647703;
+  local_10 = ExceptionList;
+  uVar2 = DAT_00726040 ^ (uint)(local_40 + 0x3c);
+  ExceptionList = &local_10;
+  if ((param_2 == (char *)0x0) || (param_2[0x154] == '\0')) {
+    *(undefined1 *)(param_1 + 0x1d0) = 0;
+    if (param_2 != (char *)0x0) goto LAB_00535171;
+  }
+  else {
+    *(undefined1 *)(param_1 + 0x1d0) = 1;
+LAB_00535171:
+    iVar3 = FUN_005667e0(uVar2);
+    if (*(char *)(iVar3 + 0x29) != '\0') {
+      cVar1 = '\x01';
+      goto LAB_00535184;
+    }
+  }
+  cVar1 = '\0';
+LAB_00535184:
+  *(char *)(param_1 + 0x1d1) = cVar1;
+  local_18 = 0;
+  uVar2 = 0;
+  local_20 = local_20 & 0xffffff00;
+  local_b8 = 0;
+  local_b4 = 0;
+  local_b0 = 0;
+  local_a4 = 0;
+  local_9c = local_9c & 0xffffff00;
+  local_98 = 0;
+  local_ac = 1;
+  local_aa = 1;
+  local_a8 = local_a8 & 0xffffff00;
+  local_a0 = 0;
+  local_88 = '\0';
+  local_84 = 0;
+  local_80 = 0;
+  local_74 = 0;
+  local_6c = local_6c & 0xffffff00;
+  local_68 = 0;
+  local_7c = 1;
+  local_7a = 1;
+  local_78 = local_78 & 0xffffff00;
+  local_70 = 0;
+  if (cVar1 != '\0') {
+    iVar3 = FUN_00566770();
+    if (((*(char *)(iVar3 + 2) == '\0') || (*(byte *)(iVar3 + 3) == 0)) ||
+       (1 < *(byte *)(iVar3 + 3))) {
+      cVar1 = '\0';
+    }
+    else {
+      cVar1 = '\x01';
+    }
+    if (cVar1 == '\0') {
+      memset(&local_60,0,0x30);
+      uVar6 = 0;
+      uVar5 = 1;
+      local_18 = local_54;
+      local_4c = 1;
+      local_4a[0] = 1;
+      local_48 = local_48 & 0xffffff00;
+      local_40[0] = 0;
+      local_b0 = local_50;
+    }
+    else {
+      local_50 = *(undefined4 *)(iVar3 + 0x18);
+      uVar5 = *(undefined1 *)(iVar3 + 0x1c);
+      param_2 = (char *)CONCAT13(uVar5,param_2._0_3_);
+      local_4c = *(undefined2 *)(iVar3 + 0x1c);
+      local_44 = *(undefined4 *)(iVar3 + 0x24);
+      local_4a[0] = *(undefined1 *)(iVar3 + 0x1e);
+      local_60 = *(undefined8 *)(iVar3 + 8);
+      local_58 = *(undefined1 *)(iVar3 + 0x10);
+      uVar6 = CONCAT11(local_58,cVar1);
+      local_18 = *(int *)(iVar3 + 0x14);
+      local_48 = *(uint *)(iVar3 + 0x20);
+      local_40[0] = *(undefined1 *)(iVar3 + 0x28);
+      local_3c = *(uint *)(iVar3 + 0x2c);
+      local_38 = *(undefined4 *)(iVar3 + 0x30);
+      local_b0 = *(undefined4 *)(iVar3 + 0x18);
+    }
+    local_1c = &local_3c;
+    local_24 = (int)&local_4c + 1;
+    local_28 = local_4a;
+    local_2c = &local_48;
+    local_30 = local_40;
+    uVar2 = (uint)uVar6;
+    local_90 = *(undefined8 *)(iVar3 + 0x38);
+    local_ac = CONCAT11(local_4c._1_1_,uVar5);
+    local_b8 = (undefined1)(uVar6 >> 8);
+    local_aa = local_4a[0];
+    local_a8 = local_48;
+    local_a4 = local_44;
+    local_a0 = local_40[0];
+    local_9c = local_3c;
+    local_98 = local_38;
+    local_88 = *(char *)(iVar3 + 0x40);
+    local_84 = *(int *)(iVar3 + 0x44);
+    local_80 = *(undefined4 *)(iVar3 + 0x48);
+    local_7c = *(undefined2 *)(iVar3 + 0x4c);
+    local_7a = *(undefined1 *)(iVar3 + 0x4e);
+    local_78 = *(uint *)(iVar3 + 0x50);
+    local_74 = *(undefined4 *)(iVar3 + 0x54);
+    local_70 = *(undefined1 *)(iVar3 + 0x58);
+    local_6c = *(uint *)(iVar3 + 0x5c);
+    local_68 = *(undefined4 *)(iVar3 + 0x60);
+    if (((*(char *)(iVar3 + 4) == '\0') || (*(byte *)(iVar3 + 5) == 0)) ||
+       (1 < *(byte *)(iVar3 + 5))) {
+      uVar5 = 0;
+    }
+    else {
+      uVar5 = 1;
+    }
+    local_20 = CONCAT31(local_20._1_3_,uVar5);
+    local_c0 = local_60;
+    local_54 = local_18;
+  }
+  local_b4 = local_18;
+  SendMessageA(*(HWND *)(param_1 + 0x378),0xf1,uVar2 & 0xff,0);
+  pcVar7 = SetWindowTextA_exref;
+  if (((char)(uVar2 >> 8) == '\0') || (local_18 == 0)) {
+    CWnd::SetWindowTextA((CWnd *)(param_1 + 0x458),"");
+  }
+  else {
+    FUN_00423c00(0xfffffffd,extraout_ECX);
+    FUN_0048d900();
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&param_2);
+    local_8 = 0;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Format
+              (this,(char *)&param_2);
+    pcVar7 = SetWindowTextA_exref;
+    CWnd::SetWindowTextA((CWnd *)(param_1 + 0x458),param_2);
+    local_8 = 0xffffffff;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&param_2);
+  }
+  if ((local_88 == '\0') || (local_84 == 0)) {
+    (*pcVar7)("Sensitivity...");
+  }
+  else {
+    MMC::DrillAStopSensty::DrillAStopSensty(local_130);
+    local_8 = 1;
+    MMC::DrillAStopSensty::SetVolts(local_130,(rdouble *)&local_90);
+    puVar4 = (undefined4 *)MMC::DrillAStopSensty::Format(local_130);
+    local_8 = CONCAT31(local_8._1_3_,2);
+    (*pcVar7)(*puVar4);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_1c);
+    local_8 = 0xffffffff;
+    MMC::DrillAStopSensty::~DrillAStopSensty(local_130);
+  }
+  CWnd::EnableWindow((CWnd *)(param_1 + 0x3d8),(uint)*(byte *)(param_1 + 0x1d1));
+  CRichStatic::SetStatus((CRichStatic *)(param_1 + 0x7a8),SUB41(local_20,0));
+  ExceptionList = local_10;
+  return;
+}
+
+
+TARGET 00423c00 FUN_00423c00
+REF 0042d4e7 0042d450 FUN_0042d450
+REF 0042d4f5 0042d450 FUN_0042d450
+REF 004a9fc2 004a9ef0 FUN_004a9ef0
+REF 00505c12 00505bb0 FUN_00505bb0
+REF 004c86a5 004c8680 FUN_004c8680
+REF 00421f3d 00421ec0 FUN_00421ec0
+REF 00421f4d 00421ec0 FUN_00421ec0
+REF 004220ca 00422090 FUN_00422090
+REF 0042219a 00422160 FUN_00422160
+REF 00422405 004223e0 FUN_004223e0
+REF 00422752 00422730 FUN_00422730
+REF 0042284d 00422820 FUN_00422820
+REF 0042286e 00422820 FUN_00422820
+REF 004228ac 00422820 FUN_00422820
+REF 00422907 00422820 FUN_00422820
+REF 0042292e 00422820 FUN_00422820
+REF 004227a2 00422780 FUN_00422780
+REF 004227f2 004227d0 FUN_004227d0
+REF 004229a5 00422980 FUN_00422980
+REF 00422be8 00422bb0 FUN_00422bb0
+REF 00422c2e 00422bb0 FUN_00422bb0
+REF 00422cfc 00422c60 FUN_00422c60
+REF 00422d57 00422c60 FUN_00422c60
+REF 00422f5c 00422ef0 FUN_00422ef0
+REF 0042315e 00423130 FUN_00423130
+REF 0042316e 00423130 FUN_00423130
+REF 0042321a 004231d0 FUN_004231d0
+REF 0042326a 004231d0 FUN_004231d0
+REF 004234fe 004234d0 FUN_004234d0
+REF 0042350e 004234d0 FUN_004234d0
+REF 004235ee 00423570 FUN_00423570
+REF 00423639 00423570 FUN_00423570
+REF 0042367a 00423570 FUN_00423570
+REF 004236d2 004236a0 FUN_004236a0
+REF 0042806d 00427ff0 FUN_00427ff0
+REF 004280de 00427ff0 FUN_00427ff0
+REF 0042878c 00428670 FUN_00428670
+REF 0042a835 0042a690 FUN_0042a690
+REF 0042a8ee 0042a690 FUN_0042a690
+REF 004e3924 004e3800 FUN_004e3800
+REF 004e86f7 004e8680 FUN_004e8680
+REF 004ff1ae 004ff0d0 FUN_004ff0d0
+REF 004ff219 004ff0d0 FUN_004ff0d0
+REF 00575d9f 00575ad0 FUN_00575ad0
+REF 00440d52 00440b50 FUN_00440b50
+REF 00443548 004432f0 FUN_004432f0
+REF 004435af 004432f0 FUN_004432f0
+REF 00443ca2 00443c30 FUN_00443c30
+REF 00443cb2 00443c30 FUN_00443c30
+REF 00443da2 00443c30 FUN_00443c30
+REF 00443dc7 00443c30 FUN_00443c30
+REF 0042b243 0042b240 FUN_0042b240
+REF 0044d1a8 0044cef0 FUN_0044cef0
+REF 0044d40d 0044cef0 FUN_0044cef0
+REF 0044d492 0044cef0 FUN_0044cef0
+REF 0044d5a9 0044cef0 FUN_0044cef0
+REF 0044d5be 0044cef0 FUN_0044cef0
+REF 0045adc2 0045ad50 FUN_0045ad50
+REF 0043e4ed 0043e370 FUN_0043e370
+REF 0045db25 0045da40 FUN_0045da40
+REF 0045db45 0045da40 FUN_0045da40
+REF 0045db67 0045da40 FUN_0045da40
+REF 0044ae1b 0044abb0 FUN_0044abb0
+REF 0044c27b 0044c190 FUN_0044c190
+REF 0044ed64 0044ec30 FUN_0044ec30
+REF 0044f2d6 0044ef90 FUN_0044ef90
+REF 0044f315 0044ef90 FUN_0044ef90
+REF 0044f583 0044ef90 FUN_0044ef90
+REF 0045081c 004506a0 FUN_004506a0
+REF 0045083e 004506a0 FUN_004506a0
+REF 00450a3d 004508d0 FUN_004508d0
+REF 00450ac9 004508d0 FUN_004508d0
+REF 004529f4 004526c0 FUN_004526c0
+REF 00453124 00452d40 FUN_00452d40
+REF 004531cb 00452d40 FUN_00452d40
+REF 0045326c 00452d40 FUN_00452d40
+REF 004715e7 00471420 FUN_00471420
+REF 004e5db5 004e5c30 FUN_004e5c30
+REF 004e348b 004e3370 FUN_004e3370
+REF 004765f7 00476510 FUN_00476510
+REF 0047876d 004786f0 FUN_004786f0
+REF 0049417e 00494080 FUN_00494080
+REF 0049438c 00494080 FUN_00494080
+REF 0049e410 0049e2f0 FUN_0049e2f0
+REF 0049e4c1 0049e2f0 FUN_0049e2f0
+REF 0049e4f4 0049e2f0 FUN_0049e2f0
+REF 004a727c 004a6fc0 FUN_004a6fc0
+REF 004a728f 004a6fc0 FUN_004a6fc0
+REF 004dec45 004debf0 FUN_004debf0
+REF 004dec63 004debf0 FUN_004debf0
+REF 004ded47 004debf0 FUN_004debf0
+REF 004aa39c 004aa310 FUN_004aa310
+REF 004aa54a 004aa400 FUN_004aa400
+REF 004aa6bb 004aa5e0 FUN_004aa5e0
+REF 004aad3e 004aabb0 FUN_004aabb0
+REF 004ac7e8 004ac6f0 FUN_004ac6f0
+REF 004e4025 004e4010 FUN_004e4010
+REF 00505af2 00505a90 FUN_00505a90
+REF 004abfa7 004abf50 FUN_004abf50
+REF 004ade76 004adc90 FUN_004adc90
+REF 004ade8c 004adc90 FUN_004adc90
+REF 004ae049 004adf80 FUN_004adf80
+REF 004ae098 004adf80 FUN_004adf80
+REF 004c93e4 004c9360 FUN_004c9360
+REF 004c947f 004c9360 FUN_004c9360
+REF 004c94c5 004c9360 FUN_004c9360
+REF 004c9530 004c9360 FUN_004c9360
+REF 004b268a 004b25c0 FUN_004b25c0
+REF 004b2bd3 004b2a50 FUN_004b2a50
+REF 004b2ea3 004b2cb0 FUN_004b2cb0
+REF 004b2eb9 004b2cb0 FUN_004b2cb0
+REF 004b3c3a 004b3bd0 FUN_004b3bd0
+REF 004b9a8f 004b9a00 FUN_004b9a00
+REF 004b9ab0 004b9a00 FUN_004b9a00
+REF 004b9ac9 004b9a00 FUN_004b9a00
+REF 004b9b45 004b9a00 FUN_004b9a00
+REF 004c9712 004c96c0 FUN_004c96c0
+REF 004cc25d 004cc060 FUN_004cc060
+REF 004cc290 004cc060 FUN_004cc060
+REF 004cc50a 004cc060 FUN_004cc060
+REF 004cc6c6 004cc060 FUN_004cc060
+REF 004bcc6d 004bc6a0 FUN_004bc6a0
+REF 004bcc82 004bc6a0 FUN_004bc6a0
+REF 004c3001 004c2fa0 FUN_004c2fa0
+REF 004e3cc4 004e3ca0 FUN_004e3ca0
+REF 004c6482 004c6470 FUN_004c6470
+REF 004c649f 004c6470 FUN_004c6470
+REF 004c64bc 004c6470 FUN_004c6470
+REF 004c64d2 004c6470 FUN_004c6470
+REF 004c64f4 004c6470 FUN_004c6470
+REF 004c650a 004c6470 FUN_004c6470
+REF 004cd068 004cd040 FUN_004cd040
+REF 004cd077 004cd040 FUN_004cd040
+REF 004c91f4 004c91d0 FUN_004c91d0
+REF 004c9309 004c9240 FUN_004c9240
+REF 004cd0d9 004cd0b0 FUN_004cd0b0
+REF 004cd0e8 004cd0b0 FUN_004cd0b0
+REF 004e65a6 004e64f0 FUN_004e64f0
+REF 004e1a80 004e19f0 FUN_004e19f0
+REF 004e2693 004e2650 FUN_004e2650
+REF 004eafbc 004eaf70 FUN_004eaf70
+REF 004fd7c7 004fd770 FUN_004fd770
+REF 004fd7d7 004fd770 FUN_004fd770
+REF 004fd89e 004fd770 FUN_004fd770
+REF 004fd8ae 004fd770 FUN_004fd770
+REF 004fe6d5 004fe550 FUN_004fe550
+REF 00504ce6 00504c60 FUN_00504c60
+REF 00513e47 00513e10 FUN_00513e10
+REF 00513e5f 00513e10 FUN_00513e10
+REF 00513e74 00513e10 FUN_00513e10
+REF 00534feb 00534fc0 FUN_00534fc0
+REF 005353f8 00535120 FUN_00535120
+REF 00534923 00534860 FUN_00534860
+REF 00534bb6 00534ad0 FUN_00534ad0
+REF 005b64b0 005b6420 FUN_005b6420
+REF 005b6580 005b6420 FUN_005b6420
+REF 005b6653 005b6420 FUN_005b6420
+REF 00545f0d 00545ec0 FUN_00545ec0
+REF 0054cc39 0054cbd0 FUN_0054cbd0
+REF 0054da70 0054d780 FUN_0054d780
+REF 0054dc94 0054d780 FUN_0054d780
+REF 005658db 00565640 FUN_00565640
+REF 005761f3 005761a0 FUN_005761a0
+REF 0057f103 0057ef40 FUN_0057ef40
+REF 0057f2ea 0057ef40 FUN_0057ef40
+REF 0057f3a5 0057ef40 FUN_0057ef40
+REF 0058168a 00581630 FUN_00581630
+REF 005818c7 005816f0 FUN_005816f0
+REF 00589755 00589580 FUN_00589580
+REF 00589771 00589580 FUN_00589580
+REF 005a4e25 005a4b30 FUN_005a4b30
+REF 005a4e45 005a4b30 FUN_005a4b30
+REF 005a4e60 005a4b30 FUN_005a4b30
+REF 005aab44 005aa670 FUN_005aa670
+REF 005aab5f 005aa670 FUN_005aa670
+REF 005aab7a 005aa670 FUN_005aa670
+REF 005aaf22 005aa670 FUN_005aa670
+REF 005aaf4a 005aa670 FUN_005aa670
+REF 005c6859 005c65e0 FUN_005c65e0
+REF 0048a9f0 0048a820 FUN_0048a820
+
+void __thiscall FUN_00423c00(int param_1,int param_2)
+
+{
+  double dVar1;
+  char cVar2;
+  int iVar3;
+
+  if (*(char *)(param_1 + 8) == '\0') {
+    FUN_0041f7f0("The requested value is not available (mks)");
+                    /* WARNING: Subroutine does not return */
+    FUN_0041f7c0();
+  }
+  if (*(int *)(param_1 + 0x10) == param_2) {
+    return;
+  }
+  cVar2 = FUN_005ed770(*(undefined4 *)(param_1 + 0xc));
+  dVar1 = DAT_0069dac8;
+  if (cVar2 == '\0') {
+    FUN_0041f7f0("Invalid factor for this value type");
+                    /* WARNING: Subroutine does not return */
+    FUN_0041f7c0();
+  }
+  cVar2 = FUN_005ed770(*(undefined4 *)(param_1 + 0xc));
+  if (cVar2 == '\0') {
+    iVar3 = 0;
+  }
+  else {
+    if ((DAT_0069dca8 <= dVar1) && (dVar1 <= DAT_0069d998)) {
+      FUN_00423d40("D:\\PROJ-VC\\StereoDrive-6.13.2\\Lib\\UCore\\MKS.cpp",0x115);
+    }
+    iVar3 = param_2;
+  }
+  FUN_0041e9b0(iVar3 == param_2,"Invalid MKS factor requested for this type",0x2a);
+  return;
+}
+
+
+TARGET 0048d900 FUN_0048d900
+REF 0048d407 0048d280 FUN_0048d280
+REF 0048d426 0048d280 FUN_0048d280
+REF 004dec52 004debf0 FUN_004debf0
+REF 004af07d 004aee60 FUN_004aee60
+REF 004af0a1 004aee60 FUN_004aee60
+REF 004af4db 004af220 FUN_004af220
+REF 004af4ff 004af220 FUN_004af220
+REF 004cc280 004cc060 FUN_004cc060
+REF 004cc2b3 004cc060 FUN_004cc060
+REF 004cc52d 004cc060 FUN_004cc060
+REF 004cc6e9 004cc060 FUN_004cc060
+REF 00535405 00535120 FUN_00535120
+REF 0054cc3e 0054cbd0 FUN_0054cbd0
+REF 0056c187 0056bca0 FUN_0056bca0
+REF 0056c1c9 0056bca0 FUN_0056bca0
+REF 005aaf27 005aa670 FUN_005aa670
+REF 005aaf4f 005aa670 FUN_005aa670
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+int FUN_0048d900(void)
+
+{
+  int iVar1;
+  double in_XMM0_Qa;
+
+  iVar1 = (int)in_XMM0_Qa;
+  if (in_XMM0_Qa <= 0.0) {
+    if ((in_XMM0_Qa < 0.0) && (in_XMM0_Qa - (double)iVar1 <= DAT_0069dcf0)) {
+      iVar1 = iVar1 + -1;
+    }
+  }
+  else if (_DAT_0069da60 <= in_XMM0_Qa - (double)iVar1) {
+    return iVar1 + 1;
+  }
+  return iVar1;
+}

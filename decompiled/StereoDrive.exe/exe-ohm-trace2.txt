@@ -1,0 +1,584 @@
+STRING 0069b16c Ohm
+ XREF 005eddbf in 005edc70 FUN_005edc70
+ XREF 005ee286 in 005edfe0 FUN_005edfe0
+ XREF 005ee0cc in 005edfe0 FUN_005edfe0
+
+=== FUNCTION 005edc70 FUN_005edc70 ===
+
+undefined4 __fastcall
+FUN_005edc70(undefined4 param_1,int param_2,int param_3,char param_4,char param_5,
+            undefined1 *param_6)
+
+{
+  bool bVar1;
+  char cVar2;
+  undefined1 uVar3;
+  char *pcVar4;
+  char *pcVar5;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_1c [4];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_18 [7];
+  char local_11;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0065c7e7;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_18);
+  local_8 = 0;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+  local_8 = CONCAT31(local_8._1_3_,1);
+  local_11 = '\x01';
+  switch(param_2) {
+  case 0:
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,"");
+    cVar2 = '\0';
+    goto LAB_005ede8b;
+  case 1:
+    pcVar5 = "meter";
+    pcVar4 = "m";
+    goto LAB_005edd7a;
+  case 2:
+    pcVar5 = &DAT_0069b188;
+    if (param_4 == '\0') {
+      pcVar5 = &DAT_0069b184;
+    }
+    break;
+  case 3:
+    pcVar5 = "Volt";
+    pcVar4 = "V";
+    goto LAB_005edd7a;
+  case 4:
+    pcVar5 = "Ampere";
+    pcVar4 = "A";
+    goto LAB_005edd7a;
+  case 5:
+    pcVar5 = &DAT_0069b16c;
+    break;
+  case 6:
+    pcVar5 = "Byte";
+    pcVar4 = "B";
+    goto LAB_005edd7a;
+  case 7:
+    if (param_3 == 1) {
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,"min");
+      bVar1 = true;
+      cVar2 = '\0';
+    }
+    else if (param_3 == 2) {
+      pcVar5 = "hour";
+      if (param_4 == '\0') {
+        pcVar5 = "h";
+      }
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,pcVar5)
+      ;
+      bVar1 = true;
+      cVar2 = '\0';
+    }
+    else if (param_3 < 3) {
+      if (param_3 < 1) {
+        pcVar5 = "second";
+        if (param_4 == '\0') {
+          pcVar5 = "s";
+        }
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                  (local_18,pcVar5);
+      }
+      bVar1 = true;
+      cVar2 = local_11;
+    }
+    else {
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,"day");
+      bVar1 = true;
+      cVar2 = '\0';
+    }
+    goto LAB_005ede8d;
+  case 8:
+    pcVar5 = "meter/sec";
+    if (param_4 == '\0') {
+      pcVar5 = (char *)&PTR_DAT_0069b154;
+    }
+    break;
+  case 9:
+    pcVar5 = "meter/sec2";
+    if (param_4 == '\0') {
+      pcVar5 = &DAT_0069b140;
+    }
+    break;
+  case 10:
+    pcVar5 = &DAT_0069b13c;
+    break;
+  case 0xb:
+    pcVar5 = &DAT_0069b134;
+    break;
+  case 0xc:
+    pcVar5 = "deg/sec";
+    if (param_4 == '\0') {
+      pcVar5 = &DAT_0069b128;
+    }
+    break;
+  case 0xd:
+    pcVar5 = "step/sec";
+    if (param_4 == '\0') {
+      pcVar5 = &DAT_0069b1d8;
+    }
+    break;
+  case 0xe:
+    pcVar5 = &DAT_0069b1d4;
+    break;
+  case 0xf:
+    pcVar5 = &DAT_0069b1d0;
+    break;
+  case 0x10:
+    pcVar5 = "gram";
+    pcVar4 = "g";
+    goto LAB_005edd7a;
+  case 0x11:
+    pcVar5 = "liter";
+    pcVar4 = "l";
+    goto LAB_005edd7a;
+  case 0x12:
+    pcVar5 = &DAT_0069b1c4;
+    break;
+  case 0x13:
+    pcVar5 = &DAT_0069b1b4;
+    break;
+  case 0x14:
+    pcVar5 = "count";
+    pcVar4 = "c";
+LAB_005edd7a:
+    if (param_4 == '\0') {
+      pcVar5 = pcVar4;
+    }
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,pcVar5);
+    bVar1 = true;
+    cVar2 = '\x01';
+    goto LAB_005ede8d;
+  default:
+    pcVar5 = &DAT_0069b1a4;
+  }
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,pcVar5);
+  cVar2 = local_11;
+LAB_005ede8b:
+  bVar1 = false;
+LAB_005ede8d:
+  if ((param_5 != '\0') && (cVar2 != '\0')) {
+    switch(param_3) {
+    case 0:
+      pcVar5 = "";
+      break;
+    case 3:
+      pcVar5 = "k";
+      break;
+    case 6:
+      pcVar5 = "M";
+      break;
+    case 9:
+      pcVar5 = "G";
+      break;
+    case -9:
+      pcVar5 = "n";
+      break;
+    default:
+      pcVar5 = "??";
+      break;
+    case -6:
+      pcVar5 = &DAT_0069b19c;
+      break;
+    case -3:
+      pcVar5 = "m";
+      break;
+    case -2:
+      if (param_2 == 1) {
+        pcVar5 = "c";
+      }
+      else {
+        pcVar5 = "??";
+      }
+    }
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_1c,pcVar5);
+  }
+  if (param_6 != (undefined1 *)0x0) {
+    if ((param_4 == '\0') || (!bVar1)) {
+      uVar3 = 0;
+    }
+    else {
+      uVar3 = 1;
+    }
+    *param_6 = uVar3;
+  }
+  FUN_00482af0(local_18);
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_18);
+  ExceptionList = local_10;
+  return param_1;
+}
+
+
+
+=== FUNCTION 005edfe0 FUN_005edfe0 ===
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+char __fastcall FUN_005edfe0(char *param_1,int *param_2)
+
+{
+  bool bVar1;
+  int iVar2;
+  int iVar3;
+  CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *pCVar4;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *this;
+  undefined4 extraout_ECX;
+  undefined4 extraout_ECX_00;
+  undefined4 extraout_ECX_01;
+  undefined4 uVar5;
+  char cVar6;
+  int iVar7;
+  uint uVar8;
+  undefined **ppuVar9;
+  char *pcVar10;
+  int local_68 [9];
+  int *local_44;
+  char *local_40;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_3c [4];
+  int local_38;
+  char *local_34;
+  char *local_30;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_2c [4];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_28 [4];
+  int local_24;
+  char *local_20;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_1c [4];
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> local_18 [6];
+  char local_12;
+  char local_11;
+  void *local_10;
+  undefined1 *puStack_c;
+  uint local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0065c878;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  local_24 = 0;
+  local_44 = param_2;
+  local_34 = param_1;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_20,param_1);
+  local_8 = 0;
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::TrimLeft
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_20," \t");
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::TrimRight
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_20," \t");
+  cVar6 = '\0';
+  local_68[0] = _DAT_0069e0a0;
+  local_68[1] = _UNK_0069e0a4;
+  local_68[2] = _UNK_0069e0a8;
+  local_68[3] = _UNK_0069e0ac;
+  local_68[8] = 9;
+  iVar7 = 1;
+  local_68[4] = _DAT_0069dd80;
+  local_68[5] = _UNK_0069dd84;
+  local_68[6] = _UNK_0069dd88;
+  local_68[7] = _UNK_0069dd8c;
+  local_11 = '\0';
+  local_38 = 0;
+  do {
+    if (cVar6 != '\0') break;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_28);
+    local_8._0_1_ = 2;
+    switch(iVar7) {
+    case 0:
+      this = local_1c;
+      goto LAB_005ee13f;
+    case 1:
+      ppuVar9 = (undefined **)&DAT_0069b190;
+      break;
+    case 2:
+      ppuVar9 = (undefined **)&DAT_0069b184;
+      break;
+    case 3:
+      ppuVar9 = (undefined **)&DAT_0069b178;
+      break;
+    case 4:
+      ppuVar9 = (undefined **)&DAT_006881b8;
+      break;
+    case 5:
+      ppuVar9 = (undefined **)&DAT_0069b16c;
+      break;
+    case 6:
+      ppuVar9 = (undefined **)&DAT_006944e4;
+      break;
+    case 7:
+      ppuVar9 = (undefined **)&DAT_00698e00;
+      break;
+    case 8:
+      ppuVar9 = &PTR_DAT_0069b154;
+      break;
+    case 9:
+      ppuVar9 = (undefined **)&DAT_0069b140;
+      break;
+    case 10:
+      ppuVar9 = (undefined **)&DAT_0069b13c;
+      break;
+    case 0xb:
+      ppuVar9 = (undefined **)&DAT_0069b134;
+      break;
+    case 0xc:
+      ppuVar9 = (undefined **)&DAT_0069b128;
+      break;
+    case 0xd:
+      ppuVar9 = (undefined **)&DAT_0069b1d8;
+      break;
+    case 0xe:
+      ppuVar9 = (undefined **)&DAT_0069b1d4;
+      break;
+    case 0xf:
+      ppuVar9 = (undefined **)&DAT_0069b1d0;
+      break;
+    case 0x10:
+    case 0x12:
+      ppuVar9 = (undefined **)&DAT_0069b1c4;
+      break;
+    case 0x11:
+      ppuVar9 = (undefined **)&DAT_0069b1b8;
+      break;
+    case 0x13:
+      ppuVar9 = (undefined **)&DAT_0069b1b4;
+      break;
+    case 0x14:
+      ppuVar9 = (undefined **)&DAT_0069b1a8;
+      break;
+    default:
+      ppuVar9 = (undefined **)&DAT_0069b1a4;
+    }
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+              (local_1c,(char *)ppuVar9);
+    this = local_28;
+LAB_005ee13f:
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(this,"");
+    FUN_00482af0(local_1c);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_28);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_18);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_2c);
+    local_8 = CONCAT31(local_8._1_3_,5);
+    switch(iVar7) {
+    case 0:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,"");
+      goto LAB_005ee1a2;
+    case 1:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                (local_18,"meter");
+      bVar1 = true;
+      goto LAB_005ee331;
+    case 2:
+      pcVar10 = "Herz";
+      break;
+    case 3:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,"Volt")
+      ;
+      bVar1 = true;
+      goto LAB_005ee331;
+    case 4:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                (local_18,"Ampere");
+      bVar1 = true;
+      goto LAB_005ee331;
+    case 5:
+      pcVar10 = "Ohm";
+      break;
+    case 6:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,"Byte")
+      ;
+      bVar1 = true;
+      goto LAB_005ee331;
+    case 7:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                (local_18,"second");
+      bVar1 = true;
+      goto LAB_005ee331;
+    case 8:
+      pcVar10 = "meter/sec";
+      break;
+    case 9:
+      pcVar10 = "meter/sec2";
+      break;
+    case 10:
+      pcVar10 = "RPM";
+      break;
+    case 0xb:
+      pcVar10 = "RPS2";
+      break;
+    case 0xc:
+      pcVar10 = "deg/sec";
+      break;
+    case 0xd:
+      pcVar10 = "step/sec";
+      break;
+    case 0xe:
+      pcVar10 = &DAT_0069b1d4;
+      break;
+    case 0xf:
+      pcVar10 = &DAT_0069b1d0;
+      break;
+    case 0x10:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,"gram")
+      ;
+      bVar1 = true;
+      goto LAB_005ee331;
+    case 0x11:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                (local_18,"liter");
+      bVar1 = true;
+      goto LAB_005ee331;
+    case 0x12:
+      pcVar10 = "g";
+      break;
+    case 0x13:
+      pcVar10 = "rot";
+      break;
+    case 0x14:
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=
+                (local_18,"count");
+      bVar1 = true;
+      goto LAB_005ee331;
+    default:
+      pcVar10 = "??";
+    }
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_18,pcVar10);
+    bVar1 = false;
+LAB_005ee331:
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_2c,"");
+    if (bVar1) {
+      bVar1 = true;
+    }
+    else {
+LAB_005ee1a2:
+      bVar1 = false;
+    }
+    FUN_00482af0(local_18);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_2c);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_18);
+    local_8._0_1_ = 6;
+    FUN_005eeec0(extraout_ECX);
+    local_8 = CONCAT31(local_8._1_3_,7);
+    iVar2 = ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::CompareNoCase
+                      ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_20,
+                       local_40);
+    if (((iVar2 == 0) ||
+        (iVar2 = ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::CompareNoCase
+                           ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)
+                            &local_20,local_30), iVar2 == 0)) ||
+       ((bVar1 && (iVar2 = ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+                           CompareNoCase(local_3c,local_20), iVar2 == 0)))) {
+      local_11 = '\x01';
+      local_24 = iVar7;
+    }
+    cVar6 = local_11;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_3c);
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_30);
+    local_8 = local_8 & 0xffffff00;
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_40);
+    iVar7 = iVar7 + 1;
+  } while (iVar7 < 0x15);
+  iVar7 = 1;
+  do {
+    if (cVar6 != '\0') break;
+    uVar8 = 0;
+    do {
+      iVar2 = local_68[uVar8];
+      FUN_005edc70(iVar2,0,1,0);
+      local_8 = CONCAT31(local_8._1_3_,8);
+      bVar1 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)local_1c);
+      if (bVar1) {
+        FUN_00423d40("D:\\PROJ-VC\\StereoDrive-6.13.2\\Lib\\UCore\\MKS.cpp",0x1ec);
+      }
+      iVar3 = ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Compare
+                        (local_1c,local_34);
+      if (iVar3 == 0) {
+        local_11 = '\x01';
+        local_38 = iVar2;
+        local_24 = iVar7;
+LAB_005ee4ae:
+        cVar6 = '\x01';
+        local_8 = local_8 & 0xffffff00;
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+        goto LAB_005ee4bb;
+      }
+      pCVar4 = (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)
+               FUN_005edc70(iVar2,1,1,&local_12);
+      local_8._0_1_ = 9;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::operator=(local_1c,pCVar4)
+      ;
+      local_8 = CONCAT31(local_8._1_3_,8);
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_40);
+      bVar1 = ATL::CSimpleStringT<char,1>::IsEmpty((CSimpleStringT<char,1> *)local_1c);
+      uVar5 = extraout_ECX_00;
+      if (bVar1) {
+        FUN_00423d40("D:\\PROJ-VC\\StereoDrive-6.13.2\\Lib\\UCore\\MKS.cpp",0x1f9);
+        uVar5 = extraout_ECX_01;
+      }
+      FUN_005eeec0(uVar5);
+      local_8 = CONCAT31(local_8._1_3_,10);
+      iVar3 = ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Compare
+                        (local_1c,local_34);
+      if ((iVar3 == 0) ||
+         ((local_12 != '\0' &&
+          (iVar3 = ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::Compare
+                             ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)
+                              &local_30,local_34), iVar3 == 0)))) {
+        local_11 = '\x01';
+        local_38 = iVar2;
+        local_24 = iVar7;
+        ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+        ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                  ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_30);
+        goto LAB_005ee4ae;
+      }
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+                ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_30);
+      local_8 = local_8 & 0xffffff00;
+      ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+      ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>(local_1c);
+      uVar8 = uVar8 + 1;
+    } while (uVar8 < 9);
+    cVar6 = local_11;
+LAB_005ee4bb:
+    iVar7 = iVar7 + 1;
+  } while (iVar7 < 0x15);
+  if (local_44 != (int *)0x0) {
+    *local_44 = local_24;
+    local_44[1] = local_38;
+  }
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  ~CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+            ((CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *)&local_20);
+  ExceptionList = local_10;
+  return cVar6;
+}

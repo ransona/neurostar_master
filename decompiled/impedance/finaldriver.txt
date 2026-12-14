@@ -1,0 +1,70 @@
+TARGET 1005f080 FUN_1005f080
+REF 1016610c
+
+int * __thiscall FUN_1005f080(int *param_1,undefined4 param_2,undefined4 param_3)
+
+{
+  int *piVar1;
+  uint uVar2;
+  int iVar3;
+  int *local_1c;
+  int *local_18;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_10143a1d;
+  local_10 = ExceptionList;
+  uVar2 = DAT_101fc040 ^ (int)register0x00000010 - 4U;
+  ExceptionList = &local_10;
+  FUN_1004c730(&local_1c);
+  local_8 = 0;
+  iVar3 = __RTDynamicCast(local_1c,0,&CMMCCtrl::RTTI_Type_Descriptor,
+                          &MMC::TS::TSController::RTTI_Type_Descriptor,0,uVar2);
+  if (iVar3 == 0) {
+    FUN_10006ae0("Invalid object (controller)");
+                    /* WARNING: Subroutine does not return */
+    FUN_10006ab0();
+  }
+  (**(code **)(*local_1c + 8))(0x20000);
+  FUN_10013900("The controller doesn\'t implement drilling",0x29);
+  if ((char)param_1[0x2b] == '\0') {
+    (**(code **)(*param_1 + 0x7c))(1,1);
+    (**(code **)(*param_1 + 0x70))();
+  }
+  else {
+    (**(code **)(*param_1 + 0x7c))(param_2,param_3);
+  }
+  if (local_18 != (int *)0x0) {
+    LOCK();
+    iVar3 = local_18[1] + -1;
+    local_18[1] = iVar3;
+    UNLOCK();
+    if (iVar3 == 0) {
+      (**(code **)*local_18)();
+      LOCK();
+      piVar1 = local_18 + 2;
+      iVar3 = *piVar1;
+      *piVar1 = *piVar1 + -1;
+      UNLOCK();
+      if (iVar3 == 1) {
+        (**(code **)(*local_18 + 4))();
+      }
+    }
+  }
+  ExceptionList = local_10;
+  return param_1 + 0x3e;
+}
+
+
+TARGET 1005f790 FUN_1005f790
+REF 10166134
+
+void __thiscall FUN_1005f790(int *param_1,undefined4 param_2)
+
+{
+  (**(code **)(*param_1 + 0x8c))(param_2);
+  (**(code **)(*param_1 + 0x7c))(1,1);
+  return;
+}

@@ -1,0 +1,1044 @@
+STRING 10165b88 The controller doesn't support Angle
+  XREF 1005c0a9 in 1005c0a0 FUN_1005c0a0
+    CALLER 1005bbd0 FUN_1005bbd0
+STRING 10165cd8 The controller doesn't support Heating
+  XREF 100571d0 in 100570b0 GetHeatingStat
+STRING 10165d00 This controller doesn't support the GoAll command
+  XREF 1005730d in 10057240 SendCmdGoAll
+STRING 10165d34 This controller doesn't support the StartMove command
+  XREF 100573e7 in 10057320 SendCmdStartMove
+STRING 10165d6c This controller doesn't support the StopAll command
+  XREF 100574cd in 10057400 SendCmdStopAll
+STRING 10165e44 The controller doesn't support Flash saving protocol
+  XREF 100586fa in 10058040 GetEStoreProt
+  XREF 100fd37b in 100fd370 WaitEStoreProt
+STRING 10167514 The controller doesn't support check options
+  XREF 100771d2 in 10077040 FUN_10077040
+    CALLER 100777b0 FUN_100777b0
+    CALLER 10077850 FUN_10077850
+  XREF 10077357 in 100771f0 FUN_100771f0
+    CALLER 100778f0 FUN_100778f0
+STRING 10167d88 Invalid value for Drill Auto-Stop Sensitivity
+  XREF 1007a6d7 in 1007a6b0 SetVolts
+    CALLER 1007a880 operator>>
+STRING 10167d88 Invalid value for Drill Auto-Stop Sensitivity
+  XREF 1007a6d7 in 1007a6b0 SetVolts
+    CALLER 1007a880 operator>>
+STRING 10167dc0 Sensitivity N/A
+  XREF 1007a831 in 1007a7a0 Format
+
+=== FUNCTION 1005c0a0 FUN_1005c0a0 ===
+
+undefined4 * __fastcall FUN_1005c0a0(undefined4 *param_1)
+
+{
+  char *local_c;
+  undefined1 local_8;
+
+  local_c = "The controller doesn\'t support Angle";
+  local_8 = 1;
+  *param_1 = std::exception::vftable;
+  *(undefined8 *)(param_1 + 1) = 0;
+  __std_exception_copy(&local_c,param_1 + 1);
+  *param_1 = NotAvailableException::vftable;
+  return param_1;
+}
+
+
+
+=== FUNCTION 1005bbd0 FUN_1005bbd0 ===
+
+void FUN_1005bbd0(void)
+
+{
+  undefined4 in_stack_ffffffec;
+  undefined1 local_10 [12];
+
+  FUN_10006ae0("AThrowException\n");
+  guard_check_icall();
+  FUN_1005c0a0(in_stack_ffffffec);
+                    /* WARNING: Subroutine does not return */
+  _CxxThrowException(local_10,(ThrowInfo *)&DAT_1019fab8);
+}
+
+
+
+=== FUNCTION 100570b0 GetHeatingStat ===
+
+/* public: virtual class BArray __thiscall MMC::TS::TSController::GetHeatingStat(void) */
+
+undefined4 * __thiscall MMC::TS::TSController::GetHeatingStat(TSController *this)
+
+{
+  int iVar1;
+  code *pcVar2;
+  void *_Dst;
+  int *piVar3;
+  undefined4 uVar4;
+  uint _Size;
+  undefined4 *in_stack_00000004;
+  char local_5c [4];
+  char local_58;
+  int local_20;
+  int local_1c;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+                    /* 0x570b0  3451  ?GetHeatingStat@TSController@TS@MMC@@UAE?AVBArray@@XZ */
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_10146425;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  (**(code **)(*(int *)this + 0xe0))(local_5c,0x200000,DAT_101fc040 ^ (uint)(local_5c + 0x58));
+  local_8 = 0;
+  if (local_5c[0] == '\0') {
+                    /* WARNING: Subroutine does not return */
+    FUN_1000fe90();
+  }
+  if (local_58 == '\0') {
+    FUN_10006ae0("The controller doesn\'t support Heating");
+                    /* WARNING: Subroutine does not return */
+    FUN_10006ab0();
+  }
+  iVar1 = *(int *)(this + 0x1c0);
+  FUN_1004ee70(iVar1 + 0x28);
+  piVar3 = (int *)(**(code **)(**(int **)(iVar1 + 0x20) + 8))();
+  piVar3 = (int *)(**(code **)(*piVar3 + 4))();
+  piVar3 = (int *)(**(code **)(*piVar3 + 0x14))();
+  pcVar2 = *(code **)(*piVar3 + 0x3c);
+  uVar4 = (**(code **)(**(int **)(iVar1 + 0x20) + 4))();
+  (*pcVar2)(&local_20,0x41,uVar4,1);
+  local_8 = CONCAT31(local_8._1_3_,1);
+  *in_stack_00000004 = 0;
+  in_stack_00000004[1] = 0;
+  in_stack_00000004[2] = 0;
+  _Size = local_1c - (local_20 + 1);
+  if (_Size != 0) {
+    if (0x7fffffff < _Size) {
+                    /* WARNING: Subroutine does not return */
+      FUN_10005bd0();
+    }
+    FUN_10005b50(_Size);
+    _Dst = (void *)*in_stack_00000004;
+    memmove(_Dst,(void *)(local_20 + 1),_Size);
+    in_stack_00000004[1] = _Size + (int)_Dst;
+  }
+  FUN_10005de0();
+  if (local_5c[0] == '\0') {
+    FUN_10013a70();
+  }
+  ExceptionList = local_10;
+  return in_stack_00000004;
+}
+
+
+
+=== FUNCTION 10057240 SendCmdGoAll ===
+
+/* public: virtual void __thiscall MMC::TS::TSController::SendCmdGoAll(unsigned char,unsigned char)
+    */
+
+void __thiscall MMC::TS::TSController::SendCmdGoAll(TSController *this,uchar param_1,uchar param_2)
+
+{
+  int iVar1;
+  code *pcVar2;
+  uint uVar3;
+  int *piVar4;
+  undefined4 uVar5;
+  undefined4 extraout_ECX;
+  uchar uStack00000005;
+  undefined1 uStack00000006;
+  undefined3 in_stack_00000009;
+  undefined1 local_1c [12];
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+                    /* 0x57240  4523  ?SendCmdGoAll@TSController@TS@MMC@@UAEXEE@Z */
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_1014645d;
+  local_10 = ExceptionList;
+  uVar3 = DAT_101fc040 ^ (uint)(local_1c + 0x18);
+  ExceptionList = &local_10;
+  if (*(char *)(**(int **)(this + 0x88) + 0x1a) == '\0') {
+    FUN_10006ae0("This controller doesn\'t support the GoAll command");
+                    /* WARNING: Subroutine does not return */
+    FUN_10006ab0();
+  }
+  uStack00000005 = param_2;
+  FUN_10050550(&param_1,&uStack00000006,&param_1);
+  local_8 = 0;
+  iVar1 = *(int *)(this + 0x1c0);
+  _param_2 = (undefined4 *)(iVar1 + 0x20);
+  FUN_1004ee70(extraout_ECX);
+  piVar4 = (int *)(**(code **)(**(int **)(iVar1 + 0x20) + 8))(uVar3);
+  piVar4 = (int *)(**(code **)(*piVar4 + 4))();
+  piVar4 = (int *)(**(code **)(*piVar4 + 0x14))();
+  pcVar2 = *(code **)(*piVar4 + 0x28);
+  uVar5 = (**(code **)(*(int *)*_param_2 + 4))();
+  (*pcVar2)(0x16,local_1c,uVar5);
+  FUN_10005de0();
+  ExceptionList = local_10;
+  return;
+}
+
+
+
+=== FUNCTION 10057320 SendCmdStartMove ===
+
+/* public: virtual void __thiscall MMC::TS::TSController::SendCmdStartMove(unsigned char) */
+
+void __thiscall MMC::TS::TSController::SendCmdStartMove(TSController *this,uchar param_1)
+
+{
+  int iVar1;
+  code *pcVar2;
+  uint uVar3;
+  int *piVar4;
+  undefined4 uVar5;
+  undefined4 extraout_ECX;
+  undefined1 uStack00000007;
+  undefined1 uStack00000008;
+  undefined1 local_20 [12];
+  undefined4 *local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+                    /* 0x57320  4524  ?SendCmdStartMove@TSController@TS@MMC@@UAEXE@Z */
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_101463ed;
+  local_10 = ExceptionList;
+  uVar3 = DAT_101fc040 ^ (uint)(local_20 + 0x1c);
+  ExceptionList = &local_10;
+  if (*(char *)(**(int **)(this + 0x88) + 0x1b) == '\0') {
+    FUN_10006ae0("This controller doesn\'t support the StartMove command");
+                    /* WARNING: Subroutine does not return */
+    FUN_10006ab0();
+  }
+  uStack00000007 = param_1;
+  FUN_10050550(&uStack00000007,&uStack00000008,&uStack00000007);
+  local_8 = 0;
+  iVar1 = *(int *)(this + 0x1c0);
+  local_14 = (undefined4 *)(iVar1 + 0x20);
+  FUN_1004ee70(extraout_ECX);
+  piVar4 = (int *)(**(code **)(**(int **)(iVar1 + 0x20) + 8))(uVar3);
+  piVar4 = (int *)(**(code **)(*piVar4 + 4))();
+  piVar4 = (int *)(**(code **)(*piVar4 + 0x14))();
+  pcVar2 = *(code **)(*piVar4 + 0x28);
+  uVar5 = (**(code **)(*(int *)*local_14 + 4))();
+  (*pcVar2)(0x18,local_20,uVar5);
+  FUN_10005de0();
+  ExceptionList = local_10;
+  return;
+}
+
+
+
+=== FUNCTION 10057400 SendCmdStopAll ===
+
+/* public: virtual void __thiscall MMC::TS::TSController::SendCmdStopAll(unsigned char,unsigned
+   char) */
+
+void __thiscall
+MMC::TS::TSController::SendCmdStopAll(TSController *this,uchar param_1,uchar param_2)
+
+{
+  int iVar1;
+  code *pcVar2;
+  uint uVar3;
+  int *piVar4;
+  undefined4 uVar5;
+  undefined4 extraout_ECX;
+  uchar uStack00000005;
+  undefined1 uStack00000006;
+  undefined3 in_stack_00000009;
+  undefined1 local_1c [12];
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+                    /* 0x57400  4525  ?SendCmdStopAll@TSController@TS@MMC@@UAEXEE@Z */
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_1014645d;
+  local_10 = ExceptionList;
+  uVar3 = DAT_101fc040 ^ (uint)(local_1c + 0x18);
+  ExceptionList = &local_10;
+  if (*(char *)(**(int **)(this + 0x88) + 0x1b) == '\0') {
+    FUN_10006ae0("This controller doesn\'t support the StopAll command");
+                    /* WARNING: Subroutine does not return */
+    FUN_10006ab0();
+  }
+  uStack00000005 = param_2;
+  FUN_10050550(&param_1,&uStack00000006,&param_1);
+  local_8 = 0;
+  iVar1 = *(int *)(this + 0x1c0);
+  _param_2 = (undefined4 *)(iVar1 + 0x20);
+  FUN_1004ee70(extraout_ECX);
+  piVar4 = (int *)(**(code **)(**(int **)(iVar1 + 0x20) + 8))(uVar3);
+  piVar4 = (int *)(**(code **)(*piVar4 + 4))();
+  piVar4 = (int *)(**(code **)(*piVar4 + 0x14))();
+  pcVar2 = *(code **)(*piVar4 + 0x28);
+  uVar5 = (**(code **)(*(int *)*_param_2 + 4))();
+  (*pcVar2)(0x17,local_1c,uVar5);
+  FUN_10005de0();
+  ExceptionList = local_10;
+  return;
+}
+
+
+
+=== FUNCTION 10058040 GetEStoreProt ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+/* public: virtual bool __thiscall MMC::TS::TSController::GetEStoreProt(void) */
+
+bool __thiscall MMC::TS::TSController::GetEStoreProt(TSController *this)
+
+{
+  char *pcVar1;
+  code *pcVar2;
+  uint uVar3;
+  int *piVar4;
+  undefined4 uVar5;
+  undefined4 *puVar6;
+  int iVar7;
+  uint uVar8;
+  int iVar9;
+  undefined4 *puVar10;
+  undefined1 *puVar11;
+  undefined4 *local_8c [2];
+  int local_84;
+  undefined4 local_80;
+  undefined4 local_78;
+  undefined4 *local_74;
+  undefined4 *local_70;
+  undefined4 local_6c;
+  undefined *local_68;
+  int local_64;
+  char local_5e;
+  char local_5d;
+  int local_5c;
+  uint local_48;
+  uint local_44;
+  undefined4 uStack_40;
+  undefined4 uStack_3c;
+  undefined4 uStack_38;
+  int local_34;
+  uint local_30;
+  uint local_2c;
+  undefined4 uStack_28;
+  undefined4 uStack_24;
+  undefined4 uStack_20;
+  int local_1c;
+  uint local_18;
+  uint local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+                    /* 0x58040  3381  ?GetEStoreProt@TSController@TS@MMC@@UAE_NXZ */
+  local_8._0_1_ = 0xff;
+  local_8._1_3_ = 0xffffff;
+  puStack_c = &LAB_10146625;
+  local_10 = ExceptionList;
+  uVar3 = DAT_101fc040 ^ (int)register0x00000010 - 4U;
+  ExceptionList = &local_10;
+  local_14 = uVar3;
+  if (*(char *)(**(int **)(this + 0x88) + 0x25) == '\0') {
+    FUN_10006ae0("The controller doesn\'t support Flash saving protocol");
+    FUN_1005bfd0();
+LAB_10058709:
+    FUN_10006ae0("Unexpected status reported by the controller");
+                    /* WARNING: Subroutine does not return */
+    FUN_10006ab0();
+  }
+  puVar10 = (undefined4 *)(*(int *)(this + 0x1c0) + 0x20);
+  local_74 = puVar10;
+  FUN_1004ee70(*(int *)(this + 0x1c0) + 0x28);
+  piVar4 = (int *)(**(code **)(*(int *)*puVar10 + 8))(uVar3);
+  piVar4 = (int *)(**(code **)(*piVar4 + 4))();
+  piVar4 = (int *)(**(code **)(*piVar4 + 0x14))();
+  pcVar2 = *(code **)(*piVar4 + 0x3c);
+  uVar5 = (**(code **)(*(int *)*local_74 + 4))();
+  (*pcVar2)(&local_84,0x60,uVar5,1);
+  iVar7 = local_84;
+  uStack_40 = 0;
+  uStack_3c = 0;
+  uStack_38 = 0;
+  local_34 = 0;
+  local_30 = 0xf;
+  pcVar1 = (char *)(local_84 + 1);
+  local_44 = 0;
+  uStack_28 = 0;
+  uStack_24 = 0;
+  uStack_20 = 0;
+  local_1c = 0;
+  local_18 = 0xf;
+  local_2c = 0;
+  local_8 = 2;
+  FUN_1012b2d0(local_84,local_80,pcVar1);
+  local_5e = *pcVar1;
+  FUN_1012b2d0(local_84,local_80,iVar7 + 2);
+  local_6c = CONCAT31(local_6c._1_3_,*(undefined1 *)(iVar7 + 3));
+  local_78 = CONCAT31(local_78._1_3_,*(undefined1 *)(iVar7 + 4));
+  puVar10 = (undefined4 *)FUN_1005bc10("%c:%d-%d",8,local_6c,local_78);
+  local_8._0_1_ = 3;
+  local_70 = puVar10;
+  if (0xf < (uint)puVar10[5]) {
+    local_70 = (undefined4 *)*puVar10;
+  }
+  iVar9 = puVar10[4];
+  if ((local_34 != 0) && (iVar9 != 0)) {
+    FUN_10032a60(local_34,&DAT_10165ef8,1);
+  }
+  FUN_10032a60(local_34,local_70,iVar9);
+  local_8._0_1_ = 2;
+  if (0xf < local_48) {
+    uVar3 = local_48 + 1;
+    iVar9 = local_5c;
+    if (0xfff < uVar3) {
+      iVar9 = *(int *)(local_5c + -4);
+      uVar3 = local_48 + 0x24;
+      if (0x1f < (local_5c - iVar9) - 4U) {
+LAB_100581db:
+        local_8._0_1_ = 2;
+                    /* WARNING: Subroutine does not return */
+        _invalid_parameter_noinfo_noreturn();
+      }
+    }
+    FUN_1013e335(iVar9,uVar3);
+  }
+  if (((char)local_6c == '\x03') && ((char)local_78 != '\x01')) {
+    puVar6 = (undefined4 *)FUN_1005bd00("Axis-%c: failed (%02X)",0x16);
+    local_8._0_1_ = 4;
+    puVar10 = puVar6;
+    if (0xf < (uint)puVar6[5]) {
+      puVar10 = (undefined4 *)*puVar6;
+    }
+    local_74 = (undefined4 *)puVar6[4];
+    if ((local_1c != 0) && (local_74 != (undefined4 *)0x0)) {
+      FUN_10032a60(local_1c,&PTR_101609a0,0);
+    }
+    FUN_10032a60(local_1c,puVar10,local_74);
+    local_8._0_1_ = 2;
+    if (0xf < local_48) {
+      uVar3 = local_48 + 1;
+      iVar9 = local_5c;
+      if (0xfff < uVar3) {
+        iVar9 = *(int *)(local_5c + -4);
+        uVar3 = local_48 + 0x24;
+        if (0x1f < (local_5c - iVar9) - 4U) {
+                    /* WARNING: Subroutine does not return */
+          _invalid_parameter_noinfo_noreturn();
+        }
+      }
+      FUN_1013e335(iVar9,uVar3);
+    }
+  }
+  local_74 = (undefined4 *)0x0;
+  FUN_1012b2d0(local_84,local_80,(char *)(iVar7 + 5));
+  local_5d = *(char *)(iVar7 + 5);
+  puVar11 = (undefined1 *)(iVar7 + 6);
+  if (local_5d != '\0') {
+    local_68 = &DAT_10165ef8;
+    do {
+      FUN_1012b2d0(local_84,local_80,puVar11);
+      local_70 = (undefined4 *)CONCAT31(local_70._1_3_,*puVar11);
+      local_78 = CONCAT31(local_78._1_3_,puVar11[1]);
+      local_6c = CONCAT31(local_6c._1_3_,puVar11[2]);
+      puVar6 = (undefined4 *)FUN_1005bdf0("%c:%d-%d-%d",0xb,local_70,local_78,local_6c);
+      local_8._0_1_ = 5;
+      puVar10 = puVar6;
+      if (0xf < (uint)puVar6[5]) {
+        puVar10 = (undefined4 *)*puVar6;
+      }
+      local_64 = puVar6[4];
+      local_8c[0] = puVar10;
+      if ((local_34 != 0) && (local_64 != 0)) {
+        FUN_10032a60(local_34,&DAT_10165ef8,1);
+      }
+      FUN_10032a60(local_34,puVar10,local_64);
+      local_8._0_1_ = 2;
+      if (0xf < local_48) {
+        uVar3 = local_48 + 1;
+        iVar7 = local_5c;
+        if (0xfff < uVar3) {
+          iVar7 = *(int *)(local_5c + -4);
+          uVar3 = local_48 + 0x24;
+          if (0x1f < (local_5c - iVar7) - 4U) goto LAB_100581db;
+        }
+        FUN_1013e335(iVar7,uVar3);
+      }
+      if ((byte)local_70 == 2) {
+        if (((char)local_78 == '\x03') && ((char)local_6c != '\x01')) {
+          puVar10 = (undefined4 *)FUN_1005bee0("Axis-%c: failed (%02X)",0x16,local_6c);
+          local_8 = CONCAT31(local_8._1_3_,6);
+LAB_10058412:
+          puVar6 = puVar10;
+          if (0xf < (uint)puVar10[5]) {
+            puVar6 = (undefined4 *)*puVar10;
+          }
+          local_64 = puVar10[4];
+          local_8c[0] = (undefined4 *)&DAT_10165a0c;
+          if ((local_1c != 0) && (local_64 != 0)) {
+            FUN_10032a60(local_1c,&DAT_10165a0c,2);
+          }
+          FUN_10032a60(local_1c,puVar6,local_64);
+          local_8._0_1_ = 2;
+          if (0xf < local_48) {
+            uVar3 = local_48 + 1;
+            iVar7 = local_5c;
+            if (0xfff < uVar3) {
+              iVar7 = *(int *)(local_5c + -4);
+              uVar3 = local_48 + 0x24;
+              if (0x1f < (local_5c - iVar7) - 4U) goto LAB_100581db;
+            }
+            FUN_1013e335(iVar7,uVar3);
+          }
+        }
+      }
+      else if (2 < (byte)local_70) {
+        puVar10 = (undefined4 *)FUN_1005bee0("Axis-%c: request failed (%02X)",0x1e,local_70);
+        local_8 = CONCAT31(local_8._1_3_,7);
+        goto LAB_10058412;
+      }
+      local_74 = (undefined4 *)((int)local_74 + 1);
+      if ((undefined4 *)0x1 < local_74) break;
+      FUN_1012b2d0(local_84,local_80,puVar11 + 3);
+      local_5d = puVar11[3];
+      puVar11 = puVar11 + 4;
+    } while (local_5d != '\0');
+  }
+  FUN_10006790(&local_44);
+  if (0xf < local_48) {
+    uVar3 = local_48 + 1;
+    iVar7 = local_5c;
+    if (0xfff < uVar3) {
+      iVar7 = *(int *)(local_5c + -4);
+      uVar3 = local_48 + 0x24;
+      if (0x1f < (local_5c - iVar7) - 4U) {
+                    /* WARNING: Subroutine does not return */
+        _invalid_parameter_noinfo_noreturn();
+      }
+    }
+    FUN_1013e335(iVar7,uVar3);
+  }
+  if (local_5e == '\x01') {
+    if (0xf < local_18) {
+      uVar8 = local_18 + 1;
+      uVar3 = local_2c;
+      if (0xfff < uVar8) {
+        uVar3 = *(uint *)(local_2c - 4);
+        uVar8 = local_18 + 0x24;
+        if (0x1f < (local_2c - uVar3) - 4) goto LAB_100586ef;
+      }
+      FUN_1013e335(uVar3,uVar8);
+    }
+    local_1c = 0;
+    local_18 = 0xf;
+    local_2c = local_2c & 0xffffff00;
+    if (local_30 < 0x10) goto LAB_1005865e;
+    uVar8 = local_30 + 1;
+    uVar3 = local_44;
+    if (0xfff < uVar8) {
+      uVar3 = *(uint *)(local_44 - 4);
+      iVar7 = local_44 - uVar3;
+joined_r0x100586e9:
+      local_18 = 0xf;
+      local_1c = 0;
+      uVar8 = local_30 + 0x24;
+      if (0x1f < iVar7 - 4U) {
+LAB_100586ef:
+                    /* WARNING: Subroutine does not return */
+        _invalid_parameter_noinfo_noreturn();
+      }
+    }
+  }
+  else {
+    if (local_5e != '\x02') {
+      if (local_5e == '\x03') {
+        if (local_1c != 0) {
+          puVar10 = (undefined4 *)FUN_100133e0(local_8c);
+                    /* WARNING: Subroutine does not return */
+          FUN_10006ab0(*puVar10,puVar10[1]);
+        }
+        if (0xf < local_18) {
+          uVar8 = local_18 + 1;
+          uVar3 = local_2c;
+          if (0xfff < uVar8) {
+            uVar3 = *(uint *)(local_2c - 4);
+            uVar8 = local_18 + 0x24;
+            if (0x1f < (local_2c - uVar3) - 4) goto LAB_100586ef;
+          }
+          FUN_1013e335(uVar3,uVar8);
+        }
+        local_1c = 0;
+        local_18 = 0xf;
+        local_2c = local_2c & 0xffffff00;
+        if (0xf < local_30) {
+          uVar8 = local_30 + 1;
+          uVar3 = local_44;
+          if (0xfff < uVar8) {
+            uVar3 = *(uint *)(local_44 - 4);
+            uVar8 = local_30 + 0x24;
+            if (0x1f < (local_44 - uVar3) - 4) goto LAB_100586ef;
+          }
+          FUN_1013e335(uVar3,uVar8);
+        }
+        local_34 = 0;
+        local_30 = 0xf;
+        local_44 = local_44 & 0xffffff00;
+        FUN_10005de0();
+        ExceptionList = local_10;
+        return true;
+      }
+      goto LAB_10058709;
+    }
+    if (0xf < local_18) {
+      uVar8 = local_18 + 1;
+      uVar3 = local_2c;
+      if (0xfff < uVar8) {
+        uVar3 = *(uint *)(local_2c - 4);
+        uVar8 = local_18 + 0x24;
+        if (0x1f < (local_2c - uVar3) - 4) goto LAB_100586ef;
+      }
+      FUN_1013e335(uVar3,uVar8);
+    }
+    local_1c = 0;
+    local_18 = 0xf;
+    local_2c = local_2c & 0xffffff00;
+    if (local_30 < 0x10) goto LAB_1005865e;
+    uVar8 = local_30 + 1;
+    uVar3 = local_44;
+    if (0xfff < uVar8) {
+      uVar3 = *(uint *)(local_44 - 4);
+      iVar7 = local_44 - uVar3;
+      goto joined_r0x100586e9;
+    }
+  }
+  local_18 = 0xf;
+  local_1c = 0;
+  FUN_1013e335(uVar3,uVar8);
+LAB_1005865e:
+  local_34 = 0;
+  local_30 = 0xf;
+  local_44 = local_44 & 0xffffff00;
+  FUN_10005de0();
+  ExceptionList = local_10;
+  return false;
+}
+
+
+
+=== FUNCTION 100fd370 WaitEStoreProt ===
+
+/* public: virtual bool __thiscall CMMCCtrl::WaitEStoreProt(void) */
+
+bool __thiscall CMMCCtrl::WaitEStoreProt(CMMCCtrl *this)
+
+{
+                    /* 0xfd370  5056  ?WaitEStoreProt@CMMCCtrl@@UAE_NXZ */
+  FUN_10006ae0("The controller doesn\'t support Flash saving protocol");
+                    /* WARNING: Subroutine does not return */
+  FUN_10006ab0();
+}
+
+
+
+=== FUNCTION 10077040 FUN_10077040 ===
+
+void __thiscall FUN_10077040(int param_1,int param_2,undefined4 param_3)
+
+{
+  char cVar1;
+  undefined1 uVar2;
+  int *piVar3;
+  undefined4 uVar4;
+  char local_64 [4];
+  int *local_60;
+  undefined **local_28;
+  undefined1 local_24;
+  int *local_20;
+  int local_1c;
+  undefined4 local_18;
+  undefined2 local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_10149015;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  piVar3 = (int *)FUN_10036ba0(DAT_101fc040 ^ (uint)(local_64 + 0x60));
+  cVar1 = (**(code **)(*piVar3 + 0x30))();
+  if (cVar1 == '\0') {
+    ExceptionList = local_10;
+    return;
+  }
+  if (param_2 < 0) {
+    ExceptionList = local_10;
+    return;
+  }
+  uVar2 = (**(code **)(*(int *)(param_1 + 0x1f8) + 0x1a8))(param_2);
+  piVar3 = (int *)FUN_10036ba0();
+  local_28 = UMT::CLock::vftable;
+  local_24 = 0;
+  local_20 = (int *)(**(code **)(*piVar3 + 0xc))();
+  local_1c = 0;
+  local_18 = 0;
+  local_14 = 0;
+  if (local_20 == (int *)0x0) {
+    FUN_100649b0();
+  }
+  local_8 = 0;
+  piVar3 = (int *)FUN_10036ba0();
+  uVar4 = (**(code **)(*piVar3 + 8))();
+  cVar1 = FUN_1012e140(uVar4);
+  if (cVar1 != '\0') {
+    piVar3 = (int *)FUN_10036ba0();
+    (**(code **)(*piVar3 + 0xec))(local_64);
+    local_8 = CONCAT31(local_8._1_3_,1);
+    if (local_64[0] != '\0') {
+      cVar1 = (**(code **)(*local_60 + 0x1c))();
+      if (cVar1 == '\0') {
+        FUN_10006ae0("The controller doesn\'t support check options");
+                    /* WARNING: Subroutine does not return */
+        FUN_10006ab0();
+      }
+      if (local_64[0] == '\0') {
+                    /* WARNING: Subroutine does not return */
+        FUN_1000fe90();
+      }
+      (**(code **)(*local_60 + 0x20))(uVar2,param_3);
+      if (local_64[0] != '\0') goto LAB_1007716c;
+    }
+    FUN_10013a70();
+  }
+LAB_1007716c:
+  piVar3 = local_20;
+  local_8 = 2;
+  if (local_14._1_1_ != '\0') {
+    if (local_20 == (int *)0x0) {
+      FUN_100649b0();
+    }
+    if (local_1c == 0) {
+      (**(code **)(*piVar3 + 8))();
+      ExceptionList = local_10;
+      return;
+    }
+    (**(code **)(*piVar3 + 0x10))();
+  }
+  ExceptionList = local_10;
+  return;
+}
+
+
+
+=== FUNCTION 100777b0 FUN_100777b0 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+void __fastcall FUN_100777b0(int param_1)
+
+{
+  LRESULT LVar1;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  puStack_c = &LAB_101491ad;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  local_8 = 0;
+  LVar1 = SendMessageA(*(HWND *)(param_1 + 0x218),0x100c,0xffffffff,2);
+  FUN_10077040(LVar1,1);
+  ExceptionList = local_10;
+  return;
+}
+
+
+
+=== FUNCTION 10077850 FUN_10077850 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+void __fastcall FUN_10077850(int param_1)
+
+{
+  LRESULT LVar1;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  puStack_c = &LAB_101491ed;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  local_8 = 0;
+  LVar1 = SendMessageA(*(HWND *)(param_1 + 0x218),0x100c,0xffffffff,2);
+  FUN_10077040(LVar1,2);
+  ExceptionList = local_10;
+  return;
+}
+
+
+
+=== FUNCTION 100771f0 FUN_100771f0 ===
+
+void FUN_100771f0(void)
+
+{
+  char cVar1;
+  uint uVar2;
+  int *piVar3;
+  undefined4 uVar4;
+  char local_68 [4];
+  int *local_64;
+  undefined **local_2c;
+  undefined1 local_28;
+  int *local_24;
+  int local_20;
+  undefined4 local_1c;
+  undefined2 local_18;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_101490b5;
+  local_10 = ExceptionList;
+  uVar2 = DAT_101fc040 ^ (uint)(local_68 + 100);
+  ExceptionList = &local_10;
+  piVar3 = (int *)FUN_10036ba0(uVar2);
+  cVar1 = (**(code **)(*piVar3 + 0x30))();
+  if (cVar1 == '\0') {
+    ExceptionList = local_10;
+    return;
+  }
+  piVar3 = (int *)FUN_10036ba0(uVar2);
+  local_2c = UMT::CLock::vftable;
+  local_28 = 0;
+  local_24 = (int *)(**(code **)(*piVar3 + 0xc))();
+  local_20 = 0;
+  local_1c = 0;
+  local_18 = 0;
+  if (local_24 == (int *)0x0) {
+    FUN_100649b0();
+  }
+  local_8 = 0;
+  piVar3 = (int *)FUN_10036ba0();
+  uVar4 = (**(code **)(*piVar3 + 8))();
+  cVar1 = FUN_1012e140(uVar4);
+  if (cVar1 != '\0') {
+    piVar3 = (int *)FUN_10036ba0();
+    (**(code **)(*piVar3 + 0xec))(local_68);
+    local_8 = CONCAT31(local_8._1_3_,1);
+    if (local_68[0] != '\0') {
+      cVar1 = (**(code **)(*local_64 + 0x1c))();
+      if (cVar1 == '\0') {
+        FUN_10006ae0("The controller doesn\'t support check options");
+                    /* WARNING: Subroutine does not return */
+        FUN_10006ab0();
+      }
+      if (local_68[0] == '\0') {
+                    /* WARNING: Subroutine does not return */
+        FUN_1000fe90();
+      }
+      (**(code **)(*local_64 + 0x24))();
+      AfxMessageBox("The checking options have been saved",0x40,0);
+      if (local_68[0] != '\0') goto LAB_100772f7;
+    }
+    FUN_10013a70();
+  }
+LAB_100772f7:
+  piVar3 = local_24;
+  local_8 = 2;
+  if (local_18._1_1_ != '\0') {
+    if (local_24 == (int *)0x0) {
+      FUN_100649b0();
+    }
+    if (local_20 == 0) {
+      (**(code **)(*piVar3 + 8))();
+      ExceptionList = local_10;
+      return;
+    }
+    (**(code **)(*piVar3 + 0x10))();
+  }
+  ExceptionList = local_10;
+  return;
+}
+
+
+
+=== FUNCTION 100778f0 FUN_100778f0 ===
+
+/* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
+
+void FUN_100778f0(void)
+
+{
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  puStack_c = &LAB_1014922d;
+  local_10 = ExceptionList;
+  ExceptionList = &local_10;
+  local_8 = 0;
+  FUN_100771f0();
+  ExceptionList = local_10;
+  return;
+}
+
+
+
+=== FUNCTION 1007a6b0 SetVolts ===
+
+/* public: void __thiscall MMC::DrillAStopSensty::SetVolts(class rdouble const &) */
+
+void __thiscall MMC::DrillAStopSensty::SetVolts(DrillAStopSensty *this,rdouble *param_1)
+
+{
+  undefined4 uVar1;
+  DrillAStopSVal *pDVar2;
+  rdrange *prVar3;
+  undefined8 *puVar4;
+  undefined1 local_38 [52];
+
+                    /* 0x7a6b0  4800  ?SetVolts@DrillAStopSensty@MMC@@QAEXABVrdouble@@@Z */
+  FUN_10013900("Invalid value for Drill Auto-Stop Sensitivity",0x2d);
+  pDVar2 = DrillAStopSVal::FindByVolts(param_1);
+  DrillAStopSVal::operator=((DrillAStopSVal *)this,pDVar2);
+  if (4 < *(int *)(this + 4) - 1U) {
+    prVar3 = DrillAStopSVal::GetVoltsRange();
+    puVar4 = (undefined8 *)(**(code **)(*(int *)prVar3 + 0x9c))(local_38,param_1);
+    *(undefined8 *)(this + 0x40) = *puVar4;
+    this[0x48] = *(DrillAStopSensty *)(puVar4 + 1);
+    uVar1 = *(undefined4 *)(puVar4 + 2);
+    *(undefined4 *)(this + 0x4c) = *(undefined4 *)((int)puVar4 + 0xc);
+    *(undefined4 *)(this + 0x50) = uVar1;
+    this[0x54] = *(DrillAStopSensty *)((int)puVar4 + 0x14);
+    this[0x55] = *(DrillAStopSensty *)((int)puVar4 + 0x15);
+    this[0x56] = *(DrillAStopSensty *)((int)puVar4 + 0x16);
+    uVar1 = *(undefined4 *)((int)puVar4 + 0x1c);
+    *(undefined4 *)(this + 0x58) = *(undefined4 *)(puVar4 + 3);
+    *(undefined4 *)(this + 0x5c) = uVar1;
+    this[0x60] = *(DrillAStopSensty *)(puVar4 + 4);
+    uVar1 = *(undefined4 *)(puVar4 + 5);
+    *(undefined4 *)(this + 100) = *(undefined4 *)((int)puVar4 + 0x24);
+    *(undefined4 *)(this + 0x68) = uVar1;
+  }
+  return;
+}
+
+
+
+=== FUNCTION 1007a880 operator>> ===
+
+/* class std::basic_istream<char,struct std::char_traits<char> > & __cdecl MMC::operator>>(class
+   std::basic_istream<char,struct std::char_traits<char> > &,class MMC::DrillAStopSensty &) */
+
+basic_istream<char,std::char_traits<char>_> * __cdecl
+MMC::operator>>(basic_istream<char,struct_std::char_traits<char>_> *param_1,
+               DrillAStopSensty *param_2)
+
+{
+  undefined8 local_34;
+  DrillAStopSensty local_2c;
+  int local_28;
+  undefined4 local_24;
+  undefined2 local_20;
+  DrillAStopSensty local_1e;
+  uint local_1c;
+  undefined4 local_18;
+  DrillAStopSensty local_14;
+  uint local_10;
+  undefined4 local_c;
+
+                    /* 0x7a880  2276
+                       ??5MMC@@YAAAV?$basic_istream@DU?$char_traits@D@std@@@std@@AAV12@AAVDrillAStopSensty@0@@Z
+                        */
+  local_2c = (DrillAStopSensty)0x0;
+  local_28 = 0;
+  local_24 = 0;
+  local_18 = 0;
+  local_10 = local_10 & 0xffffff00;
+  local_c = 0;
+  local_20 = 1;
+  local_1e = (DrillAStopSensty)0x1;
+  local_1c = local_1c & 0xffffff00;
+  local_14 = (DrillAStopSensty)0x0;
+  FUN_10079d20();
+  if ((local_2c == (DrillAStopSensty)0x0) || (local_28 == 0)) {
+    DrillAStopSVal::operator=((DrillAStopSVal *)param_2,&DrillAStopSVal::None);
+    param_2[0x48] = local_2c;
+    *(int *)(param_2 + 0x4c) = local_28;
+    *(undefined4 *)(param_2 + 0x50) = local_24;
+    *(undefined8 *)(param_2 + 0x40) = local_34;
+    param_2[0x54] = local_20._0_1_;
+    param_2[0x55] = local_20._1_1_;
+    param_2[0x56] = local_1e;
+    *(uint *)(param_2 + 0x58) = local_1c;
+    param_2[0x60] = local_14;
+    *(undefined4 *)(param_2 + 0x5c) = local_18;
+    *(uint *)(param_2 + 100) = local_10;
+    *(undefined4 *)(param_2 + 0x68) = local_c;
+    return (basic_istream<char,std::char_traits<char>_> *)param_1;
+  }
+  DrillAStopSensty::SetVolts(param_2,(rdouble *)&local_34);
+  return (basic_istream<char,std::char_traits<char>_> *)param_1;
+}
+
+
+
+=== FUNCTION 1007a7a0 Format ===
+
+/* public: class ATL::CStringT<char,class StrTraitMFC_DLL<char,class ATL::ChTraitsCRT<char> > >
+   __thiscall MMC::DrillAStopSensty::Format(void)const  */
+
+CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> * __thiscall
+MMC::DrillAStopSensty::Format(DrillAStopSensty *this)
+
+{
+  char cVar1;
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_> *in_stack_00000004;
+  undefined2 uStack_24;
+  undefined1 uStack_22;
+  undefined1 uStack_20;
+  undefined4 uStack_1c;
+  undefined1 uStack_18;
+  undefined1 uStack_14;
+  undefined4 uStack_10;
+
+                    /* 0x7a7a0  3140
+                       ?Format@DrillAStopSensty@MMC@@QBE?AV?$CStringT@DV?$StrTraitMFC_DLL@DV?$ChTraitsCRT@D@ATL@@@@@ATL@@XZ
+                        */
+  cVar1 = (*(code *)**(undefined4 **)this)(&DrillAStopSVal::Custom);
+  if (cVar1 != '\0') {
+    uStack_24 = 0;
+    uStack_22 = 0;
+    uStack_20 = 1;
+    uStack_1c = 0xfffffffd;
+    uStack_18 = 1;
+    uStack_14 = 0;
+    uStack_10 = 0;
+    FUN_1007a9c0(in_stack_00000004,&DAT_10167dd0,&uStack_24);
+    return in_stack_00000004;
+  }
+  cVar1 = (**(code **)(*(int *)this + 4))(&DrillAStopSVal::None);
+  if (cVar1 == '\0') {
+    ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+    CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+              (in_stack_00000004,"Sensitivity N/A");
+    return in_stack_00000004;
+  }
+  ATL::CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>::
+  CStringT<char,StrTraitMFC_DLL<char,ATL::ChTraitsCRT<char>_>_>
+            (in_stack_00000004,
+             (CStringT<char,class_StrTraitMFC_DLL<char,class_ATL::ChTraitsCRT<char>_>_> *)(this + 8)
+            );
+  return in_stack_00000004;
+}

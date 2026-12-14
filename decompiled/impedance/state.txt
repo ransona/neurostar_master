@@ -1,0 +1,177 @@
+TARGET 004a95b0 FUN_004a95b0
+REF 004a9420 004a9320 FUN_004a9320
+REF 004a98cc 004a98b0 FUN_004a98b0
+REF 005667a3 00566770 FUN_00566770
+
+undefined4 * __fastcall FUN_004a95b0(undefined4 *param_1)
+
+{
+  *param_1 = 0;
+  *(undefined2 *)(param_1 + 1) = 0;
+  *(undefined1 *)(param_1 + 4) = 0;
+  param_1[5] = 0;
+  param_1[6] = 0;
+  param_1[9] = 0;
+  *(undefined1 *)(param_1 + 0xb) = 0;
+  param_1[0xc] = 0;
+  *(undefined2 *)(param_1 + 7) = 1;
+  *(undefined1 *)((int)param_1 + 0x1e) = 1;
+  *(undefined1 *)(param_1 + 8) = 0;
+  *(undefined1 *)(param_1 + 10) = 0;
+  *(undefined1 *)(param_1 + 0x10) = 0;
+  param_1[0x11] = 0;
+  param_1[0x12] = 0;
+  param_1[0x15] = 0;
+  *(undefined1 *)(param_1 + 0x17) = 0;
+  param_1[0x18] = 0;
+  *(undefined2 *)(param_1 + 0x13) = 1;
+  *(undefined1 *)((int)param_1 + 0x4e) = 1;
+  *(undefined1 *)(param_1 + 0x14) = 0;
+  *(undefined1 *)(param_1 + 0x16) = 0;
+  *(undefined2 *)(param_1 + 0x1a) = 0;
+  return param_1;
+}
+
+
+TARGET 004a9320 FUN_004a9320
+REF 005680a0 00567de0 FUN_00567de0
+
+/* WARNING: Removing unreachable block (ram,0x004a94ba) */
+/* WARNING: Removing unreachable block (ram,0x004a94c1) */
+/* WARNING: Removing unreachable block (ram,0x004a94d3) */
+/* WARNING: Removing unreachable block (ram,0x004a94dd) */
+/* WARNING: Removing unreachable block (ram,0x004a94e2) */
+
+undefined4 * __thiscall FUN_004a9320(undefined4 *param_1,int param_2,int *param_3)
+
+{
+  char cVar1;
+  uint uVar2;
+  undefined4 *puVar3;
+  int *piVar4;
+  int iVar5;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_00635689;
+  local_10 = ExceptionList;
+  uVar2 = DAT_00726040 ^ (int)register0x00000010 - 4U;
+  ExceptionList = &local_10;
+  *param_1 = SmartPointer::Base0::vftable;
+  *(undefined1 *)(param_1 + 1) = 0;
+  puVar3 = operator_new(8);
+  if (puVar3 == (undefined4 *)0x0) {
+    puVar3 = (undefined4 *)0x0;
+  }
+  else {
+    *puVar3 = 0;
+    puVar3[1] = 1;
+  }
+  param_1[2] = puVar3;
+  param_1[3] = 0;
+  param_1[4] = 0;
+  if (param_3[1] != 0) {
+    LOCK();
+    piVar4 = (int *)(param_3[1] + 4);
+    *piVar4 = *piVar4 + 1;
+    UNLOCK();
+  }
+  iVar5 = *param_3;
+  param_1[3] = iVar5;
+  param_1[4] = param_3[1];
+  local_8 = 1;
+  if (iVar5 == 0) {
+    FUN_00423d40("D:\\PROJ-VC\\StereoDrive-6.13.2\\SRC\\StereoDrive\\DrillTypes.cpp",0x1b3,uVar2);
+  }
+  local_8._0_1_ = 2;
+  *param_1 = Drill::Helper::vftable;
+  param_1[5] = SmartPointer::Ref<GOB::GOBMan>::vftable;
+  iVar5 = *(int *)(param_2 + 4);
+  param_1[6] = iVar5;
+  if (iVar5 != 0) {
+    FUN_0041e980();
+  }
+  local_8._0_1_ = 3;
+  param_1[7] = SmartPointer::Ref<CMMCManSD>::vftable;
+  iVar5 = *(int *)(param_2 + 0xc);
+  param_1[8] = iVar5;
+  if (iVar5 != 0) {
+    FUN_0041e980();
+  }
+  *(undefined1 *)(param_1 + 9) = *(undefined1 *)(param_2 + 0x10);
+  *(undefined2 *)(param_1 + 10) = 0;
+  FUN_004a95b0();
+  FUN_004a9640();
+  local_8 = CONCAT31(local_8._1_3_,5);
+  piVar4 = (int *)FUN_005188c0();
+  cVar1 = (**(code **)(*piVar4 + 0x30))();
+  if (cVar1 != '\0') {
+    piVar4 = (int *)FUN_005188c0();
+    iVar5 = (**(code **)(*piVar4 + 0xc))();
+    if (iVar5 == 0) {
+      FUN_00423d40("D:\\PROJ-VC\\StereoDrive-6.13.2\\Lib\\UCore\\UMTSync.h",0xd9);
+    }
+    local_8 = CONCAT31(local_8._1_3_,6);
+    cVar1 = FUN_005ed510(1000);
+    if (cVar1 != '\0') {
+      FUN_004a9710(0);
+    }
+  }
+  ExceptionList = local_10;
+  return param_1;
+}
+
+
+TARGET 004a98b0 FUN_004a98b0
+REF 004a9791 004a9710 FUN_004a9710
+REF 005676f5 005676c0 FUN_005676c0
+REF 0056821e 00568190 FUN_00568190
+
+void __fastcall FUN_004a98b0(int param_1)
+
+{
+  undefined4 uVar1;
+  undefined2 *puVar2;
+  undefined1 local_74 [112];
+
+  memset(local_74,0,0x70);
+  puVar2 = (undefined2 *)FUN_004a95b0();
+  *(undefined2 *)(param_1 + 0x30) = *puVar2;
+  *(undefined2 *)(param_1 + 0x32) = puVar2[1];
+  *(undefined2 *)(param_1 + 0x34) = puVar2[2];
+  *(undefined8 *)(param_1 + 0x38) = *(undefined8 *)(puVar2 + 4);
+  *(undefined1 *)(param_1 + 0x40) = *(undefined1 *)(puVar2 + 8);
+  uVar1 = *(undefined4 *)(puVar2 + 0xc);
+  *(undefined4 *)(param_1 + 0x44) = *(undefined4 *)(puVar2 + 10);
+  *(undefined4 *)(param_1 + 0x48) = uVar1;
+  *(undefined1 *)(param_1 + 0x4c) = *(undefined1 *)(puVar2 + 0xe);
+  *(undefined1 *)(param_1 + 0x4d) = *(undefined1 *)((int)puVar2 + 0x1d);
+  *(undefined1 *)(param_1 + 0x4e) = *(undefined1 *)(puVar2 + 0xf);
+  uVar1 = *(undefined4 *)(puVar2 + 0x12);
+  *(undefined4 *)(param_1 + 0x50) = *(undefined4 *)(puVar2 + 0x10);
+  *(undefined4 *)(param_1 + 0x54) = uVar1;
+  *(undefined1 *)(param_1 + 0x58) = *(undefined1 *)(puVar2 + 0x14);
+  uVar1 = *(undefined4 *)(puVar2 + 0x18);
+  *(undefined4 *)(param_1 + 0x5c) = *(undefined4 *)(puVar2 + 0x16);
+  *(undefined4 *)(param_1 + 0x60) = uVar1;
+  *(undefined8 *)(param_1 + 0x68) = *(undefined8 *)(puVar2 + 0x1c);
+  *(undefined1 *)(param_1 + 0x70) = *(undefined1 *)(puVar2 + 0x20);
+  uVar1 = *(undefined4 *)(puVar2 + 0x24);
+  *(undefined4 *)(param_1 + 0x74) = *(undefined4 *)(puVar2 + 0x22);
+  *(undefined4 *)(param_1 + 0x78) = uVar1;
+  *(undefined1 *)(param_1 + 0x7c) = *(undefined1 *)(puVar2 + 0x26);
+  *(undefined1 *)(param_1 + 0x7d) = *(undefined1 *)((int)puVar2 + 0x4d);
+  *(undefined1 *)(param_1 + 0x7e) = *(undefined1 *)(puVar2 + 0x27);
+  uVar1 = *(undefined4 *)(puVar2 + 0x2a);
+  *(undefined4 *)(param_1 + 0x80) = *(undefined4 *)(puVar2 + 0x28);
+  *(undefined4 *)(param_1 + 0x84) = uVar1;
+  *(undefined1 *)(param_1 + 0x88) = *(undefined1 *)(puVar2 + 0x2c);
+  uVar1 = *(undefined4 *)(puVar2 + 0x30);
+  *(undefined4 *)(param_1 + 0x8c) = *(undefined4 *)(puVar2 + 0x2e);
+  *(undefined4 *)(param_1 + 0x90) = uVar1;
+  *(undefined2 *)(param_1 + 0x98) = puVar2[0x34];
+  *(undefined2 *)(param_1 + 0x28) = 0;
+  return;
+}

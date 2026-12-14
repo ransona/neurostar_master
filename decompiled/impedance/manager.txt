@@ -1,0 +1,195 @@
+TARGET 005676c0 FUN_005676c0
+REF 00567648 005674a0 FUN_005674a0
+REF 005676a9 005674a0 FUN_005674a0
+REF 0056a9cb 0056a960 FUN_0056a960
+REF 0056aa8d 0056aa20 FUN_0056aa20
+
+void __fastcall FUN_005676c0(int param_1)
+
+{
+  if (*(int *)(param_1 + 0x1a8) != 0) {
+    FUN_0041e9b0(1,"Invalid reference (n/a)",0x17);
+    FUN_004a98b0();
+  }
+  *(undefined1 *)(param_1 + 0x170) = 0;
+  return;
+}
+
+
+TARGET 00568190 FUN_00568190
+REF 0056acad 0056ac60 FUN_0056ac60
+
+void __thiscall FUN_00568190(int *param_1,undefined4 *param_2)
+
+{
+  char cVar1;
+  int iVar2;
+  code *local_24;
+
+  local_24 = (code *)0x2f;
+  FUN_0041e9b0(param_1[0x4b] != 0,"The requested object is not available (MMC Man)");
+  local_24 = (code *)*param_2;
+  cVar1 = (**(code **)(*(int *)param_1[0x4b] + 0x9c))();
+  if (cVar1 == '\0') {
+    return;
+  }
+  switch(param_2[1]) {
+  case 1:
+    if (param_1[0x6a] != 0) {
+      FUN_0041e9b0(1,"Invalid reference (n/a)",0x17);
+      FUN_004a97a0(*param_2,0);
+      (**(code **)(param_1[0x2c] + 0x70))(7);
+      return;
+    }
+    goto LAB_00568223;
+  case 2:
+    if (param_1[0x6a] != 0) {
+      FUN_0041e9b0(1,"Invalid reference (n/a)",0x17);
+      FUN_004a98b0();
+    }
+LAB_00568223:
+    (**(code **)(param_1[0x2c] + 0x70))(7);
+    return;
+  case 3:
+    if (param_1[0x6a] != 0) {
+      FUN_0041e9b0(1,"Invalid reference (n/a)",0x17);
+      FUN_004a97a0(*param_2,0);
+    }
+    (**(code **)(param_1[0x2c] + 0x70))(8);
+    return;
+  case 4:
+  case 5:
+  case 6:
+  case 8:
+    if (param_1[0x6a] != 0) {
+      FUN_0041e9b0(1,"Invalid reference (n/a)",0x17);
+      FUN_004a97a0(*param_2,0);
+    }
+    (**(code **)(param_1[0x2c] + 0x70))(9);
+    break;
+  case 7:
+    iVar2 = (**(code **)(*(int *)*param_2 + 0x44))(0,0);
+    if (((*(char *)(iVar2 + 4) != '\0') && (*(byte *)(iVar2 + 5) != 0)) &&
+       (*(byte *)(iVar2 + 5) < 2)) {
+      local_24 = FUN_00568b10;
+      (**(code **)(*param_1 + 0x48))(&local_24,2,0);
+      return;
+    }
+  }
+  return;
+}
+
+
+TARGET 0056a960 FUN_0056a960
+REF 0068f648
+
+undefined1 FUN_0056a960(int *param_1)
+
+{
+  int *piVar1;
+  uint uVar2;
+  int iVar3;
+  undefined1 uVar4;
+  char *local_18;
+  int *local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0062f5bd;
+  local_10 = ExceptionList;
+  uVar2 = DAT_00726040 ^ (int)register0x00000010 - 4U;
+  ExceptionList = &local_10;
+  FUN_00462510(&local_18);
+  local_8 = 0;
+  if (local_18 == (char *)0x0) {
+    uVar4 = 0;
+  }
+  else {
+    if (*local_18 == '\0') {
+                    /* WARNING: Subroutine does not return */
+      FUN_004204d0(uVar2);
+    }
+    iVar3 = FUN_005188c0();
+    if ((iVar3 == *param_1) && ((param_1[1] == 5 || (param_1[1] == 0xb)))) {
+      FUN_005676c0();
+    }
+    uVar4 = 1;
+  }
+  if (local_14 != (int *)0x0) {
+    LOCK();
+    iVar3 = local_14[1] + -1;
+    local_14[1] = iVar3;
+    UNLOCK();
+    if (iVar3 == 0) {
+      (**(code **)*local_14)();
+      LOCK();
+      piVar1 = local_14 + 2;
+      iVar3 = *piVar1;
+      *piVar1 = *piVar1 + -1;
+      UNLOCK();
+      if (iVar3 == 1) {
+        (**(code **)(*local_14 + 4))();
+      }
+    }
+  }
+  ExceptionList = local_10;
+  return uVar4;
+}
+
+
+TARGET 0056ac60 FUN_0056ac60
+REF 0068f5c8
+
+undefined1 FUN_0056ac60(undefined4 param_1)
+
+{
+  int *piVar1;
+  int iVar2;
+  uint uVar3;
+  undefined1 uVar4;
+  char *local_18;
+  int *local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_0062f5bd;
+  local_10 = ExceptionList;
+  uVar3 = DAT_00726040 ^ (int)register0x00000010 - 4U;
+  ExceptionList = &local_10;
+  FUN_00462510(&local_18);
+  local_8 = 0;
+  if (local_18 == (char *)0x0) {
+    uVar4 = 0;
+  }
+  else {
+    if (*local_18 == '\0') {
+                    /* WARNING: Subroutine does not return */
+      FUN_004204d0(uVar3);
+    }
+    FUN_00568190(param_1);
+    uVar4 = 1;
+  }
+  if (local_14 != (int *)0x0) {
+    LOCK();
+    iVar2 = local_14[1] + -1;
+    local_14[1] = iVar2;
+    UNLOCK();
+    if (iVar2 == 0) {
+      (**(code **)*local_14)();
+      LOCK();
+      piVar1 = local_14 + 2;
+      iVar2 = *piVar1;
+      *piVar1 = *piVar1 + -1;
+      UNLOCK();
+      if (iVar2 == 1) {
+        (**(code **)(*local_14 + 4))();
+      }
+    }
+  }
+  ExceptionList = local_10;
+  return uVar4;
+}

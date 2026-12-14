@@ -1,0 +1,222 @@
+=== PROGRAM VStx.dll ===
+PACKET AF4500 at 1042cf1e
+PACKET AF4500 at 1042d176
+PACKET AF4500 at 10526492
+PACKET AF4500 at 10526496
+PACKET AF4500 at 1052649a
+PACKET AF4500 at 1052649e
+PACKET AF4500 at 105264a2
+PACKET AF4500 at 105264a6
+PACKET AF4500 at 105264aa
+PACKET AF4500 at 105264ae
+IOCALL 10178070 FUN_10178070 -> PTR_CreateFileA_103ea5d0
+IOCALL 10178070 FUN_10178070 -> CreateFileA
+IOCALL 102d13e0 FUN_102d13e0 -> PTR_CreateFileA_103ea5d0
+IOCALL 102d13e0 FUN_102d13e0 -> CreateFileA
+IOCALL 102d1640 FUN_102d1640 -> PTR_ReadFile_103ea5cc
+IOCALL 102d1640 FUN_102d1640 -> ReadFile
+IOCALL 102d1760 FUN_102d1760 -> PTR_WriteFile_103ea534
+IOCALL 102d1760 FUN_102d1760 -> WriteFile
+
+=== CANDIDATE 10178070 FUN_10178070 [calls PTR_CreateFileA_103ea5d0] ===
+
+undefined4 * __thiscall FUN_10178070(undefined4 *param_1,LPCSTR param_2)
+
+{
+  uint uVar1;
+  undefined4 *puVar2;
+  HANDLE pvVar3;
+  DWORD DVar4;
+  undefined4 uVar5;
+  int iVar6;
+  undefined1 local_18 [4];
+  undefined4 *local_14;
+  void *local_10;
+  undefined1 *puStack_c;
+  undefined4 local_8;
+
+  local_8 = 0xffffffff;
+  puStack_c = &LAB_103d4c7c;
+  local_10 = ExceptionList;
+  uVar1 = DAT_10600040 ^ (uint)(local_18 + 0x14);
+  ExceptionList = &local_10;
+  local_14 = param_1;
+  puVar2 = operator_new(4);
+  local_8 = 0;
+  if (puVar2 == (undefined4 *)0x0) {
+    puVar2 = (undefined4 *)0x0;
+    local_14 = param_1;
+  }
+  else {
+    iVar6 = 5;
+    do {
+      pvVar3 = CreateFileA(param_2,0x80000000,3,(LPSECURITY_ATTRIBUTES)0x0,3,0x80,(HANDLE)0x0);
+      *puVar2 = pvVar3;
+      if (pvVar3 != (HANDLE)0xffffffff) break;
+      DVar4 = GetLastError();
+      if (DVar4 != 0x20) {
+        uVar5 = FUN_100cd0e0(local_18,"Can\'t open lock file: %s",param_2,uVar1);
+        local_8 = CONCAT31(local_8._1_3_,1);
+                    /* WARNING: Subroutine does not return */
+        thunk_FUN_100cd050(0xffffff29,uVar5,"cv::utils::fs::FileLock::Impl::Impl",
+                           "E:\\Lib3\\SRC\\opencv-3.4.1\\modules\\core\\src\\utils\\filesystem.cpp",
+                           0x10c);
+      }
+      iVar6 = iVar6 + -1;
+      Sleep(0xfa);
+    } while (0 < iVar6);
+  }
+  *local_14 = puVar2;
+  ExceptionList = local_10;
+  return local_14;
+}
+
+
+
+=== CANDIDATE 102d13e0 FUN_102d13e0 [calls PTR_CreateFileA_103ea5d0] ===
+
+int FUN_102d13e0(LPCSTR param_1,undefined4 param_2)
+
+{
+  int iVar1;
+  DWORD dwFlagsAndAttributes;
+  DWORD dwDesiredAccess;
+  HANDLE hObject;
+  DWORD dwCreationDisposition;
+
+  iVar1 = FUN_102da9c0(param_2,"TIFFOpen");
+  if (iVar1 < 0x103) {
+    if (iVar1 != 0x102) {
+      if (iVar1 == 0) {
+        dwCreationDisposition = 3;
+        goto LAB_102d1430;
+      }
+      if (iVar1 != 2) {
+        return 0;
+      }
+    }
+    dwCreationDisposition = 4;
+  }
+  else {
+    if ((iVar1 != 0x202) && (iVar1 != 0x302)) {
+      return 0;
+    }
+    dwCreationDisposition = 2;
+  }
+LAB_102d1430:
+  dwFlagsAndAttributes = 0x80;
+  if (iVar1 == 0) {
+    dwFlagsAndAttributes = 1;
+  }
+  dwDesiredAccess = 0xc0000000;
+  if (iVar1 == 0) {
+    dwDesiredAccess = 0x80000000;
+  }
+  hObject = CreateFileA(param_1,dwDesiredAccess,3,(LPSECURITY_ATTRIBUTES)0x0,dwCreationDisposition,
+                        dwFlagsAndAttributes,(HANDLE)0x0);
+  if (hObject == (HANDLE)0xffffffff) {
+    FUN_102e7da0(0,"TIFFOpen","%s: Cannot open",param_1);
+    return 0;
+  }
+  iVar1 = FUN_102d1360(hObject,param_1,param_2);
+  if (iVar1 == 0) {
+    CloseHandle(hObject);
+  }
+  return iVar1;
+}
+
+
+
+=== CANDIDATE 102d1640 FUN_102d1640 [calls PTR_ReadFile_103ea5cc] ===
+
+int FUN_102d1640(HANDLE param_1,LPVOID param_2,uint param_3)
+
+{
+  int iVar1;
+  BOOL BVar2;
+  int iVar3;
+  DWORD nNumberOfBytesToRead;
+  uint uVar4;
+  bool bVar5;
+  uint local_8;
+
+  uVar4 = param_3;
+  iVar3 = (int)param_3 >> 0x1f;
+  param_3 = 0;
+  iVar1 = 0;
+  if ((int)uVar4 < 0) goto LAB_102d1660;
+  do {
+    param_3 = iVar1;
+    if (uVar4 == 0) {
+      return param_3;
+    }
+LAB_102d1660:
+    do {
+      nNumberOfBytesToRead = 0x80000000;
+      if ((iVar3 == 0) && (uVar4 < 0x80000000)) {
+        nNumberOfBytesToRead = uVar4;
+      }
+      BVar2 = ReadFile(param_1,param_2,nNumberOfBytesToRead,&local_8,(LPOVERLAPPED)0x0);
+      if (BVar2 == 0) {
+        return 0;
+      }
+      param_2 = (LPVOID)((int)param_2 + local_8);
+      bVar5 = uVar4 < local_8;
+      uVar4 = uVar4 - local_8;
+      iVar3 = iVar3 - (uint)bVar5;
+      param_3 = param_3 + local_8;
+      if (local_8 != nNumberOfBytesToRead) {
+        return param_3;
+      }
+      iVar1 = param_3;
+    } while (iVar3 != 0);
+  } while( true );
+}
+
+
+
+=== CANDIDATE 102d1760 FUN_102d1760 [calls PTR_WriteFile_103ea534] ===
+
+int FUN_102d1760(HANDLE param_1,LPCVOID param_2,uint param_3)
+
+{
+  int iVar1;
+  BOOL BVar2;
+  int iVar3;
+  DWORD nNumberOfBytesToWrite;
+  uint uVar4;
+  bool bVar5;
+  uint local_8;
+
+  uVar4 = param_3;
+  iVar3 = (int)param_3 >> 0x1f;
+  param_3 = 0;
+  iVar1 = 0;
+  if ((int)uVar4 < 0) goto LAB_102d1780;
+  do {
+    param_3 = iVar1;
+    if (uVar4 == 0) {
+      return param_3;
+    }
+LAB_102d1780:
+    do {
+      nNumberOfBytesToWrite = 0x80000000;
+      if ((iVar3 == 0) && (uVar4 < 0x80000000)) {
+        nNumberOfBytesToWrite = uVar4;
+      }
+      BVar2 = WriteFile(param_1,param_2,nNumberOfBytesToWrite,&local_8,(LPOVERLAPPED)0x0);
+      if (BVar2 == 0) {
+        return 0;
+      }
+      param_2 = (LPCVOID)((int)param_2 + local_8);
+      bVar5 = uVar4 < local_8;
+      uVar4 = uVar4 - local_8;
+      iVar3 = iVar3 - (uint)bVar5;
+      param_3 = param_3 + local_8;
+      if (local_8 != nNumberOfBytesToWrite) {
+        return param_3;
+      }
+      iVar1 = param_3;
+    } while (iVar3 != 0);
+  } while( true );
+}
