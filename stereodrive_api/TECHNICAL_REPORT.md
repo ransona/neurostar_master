@@ -97,6 +97,31 @@ plotting. Sampling can continue during motion through the move loop, but a
 hardware mode that delivers fresh impedance with hardware Auto-Stop disabled
 has not been verified.
 
+### Native threshold changes (2026-12-15)
+
+A second passive USB capture recorded native threshold changes with the spindle
+off. The controller enumerated on USB bus 2, address 28. The native app sent
+`AF 3A` followed by four little-endian payload bytes. The next `AF 12` reply
+reported the new threshold at zero-based bytes 9–10. The timestamps below are
+relative to the start of the capture.
+
+| Time (s) | Capture frames (write → reply) | Native write | Reported threshold |
+| ---: | --- | --- | ---: |
+| 4.403 | 893 → 897 | `AF 3A 58 02 00 00` | 600 |
+| 6.886 | 1271 → 1275 | `AF 3A 58 02 00 00` | 600 |
+| 32.599 | 5623 → 5627 | `AF 3A 34 08 00 00` | 2100 |
+| 39.687 | 6821 → 6825 | `AF 3A 58 02 00 00` | 600 |
+| 72.434 | 11639 → 11643 | `AF 3A 58 02 00 00` | 600 |
+
+During the operator's reported zero attempts, the app sent 600. This capture
+verifies changing a nonzero threshold and reading it back. It does not show
+whether firmware would accept a literal zero or what it would do at that
+setting. Impedance samples continued to change between the positive threshold
+writes. The proposed Monitoring mode therefore still needs direct verification
+of a zero write, zero readback, and changing impedance. The proposed Stop mode
+adds a configurable threshold and must verify stops for both motion and the
+spindle before bench timing is treated as established.
+
 Target offsets: bytes 0–2 are AF, 0C and selector; 3–6 signed int32 little-endian
 target; 7–8, 9–10 and 11–12 three little-endian uint16 profile fields; 13–16 four
 profile/flag bytes. Selectors are AP 0x40, ML 0x50, DV 0x60, piston 0x70.
