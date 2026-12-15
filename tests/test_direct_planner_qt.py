@@ -59,14 +59,16 @@ class PlannerTests(unittest.TestCase):
             self.app.processEvents();time.sleep(.01)
         self.assertFalse(self.window.controller.has_active_motion())
 
-    def test_impedance_defaults_on_and_header_toggles_auto_stop(self):
+    def test_auto_stop_defaults_off_and_header_toggles_it(self):
         self.connect(allow_drill=True)
+        # A previous native session can leave the controller in hardware Auto-Stop.
+        self.window.controller.drive.set_drill_auto_stop(True)
         self.window.open_impedance_plot()
         dialog = self.window._impedance_plot_dialog
         try:
             status = dialog.findChildren(QLabel)[-1]
             button = self.window.impedance_label
-            for click, expected in ((False, 'on'), (True, 'off'), (True, 'on')):
+            for click, expected in ((False, 'off'), (True, 'on'), (True, 'off')):
                 if click:
                     button.click()
                 message = f'Auto-Stop is {expected}'
@@ -75,8 +77,9 @@ class PlannerTests(unittest.TestCase):
                     self.app.processEvents()
                     time.sleep(.01)
                 self.assertIn(message, status.text())
-                self.assertEqual(button.text(), f'Impedance: {expected.title()}')
+                self.assertEqual(button.text(), 'Impedance: On' if expected == 'on' else 'Impedance: --')
                 if expected == 'off':
+                    self.assertIn('Live impedance unavailable', status.text())
                     end = time.monotonic() + .25
                     while time.monotonic() < end:
                         self.app.processEvents()
@@ -89,9 +92,9 @@ class PlannerTests(unittest.TestCase):
         self.connect(allow_drill=True)
         button = self.window.impedance_label
         deadline = time.monotonic() + 2
-        while button.text() != 'Impedance: On' and time.monotonic() < deadline:
+        while 'Auto-Stop is off' not in button.toolTip() and time.monotonic() < deadline:
             QTest.qWait(20)
-        self.assertEqual(button.text(), 'Impedance: On')
+        self.assertIn('Auto-Stop is off', button.toolTip())
         QTest.mouseClick(button, Qt.MouseButton.LeftButton)
         QTest.mouseDClick(button, Qt.MouseButton.LeftButton)
         QTest.mouseRelease(button, Qt.MouseButton.LeftButton)
@@ -99,9 +102,9 @@ class PlannerTests(unittest.TestCase):
         dialog = self.window._impedance_plot_dialog
         self.assertIsNotNone(dialog)
         try:
-            self.assertEqual(button.text(), 'Impedance: On')
+            self.assertEqual(button.text(), 'Impedance: --')
             packets = self.window.controller.drive._session.transport.packets
-            self.assertIn(bytes.fromhex('af370101'), packets)
+            self.assertNotIn(bytes.fromhex('af370101'), packets)
             self.assertNotIn(bytes.fromhex('af370001'), packets)
         finally:
             dialog.close()

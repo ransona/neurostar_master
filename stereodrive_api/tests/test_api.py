@@ -117,6 +117,39 @@ class APITests(unittest.TestCase):
         self.assertFalse(drive.drill_state())
         self.assertTrue(json.loads(self.path.read_text())['valid'])
 
+    def test_impedance_telemetry_is_served_during_an_unguarded_dv_move(self):
+        drive = self.drive(allow_dv=True, allow_drill=True)
+        drive.drill_on()
+        transport = drive._session.transport
+        errors = []
+
+        def move():
+            try:
+                drive.move_mm('DV', .1)
+            except Exception as exc:
+                errors.append(exc)
+
+        thread = threading.Thread(target=move)
+        thread.start()
+        try:
+            deadline = time.monotonic() + .4
+            while 'DV' not in transport.pending and time.monotonic() < deadline:
+                time.sleep(.005)
+            self.assertIn('DV', transport.pending)
+            sample = None
+            while sample is None and time.monotonic() < deadline:
+                sample = drive.try_read_drill_status()
+                time.sleep(.005)
+            self.assertIsNotNone(sample)
+            self.assertTrue(sample.powered)
+            self.assertFalse(sample.auto_stop_enabled)
+            self.assertIn('DV', transport.pending)
+        finally:
+            thread.join(3)
+        self.assertFalse(errors)
+        self.assertFalse(thread.is_alive())
+        self.assertTrue(drive.drill_state())
+
     def test_new_reference_requires_all_verified_states(self):
         d=StereoDrive(state_path=self.path)
         with self.assertRaises(ValueError): d.connect()

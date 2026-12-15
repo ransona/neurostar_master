@@ -514,8 +514,17 @@ class StereoDrive:
         return status.raw_impedance if status is not None else None
 
     def try_read_drill_status(self):
-        """Read drill power, Auto-Stop, and impedance without waiting for the session lock."""
-        if self._stopping.is_set() or not self._lock.acquire(blocking=False):
+        """Read idle drill status or request a fresh sample from the active move loop."""
+        if self._stopping.is_set():
+            return None
+        if not self._lock.acquire(blocking=False):
+            session = self._session
+            if session is None or session.fault or not session.busy or session.cancel.is_set():
+                return None
+            session.drill_status_requested.set()
+            cached = session.latest_drill_status
+            if cached is not None and time.monotonic() - cached[0] <= .25:
+                return cached[1]
             return None
         try:
             session = self._session
@@ -550,6 +559,7 @@ class StereoDrive:
                     return status
                 if self._stopping.is_set():
                     raise InterruptedError('Stop requested')
+                session.latest_drill_status = None
                 self._log('DRILL_AUTO_STOP_REQUESTED', enabled=enabled)
                 try:
                     session.transport.write(command)
@@ -585,6 +595,7 @@ class StereoDrive:
                 last_query_error = None
                 attempts_completed = 0
                 for attempt in range(self.drill_state_retries + 1):
+                    s.latest_drill_status = None
                     attempts_completed = attempt + 1
                     self._log('DRILL_POWER_ATTEMPT', enabled=enabled,
                               attempt=attempt + 1, max_attempts=self.drill_state_retries + 1)

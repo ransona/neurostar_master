@@ -45,6 +45,8 @@ class Session:
         self.drill_state_timeout_seconds = float(drill_state_timeout_seconds)
         self.drill_state_retries = int(drill_state_retries)
         self.cancel = threading.Event(); self.fault = None; self.busy = False
+        self.drill_status_requested = threading.Event()
+        self.latest_drill_status = None
         self.invalidation_scope = None
         self.scales = {a: float(scales[a]) for a in AXES}
         if any(not math.isfinite(v) or not 100 <= v <= 100000 for v in self.scales.values()):
@@ -168,6 +170,12 @@ class Session:
         with self.io_lock:
             return {a: decode_status(a, self.transport.exchange(poll(a), 21 if a == 'AP' else 26)) for a in AXES}
 
+    def sample_drill_status(self):
+        with self.io_lock:
+            status = decode_drill_status(self.transport.exchange(drill_query(), 14))
+        self.latest_drill_status = (time.monotonic(), status)
+        return status
+
     def positions(self):
         return {a: (self.raw[a] - self.states[a] - self.reference[a]) / (SIGNS[a]*self.scales[a]) for a in AXES}
 
@@ -267,8 +275,8 @@ class Session:
             query_started = time.monotonic()
             status = None
             try:
-                with self.io_lock:
-                    status = decode_drill_status(self.transport.exchange(drill_query(), 14))
+                self.drill_status_requested.clear()
+                status = self.sample_drill_status()
                 if not status.powered:
                     reason = f'Spindle reported stopped (code 0x{status.power_code:02x})'
                 elif not status.auto_stop_enabled or not status.impedance_valid:
@@ -303,6 +311,9 @@ class Session:
                 if self.cancel.is_set(): raise InterruptedError('Stop requested.')
                 if impedance_stop_below is not None:
                     check_impedance()
+                elif self.drill_status_requested.is_set():
+                    self.drill_status_requested.clear()
+                    self.sample_drill_status()
                 readings = self.snapshot()
                 last_readings = readings
                 last_sample_time = time.monotonic()
