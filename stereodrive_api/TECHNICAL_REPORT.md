@@ -112,6 +112,9 @@ relative to the start of the capture.
 | 32.599 | 5623 → 5627 | `AF 3A 34 08 00 00` | 2100 |
 | 39.687 | 6821 → 6825 | `AF 3A 58 02 00 00` | 600 |
 | 72.434 | 11639 → 11643 | `AF 3A 58 02 00 00` | 600 |
+| 108.357 | 16613 → 16617 | `AF 3A 58 02 00 00` | 600 |
+| 113.914 | 17245 → 17249 | `AF 3A 58 02 00 00` | 600 |
+| 135.784 | 20255 → 20259 | `AF 3A 58 02 00 00` | 600 |
 
 During the operator's reported zero attempts, the app sent 600. This capture
 verifies changing a nonzero threshold and reading it back. It does not show
