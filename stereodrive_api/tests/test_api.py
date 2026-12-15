@@ -112,6 +112,25 @@ class APITests(unittest.TestCase):
         # invalidate the calibrated axis state or require a full USB reset.
         self.assertTrue(json.loads(self.path.read_text())['valid'])
 
+    def test_stopped_code02_with_monitoring_mode_allows_power_on(self):
+        drive = self.drive(allow_drill=True)
+        transport = drive._session.transport
+        original_exchange = transport.exchange
+        queries = [0]
+
+        def exchange(packet, size):
+            if packet == b'\xaf\x12':
+                queries[0] += 1
+                if queries[0] == 1:
+                    # Code 02, but Auto-Stop disabled and threshold zero:
+                    # this is stopped/ready, not a latched Auto-Stop.
+                    return bytes.fromhex('1202000001900a00000000000048')
+                return bytes.fromhex('1201010101900a00000000000048')
+            return original_exchange(packet, size)
+
+        with patch.object(transport, 'exchange', side_effect=exchange):
+            self.assertTrue(drive.drill_on())
+
     def test_impedance_guard_stops_moving_dv_and_records_both_timings(self):
         drive = self.drive(allow_dv=True, allow_drill=True)
         transport = drive._session.transport

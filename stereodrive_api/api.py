@@ -500,8 +500,18 @@ class StereoDrive:
 
     def _drill_state_locked(self, session, *, reject_auto_stopped=False):
         with session.io_lock:
-            return decode_drill(session.transport.exchange(drill_query(), 14),
-                                reject_auto_stopped=reject_auto_stopped)
+            reply = session.transport.exchange(drill_query(), 14)
+            if reject_auto_stopped:
+                # Power code 02 means the spindle is reported stopped.  It is
+                # only an Auto-Stop latch when the separate enable bit is set
+                # and the active threshold is positive; code 02 with
+                # threshold 0 is a normal stopped state in Monitoring mode.
+                status = decode_drill_status(reply)
+                if (status.power_code == 2 and status.auto_stop_enabled
+                        and status.raw_auto_stop_threshold > 0):
+                    raise RuntimeError('Drill reports Auto-Stop state 02; spindle start will not be retried')
+                return status.powered
+            return decode_drill(reply)
 
     def drill_state(self):
         """Reported drill power state; not proof of rotation or RPM."""

@@ -272,9 +272,13 @@ Test only on a supervised empty bench with a verified reference and physical
 Stop available.
 
 The captured long drill reply's power code `02` means the spindle is reported
-stopped. As in the native driver, this state passes the calibration OFF check.
-An ON request that observes `02` aborts without another ON write. Any previously
-invalidated motion journal still needs the normal verified reference workflow.
+stopped; it does not, by itself, prove that Auto-Stop triggered. The separate
+Auto-Stop enable flag (reply byte 2) and positive threshold (reply bytes 9–10)
+must also be present before the API treats `02` as a latched Auto-Stop state.
+Code `02` with Auto-Stop disabled or threshold zero is a normal stopped state
+and may be followed by a verified ON request. A genuine enabled, positive-
+threshold latch aborts ON without another ON write. Any previously invalidated
+motion journal still needs the normal verified reference workflow.
 
 ## Investigation evidence
 
