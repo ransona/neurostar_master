@@ -534,29 +534,29 @@ class StereoDrive:
 
     def try_read_drill_status(self):
         """Read idle drill status or request a fresh sample from the active move loop."""
-        if self._stopping.is_set():
+        session = self._session
+        if session is None or session.fault or self._stopping.is_set():
             return None
-        if not self._lock.acquire(blocking=False):
-            session = self._session
-            if session is None or session.fault or not session.busy or session.cancel.is_set():
+        if self._lock.locked():
+            if not session.busy or session.cancel.is_set():
                 return None
             session.drill_status_requested.set()
             cached = session.latest_drill_status
             if cached is not None and time.monotonic() - cached[0] <= .25:
                 return cached[1]
             return None
+
+        # Display reads only own the wire. Foreground operations can acquire
+        # the API lock and serialise their first exchange behind this read.
+        if not session.io_lock.acquire(blocking=False):
+            return None
         try:
-            session = self._session
-            if session is None or session.fault or self._stopping.is_set():
+            if (self._session is not session or session.fault
+                    or self._stopping.is_set() or self._lock.locked()):
                 return None
-            if not session.io_lock.acquire(blocking=False):
-                return None
-            try:
-                return decode_drill_status(session.transport.exchange(drill_query(), 14))
-            finally:
-                session.io_lock.release()
+            return session.sample_drill_status()
         finally:
-            self._lock.release()
+            session.io_lock.release()
 
     def set_drill_auto_stop(self, enabled, *, raw_threshold=None):
         """Set Auto-Stop while idle, verifying an optional threshold before enabling."""

@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import struct
@@ -211,6 +212,39 @@ class APITests(unittest.TestCase):
         self.assertFalse(any(packet.startswith(b'\xaf\x0c') for packet in transport.packets))
         self.assertFalse(drive.drill_state())
         self.assertTrue(json.loads(self.path.read_text())['valid'])
+
+    def test_idle_impedance_read_does_not_reject_move_start(self):
+        drive = self.drive(allow_dv=True)
+        session = drive._session
+        exchange = session.transport.exchange
+        refresh = session.refresh
+        reading = threading.Event()
+        release_reply = threading.Event()
+        move_preflight = threading.Event()
+
+        def hold_drill_reply(packet, size):
+            if packet == b'\xaf\x12':
+                reading.set()
+                if not release_reply.wait(3):
+                    raise RuntimeError('Test did not release the drill reply')
+            return exchange(packet, size)
+
+        def observe_preflight():
+            move_preflight.set()
+            return refresh()
+
+        with patch.object(session.transport, 'exchange', side_effect=hold_drill_reply), \
+                patch.object(session, 'refresh', side_effect=observe_preflight), \
+                ThreadPoolExecutor(max_workers=2) as workers:
+            sample = workers.submit(drive.try_read_drill_status)
+            try:
+                self.assertTrue(reading.wait(2))
+                move = workers.submit(drive.move_mm, 'DV', .1)
+                self.assertTrue(move_preflight.wait(2), 'Display poll blocked motion preflight')
+            finally:
+                release_reply.set()
+            self.assertIsNotNone(sample.result(timeout=3))
+            move.result(timeout=3)
 
     def test_impedance_telemetry_is_served_during_an_unguarded_dv_move(self):
         drive = self.drive(allow_dv=True, allow_drill=True)
