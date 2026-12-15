@@ -1114,8 +1114,7 @@ class PlungerGaugeWidget(QWidget):
 
 class CraniotomyWindow(QMainWindow):
     status_signal = Signal(str)
-    impedance_plot_sample_signal = Signal(object, object)
-    drill_auto_stop_finished_signal = Signal(object, object)
+    drill_auto_stop_finished_signal = Signal(object, object, object, bool)
     redraw_signal = Signal()
     drill_progress_signal = Signal(int)
     injection_progress_signal = Signal(int, str)
@@ -1348,10 +1347,10 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_plot_dialog = None
         self._impedance_plot_widget = None
         self._impedance_plot_samples: list[float | None] = []
-        self._impedance_plot_pending = False
         self._drill_auto_stop_pending = False
+        self._impedance_enable_on_connect = False
+        self._impedance_toggle_requested = False
         self.impedance_read_signal.connect(self._show_drill_impedance)
-        self.impedance_plot_sample_signal.connect(self._handle_impedance_plot_sample)
         self.drill_auto_stop_finished_signal.connect(self._finish_drill_auto_stop)
         self.impedance_timer = QTimer(self)
         self.impedance_timer.setTimerType(Qt.TimerType.PreciseTimer)
@@ -1369,8 +1368,15 @@ class CraniotomyWindow(QMainWindow):
         if drive is not self._impedance_drive:
             self._impedance_drive = drive
             self._impedance_failed = False
+            self._impedance_enable_on_connect = drive is not None
+            self._impedance_toggle_requested = False
             self.impedance_label.setText("Impedance: --")
-            self.impedance_label.setToolTip("Last raw impedance reading from the drill controller")
+            self.impedance_label.setToolTip("Click to toggle live impedance and drill Auto-Stop.")
+            if self._impedance_plot_widget is not None:
+                self._impedance_plot_samples = []
+                self._impedance_plot_widget.set_samples([])
+                message = "Waiting for a reading…" if drive is not None else "No direct USB connection."
+                self._impedance_plot_dialog.findChildren(QLabel)[-1].setText(message)
         if drive is None or self._impedance_pending or self._impedance_failed or self._drill_auto_stop_pending:
             return
         self._impedance_pending = True
@@ -1391,8 +1397,9 @@ class CraniotomyWindow(QMainWindow):
             return
         if error is not None:
             self._impedance_failed = True
+            self._impedance_toggle_requested = False
             self.impedance_label.setText("Impedance: --")
-            self.impedance_label.setToolTip(f"Polling stopped. Reconnect for a fresh reading. {error}")
+            self.impedance_label.setToolTip(f"Polling stopped. Click to retry or reconnect. {error}")
             self.event_log.write("drill.impedance_read_failed", error=error)
         elif value is not None:
             if not value.auto_stop_enabled:
@@ -1400,33 +1407,64 @@ class CraniotomyWindow(QMainWindow):
             elif value.impedance_valid:
                 self.impedance_label.setText(f"Impedance: {value.raw_impedance}")
             else:
-                self.impedance_label.setText("Impedance: --")
+                self.impedance_label.setText("Impedance: On")
+            self.impedance_label.setToolTip("Click to toggle live impedance and drill Auto-Stop.")
+        self._handle_impedance_plot_sample(value, error)
+        if value is None:
+            return
+        if self._impedance_toggle_requested:
+            self._impedance_toggle_requested = False
+            self._impedance_enable_on_connect = False
+            if self._require_idle("Drill Auto-Stop"):
+                self._set_drill_auto_stop(drive, not value.auto_stop_enabled, automatic=False)
+        elif self._impedance_enable_on_connect:
+            if value.auto_stop_enabled:
+                self._impedance_enable_on_connect = False
+            elif not value.powered and not self._motion_is_active() and not getattr(self, "restart_required", False):
+                self._impedance_enable_on_connect = False
+                self._set_drill_auto_stop(drive, True, automatic=True)
 
-    def _set_drill_auto_stop(self, dialog, enabled) -> None:
+    def _toggle_drill_impedance(self) -> None:
         if self._drill_auto_stop_pending or not self._require_idle("Drill Auto-Stop"):
             return
         drive = getattr(self.controller, "drive", None)
         if drive is None:
-            QMessageBox.information(dialog, "Drill Auto-Stop", "Connect to the controller first.")
+            QMessageBox.information(self, "Drill Auto-Stop", "Connect to the controller first.")
             return
+        if drive is not self._impedance_drive:
+            self._poll_drill_impedance()
+        self._impedance_failed = False
+        self._impedance_toggle_requested = True
+        self._poll_drill_impedance()
+
+    def _set_drill_auto_stop(self, drive, enabled, *, automatic) -> None:
         self._drill_auto_stop_pending = True
+        self.impedance_label.setText("Impedance: Switching…")
 
         def worker() -> None:
             try:
-                drive.set_drill_auto_stop(enabled)
+                status = drive.set_drill_auto_stop(enabled)
             except Exception as exc:
-                self.drill_auto_stop_finished_signal.emit(dialog, str(exc))
+                self.drill_auto_stop_finished_signal.emit(drive, None, str(exc), automatic)
             else:
-                self.drill_auto_stop_finished_signal.emit(dialog, None)
+                self.drill_auto_stop_finished_signal.emit(drive, status, None, automatic)
 
         threading.Thread(target=worker, daemon=True).start()
 
-    def _finish_drill_auto_stop(self, dialog, error) -> None:
+    def _finish_drill_auto_stop(self, drive, status, error, automatic) -> None:
         self._drill_auto_stop_pending = False
+        if drive is not getattr(self.controller, "drive", None):
+            return
         if error is not None:
             self.event_log.write("drill.auto_stop_change_failed", error=error)
-            if dialog is self._impedance_plot_dialog:
-                QMessageBox.warning(dialog, "Drill Auto-Stop", error)
+            self.impedance_label.setText("Impedance: --")
+            if automatic:
+                self.set_status(f"Could not enable impedance: {error}")
+            else:
+                QMessageBox.warning(self, "Drill Auto-Stop", error)
+            self._poll_drill_impedance()
+        else:
+            self._show_drill_impedance(drive, status, None)
 
     def open_impedance_plot(self) -> None:
         if self._impedance_plot_dialog is not None:
@@ -1438,15 +1476,8 @@ class CraniotomyWindow(QMainWindow):
         dialog.resize(760, 420)
         layout = QVBoxLayout(dialog)
         layout.addWidget(QLabel(
-            "Auto-Stop enables live impedance and changes the drill’s stopping behavior. "
-            "Switch it only while the drill is off."
+            "Click Impedance in the top bar to toggle drill Auto-Stop while the spindle is off."
         ))
-        controls = QHBoxLayout()
-        for enabled, label in ((True, "Enable Auto-Stop"), (False, "Disable Auto-Stop")):
-            button = QPushButton(label)
-            button.clicked.connect(lambda _checked=False, enabled=enabled: self._set_drill_auto_stop(dialog, enabled))
-            controls.addWidget(button)
-        layout.addLayout(controls)
         plot = ImpedancePlotWidget(dialog)
         layout.addWidget(plot, 1)
         status = QLabel("Starting…")
@@ -1454,46 +1485,21 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_plot_dialog = dialog
         self._impedance_plot_widget = plot
         self._impedance_plot_samples = []
-        self._impedance_plot_pending = False
-        self.impedance_timer.stop()
-        timer = QTimer(dialog)
-        timer.setTimerType(Qt.TimerType.PreciseTimer)
-        timer.setInterval(100)
-
-        def sample() -> None:
-            if self._impedance_plot_pending or self._drill_auto_stop_pending:
-                return
-            drive = getattr(self.controller, "drive", None)
-            if drive is None:
-                self.impedance_plot_sample_signal.emit(None, "No live USB drive connected")
-                return
-            self._impedance_plot_pending = True
-
-            def worker() -> None:
-                try:
-                    value = drive.try_read_drill_status()
-                    self.impedance_plot_sample_signal.emit(value, None)
-                except Exception as exc:
-                    self.impedance_plot_sample_signal.emit(None, str(exc))
-
-            threading.Thread(target=worker, daemon=True).start()
+        if getattr(self.controller, "direct_api", False):
+            self.impedance_timer.setInterval(100)
+        if getattr(self.controller, "drive", None) is None:
+            status.setText("No direct USB connection.")
 
         def closed() -> None:
-            timer.stop()
             self._impedance_plot_dialog = None
             self._impedance_plot_widget = None
             self._impedance_plot_samples = []
-            self._impedance_plot_pending = False
-            if not self._impedance_failed:
-                self.impedance_timer.start(200)
+            self.impedance_timer.setInterval(200)
 
-        timer.timeout.connect(sample)
         dialog.finished.connect(lambda _result: closed())
-        timer.start()
         dialog.show()
 
     def _handle_impedance_plot_sample(self, value, error) -> None:
-        self._impedance_plot_pending = False
         if self._impedance_plot_dialog is None or self._impedance_plot_widget is None:
             return
         sample = None
@@ -1718,10 +1724,10 @@ class CraniotomyWindow(QMainWindow):
         self.move_speed_label.setMinimumHeight(42)
         self.move_speed_label.setMinimumWidth(190)
         self.move_speed_label.setToolTip("Keyboard movement step size in millimetres")
-        self.impedance_label = QLabel("Impedance: --")
-        self.impedance_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.impedance_label = QPushButton("Impedance: --")
         self.impedance_label.setMinimumHeight(42)
-        self.impedance_label.setToolTip("Last raw impedance reading from the drill controller")
+        self.impedance_label.setToolTip("Click to toggle live impedance and drill Auto-Stop.")
+        self.impedance_label.clicked.connect(self._toggle_drill_impedance)
         for label in (self.current_ap_label, self.current_ml_label, self.current_dv_label):
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             label.setProperty("role", "coord")

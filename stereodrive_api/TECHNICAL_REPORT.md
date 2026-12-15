@@ -82,11 +82,12 @@ After disable, reply `12 00 00 00 01 8d 0a 00 00 8c 0a 00 00 00` still held
 2701, so display requires both Auto-Stop enabled and valid impedance. The
 separate threshold stayed at 2700. Raw units remain unverified.
 
-The planner exposes this mode in **Options → Show live impedance plot**. It
-changes the controller's Auto-Stop setting explicitly, while idle and with
-drill power reported off. Opening or closing the plot leaves that setting
-alone. The checkbox capture confirms the mode and telemetry behavior with the
-spindle off. It does not validate automatic spindle stopping under load.
+The planner defaults to Auto-Stop enabled on each connection. Click
+**Impedance** in the top bar to toggle it for that connection. Mode changes
+require an idle controller and drill power reported off. **Options → Show
+live impedance plot** displays the same status and samples at up to 10 Hz.
+The checkbox capture confirms the mode and telemetry behavior with the spindle
+off. It does not validate automatic spindle stopping under load.
 
 Target offsets: bytes 0–2 are AF, 0C and selector; 3–6 signed int32 little-endian
 target; 7–8, 9–10 and 11–12 three little-endian uint16 profile fields; 13–16 four

@@ -58,21 +58,29 @@ class PlannerTests(unittest.TestCase):
             self.app.processEvents();time.sleep(.01)
         self.assertFalse(self.window.controller.has_active_motion())
 
-    def test_impedance_plot_auto_stop_controls(self):
+    def test_impedance_defaults_on_and_header_toggles_auto_stop(self):
         self.connect(allow_drill=True)
         self.window.open_impedance_plot()
         dialog = self.window._impedance_plot_dialog
         try:
-            buttons = {button.text(): button for button in dialog.findChildren(QPushButton)}
             status = dialog.findChildren(QLabel)[-1]
-            for label, expected in (('Enable Auto-Stop', 'Auto-Stop is on'),
-                                    ('Disable Auto-Stop', 'Auto-Stop is off')):
-                buttons[label].click()
+            button = self.window.impedance_label
+            for click, expected in ((False, 'on'), (True, 'off'), (True, 'on')):
+                if click:
+                    button.click()
+                message = f'Auto-Stop is {expected}'
                 deadline = time.monotonic() + 2
-                while expected not in status.text() and time.monotonic() < deadline:
+                while message not in status.text() and time.monotonic() < deadline:
                     self.app.processEvents()
                     time.sleep(.01)
-                self.assertIn(expected, status.text())
+                self.assertIn(message, status.text())
+                self.assertEqual(button.text(), f'Impedance: {expected.title()}')
+                if expected == 'off':
+                    end = time.monotonic() + .25
+                    while time.monotonic() < end:
+                        self.app.processEvents()
+                        time.sleep(.01)
+                    self.assertIn(message, status.text())
         finally:
             dialog.close()
 
