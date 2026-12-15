@@ -339,6 +339,7 @@ class ImpedancePlotWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.samples: list[tuple[float, int | None]] = []
+        self.threshold: int | None = None
         self.setMinimumSize(620, 280)
 
     def add_sample(self, value: int | None) -> None:
@@ -350,6 +351,10 @@ class ImpedancePlotWidget(QWidget):
 
     def clear(self) -> None:
         self.samples.clear()
+        self.update()
+
+    def set_threshold(self, value: int | None) -> None:
+        self.threshold = None if value is None or value <= 0 else int(value)
         self.update()
 
     def paintEvent(self, event) -> None:  # noqa: N802
@@ -375,6 +380,10 @@ class ImpedancePlotWidget(QWidget):
         painter.drawRect(rect)
 
         painter.setClipRect(rect)
+        if self.threshold is not None:
+            threshold_y = rect.bottom() - rect.height() * self.threshold / self.MAX_IMPEDANCE
+            painter.setPen(QPen(QColor("#c62828"), 2, Qt.PenStyle.DotLine))
+            painter.drawLine(QPointF(rect.left(), threshold_y), QPointF(rect.right(), threshold_y))
         painter.setPen(QPen(QColor("#2563a6"), 2))
         start = time.monotonic() - self.WINDOW_SECONDS
         points: list[QPointF] = []
@@ -389,8 +398,9 @@ class ImpedancePlotWidget(QWidget):
             if timestamp < start:
                 continue
             if value is None:
-                draw_segment()
-                points = []
+                # A short missing sample normally means the USB gate was
+                # occupied by a movement/status request. Leave the gap
+                # interpolated by the line between the surrounding samples.
                 continue
             x = rect.left() + rect.width() * (timestamp - start) / self.WINDOW_SECONDS
             y = rect.bottom() - rect.height() * value / self.MAX_IMPEDANCE
@@ -1424,6 +1434,8 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_tab_status = None
         self._impedance_tab_pitch = None
         self._impedance_popup_pitch = None
+        self._impedance_last_sample = None
+        self._impedance_last_sample_time = 0.0
         self._impedance_audio = None
         self._impedance_mode_error = None
         self._drill_auto_stop_pending = False
@@ -1461,6 +1473,7 @@ class CraniotomyWindow(QMainWindow):
         self.drill_state_timeout_seconds.valueChanged.connect(self._apply_drill_state_timeout)
         self.drill_state_retries.valueChanged.connect(self._apply_drill_state_retries)
         self.drill_stop_threshold.valueChanged.connect(lambda _value: self._save_general_settings())
+        self.drill_stop_threshold.valueChanged.connect(self._sync_impedance_tab_threshold)
         self.drill_round_wait_seconds.valueChanged.connect(
             lambda _value: self._save_general_settings()
         )
@@ -1511,6 +1524,8 @@ class CraniotomyWindow(QMainWindow):
             self._auto_stop_default_pending = drive is not None
             self._impedance_toggle_requested = False
             self._impedance_mode_error = None
+            self._impedance_last_sample = None
+            self._impedance_last_sample_time = 0.0
             self.impedance_label.setText("Impedance: --")
             self.impedance_label.setToolTip("Click to switch Monitoring / Stop. Double-click to open the live impedance plot.")
             if self._impedance_tab_plot is not None:
@@ -1590,6 +1605,39 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_toggle_requested = True
         self._poll_drill_impedance()
 
+    def _impedance_tab_threshold_changed(self, value: int) -> None:
+        if hasattr(self, "drill_stop_threshold") and self.drill_stop_threshold.value() != value:
+            self.drill_stop_threshold.blockSignals(True)
+            self.drill_stop_threshold.setValue(value)
+            self.drill_stop_threshold.blockSignals(False)
+            self._save_general_settings()
+
+    def _sync_impedance_tab_threshold(self, value: int) -> None:
+        if hasattr(self, "_impedance_tab_threshold") and self._impedance_tab_threshold.value() != value:
+            self._impedance_tab_threshold.blockSignals(True)
+            self._impedance_tab_threshold.setValue(value)
+            self._impedance_tab_threshold.blockSignals(False)
+
+    def _set_impedance_tab_auto_stop(self, enabled: bool) -> None:
+        if self._drill_auto_stop_pending or not self._require_idle("Drill Auto-Stop"):
+            if hasattr(self, "_impedance_tab_auto_stop"):
+                self._impedance_tab_auto_stop.blockSignals(True)
+                self._impedance_tab_auto_stop.setChecked(False)
+                self._impedance_tab_auto_stop.blockSignals(False)
+            return
+        drive = getattr(self.controller, "drive", None)
+        if drive is None:
+            QMessageBox.information(self, "Drill Auto-Stop", "Connect to the controller first.")
+            return
+        self._impedance_failed = False
+        self._impedance_toggle_requested = False
+        self._auto_stop_default_pending = False
+        self._set_drill_auto_stop(
+            drive,
+            self.drill_stop_threshold.value() if enabled else 0,
+            automatic=False,
+        )
+
     @staticmethod
     def _impedance_mode_label(status) -> str:
         if not status.auto_stop_enabled:
@@ -1654,6 +1702,7 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_popup_pitch = pitch_feedback
         if self._impedance_tab_plot is not None:
             plot.samples = list(self._impedance_tab_plot.samples)
+            plot.set_threshold(self._impedance_tab_plot.threshold)
         pitch_feedback.setEnabled(QAudioSink is not None and QMediaDevices is not None)
         pitch_feedback.setChecked(self._impedance_tab_pitch.isChecked())
         pitch_feedback.toggled.connect(self._set_impedance_audio_enabled)
@@ -1683,14 +1732,32 @@ class CraniotomyWindow(QMainWindow):
         elif not value.auto_stop_enabled:
             message = "Sampling inactive. Live impedance unavailable."
         elif not value.impedance_valid:
+            self._impedance_last_sample = None
             message = f"{self._impedance_mode_label(value)}. Waiting for a valid reading…"
         else:
             sample = value.raw_impedance
+            self._impedance_last_sample = sample
+            self._impedance_last_sample_time = time.monotonic()
             message = f"{self._impedance_mode_label(value)}. Live value: {sample}"
         if value is not None:
             message += f"  ·  Hardware threshold: {value.raw_auto_stop_threshold}"
+            threshold = value.raw_auto_stop_threshold
+            if self._impedance_tab_plot is not None:
+                self._impedance_tab_plot.set_threshold(threshold)
+            if self._impedance_popup_plot is not None:
+                self._impedance_popup_plot.set_threshold(threshold)
+            if hasattr(self, "_impedance_tab_threshold"):
+                self._impedance_tab_threshold.blockSignals(True)
+                self._impedance_tab_threshold.setValue(max(1, int(self.drill_stop_threshold.value())))
+                self._impedance_tab_threshold.blockSignals(False)
+            if hasattr(self, "_impedance_tab_auto_stop"):
+                self._impedance_tab_auto_stop.blockSignals(True)
+                self._impedance_tab_auto_stop.setChecked(bool(value.auto_stop_enabled and threshold > 0))
+                self._impedance_tab_auto_stop.blockSignals(False)
         if self._impedance_mode_error:
             message += f"  ·  {self._impedance_mode_error}"
+        if sample is None and self._impedance_last_sample is not None and time.monotonic() - self._impedance_last_sample_time <= 1.0:
+            sample = self._impedance_last_sample
         if self._impedance_tab_plot is not None:
             self._impedance_tab_plot.add_sample(sample)
         if self._impedance_popup_plot is not None:
@@ -2365,7 +2432,6 @@ class CraniotomyWindow(QMainWindow):
         progress_layout.addWidget(self.single_hole_progress)
         progress_box.setMaximumWidth(760)
         layout.addWidget(progress_box, 0, Qt.AlignmentFlag.AlignHCenter)
-        layout.addStretch(1)
 
         actions = QHBoxLayout()
         self.single_hole_start_btn = QPushButton("Start")
@@ -2398,6 +2464,18 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_tab_pitch = QCheckBox("Pitch feedback")
         self._impedance_tab_pitch.setToolTip("Lower impedance produces a higher tone.")
         impedance_header.addWidget(self._impedance_tab_pitch)
+        impedance_header.addWidget(QLabel("Auto-Stop threshold"))
+        self._impedance_tab_threshold = QSpinBox()
+        self._impedance_tab_threshold.setRange(1, 65535)
+        self._impedance_tab_threshold.setValue(self.drill_stop_threshold.value())
+        self._impedance_tab_threshold.setKeyboardTracking(False)
+        self._impedance_tab_threshold.setToolTip("Raw impedance threshold used when Auto-Stop is enabled.")
+        self._impedance_tab_threshold.valueChanged.connect(self._impedance_tab_threshold_changed)
+        impedance_header.addWidget(self._impedance_tab_threshold)
+        self._impedance_tab_auto_stop = QCheckBox("Auto-Stop")
+        self._impedance_tab_auto_stop.setToolTip("Enable hardware Auto-Stop at the threshold shown above; unchecked uses threshold zero (Monitoring).")
+        self._impedance_tab_auto_stop.toggled.connect(self._set_impedance_tab_auto_stop)
+        impedance_header.addWidget(self._impedance_tab_auto_stop)
         impedance_header.addStretch(1)
         impedance_layout.addLayout(impedance_header)
         self._impedance_tab_plot = ImpedancePlotWidget()
@@ -2407,6 +2485,7 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_tab_status.setProperty("role", "muted")
         impedance_layout.addWidget(self._impedance_tab_status)
         layout.addWidget(impedance_box, 0)
+        layout.addStretch(1)
         self._impedance_tab = tab
 
         self.single_hole_progress_signal.connect(self._update_single_hole_progress)
