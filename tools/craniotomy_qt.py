@@ -1387,6 +1387,7 @@ class CraniotomyWindow(QMainWindow):
         self.injection_export_records: list[dict[str, object]] = []
         self._active_injection_record_start = 0
         self._last_live_display_text: tuple[str, str, str] | None = None
+        self._last_live_position: tuple[float, float, float] | None = None
         self._last_live_map_position: tuple[float, float] | None = None
         self._last_live_redraw_at = 0.0
         self.recent_injection_grid_configs: list[dict[str, object]] = []
@@ -9162,6 +9163,7 @@ class CraniotomyWindow(QMainWindow):
                 else:
                     ap, ml, dv = axis_position
             display_text = (f"{ap:.2f}", f"{ml:.2f}", f"{dv:.2f}")
+            self._last_live_position = (float(ap), float(ml), float(dv))
             if display_text != self._last_live_display_text:
                 self.current_ap_label.setText(display_text[0])
                 self.current_ml_label.setText(display_text[1])
@@ -9180,11 +9182,19 @@ class CraniotomyWindow(QMainWindow):
         except Exception as exc:
             if getattr(self.controller, "direct_api", False):
                 self.set_syringe_position(None)
+                # USB status/impedance reads share the controller gate with
+                # position reads. A short-lived contention is not a loss of
+                # position, so retain the last verified display until the
+                # next successful sample instead of flashing all axes to dashes.
+                if "Controller busy" in str(exc) and self._last_live_position is not None:
+                    self.event_log.write("position.read_deferred", reason=str(exc))
+                    return
                 for label in (self.current_ap_label, self.current_ml_label, self.current_dv_label):
                     label.setText("—")
                 for view in (self.top_view, self.injection_sites_view):
                     view.current_point = None
                     view.update()
+                self.event_log.write("position.read_failed", error_type=type(exc).__name__, error=str(exc))
             self.set_status(str(exc))
 
     def _set_validation_move_position(self, axis_position: object) -> None:

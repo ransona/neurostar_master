@@ -791,6 +791,16 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(self.window.current_ml_label.text(),'-5.67')
         self.assertEqual(self.window.current_dv_label.text(),'8.90')
 
+    def test_busy_position_read_keeps_last_valid_coordinate_display(self):
+        self.window.coordinate_mode = 'axis'
+        with patch.object(self.window.controller, 'get_current_axis_position', return_value=(12.34, -5.67, 8.9)):
+            self.window.refresh_live_position()
+        with patch.object(self.window.controller, 'get_current_axis_position', side_effect=planner.StereoDriveError('Controller busy')):
+            self.window.refresh_live_position()
+        self.assertEqual(self.window.current_ap_label.text(), '12.34')
+        self.assertEqual(self.window.current_ml_label.text(), '-5.67')
+        self.assertEqual(self.window.current_dv_label.text(), '8.90')
+
     def test_pulsed_drilling_events_update_map_position_between_holes(self):
         self.window.coordinate_mode='axis'
         self.window.controller.supports_drilling_protocol=True
