@@ -1810,6 +1810,7 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(self.window.insertion_confirmation_result,'confirm')
         self.assertTrue(self.window.insertion_confirmation_event.is_set())
         box.setDefaultButton.assert_called_once_with(confirm_button)
+        self.assertIn('add PBS to the well', box.setText.call_args.args[0])
 
     def test_cancel_insertion_confirmation_reverses_extra_travel_and_pauses(self):
         self.window.controller.move_axis_to_target=Mock()

@@ -1264,6 +1264,7 @@ class CraniotomyWindow(QMainWindow):
     block_prompt_signal = Signal()
     repeat_injection_site_signal = Signal(int)
     insertion_confirmation_signal = Signal()
+    pbs_removal_confirmation_signal = Signal()
     injection_pause_state_signal = Signal(bool)
     beep_signal = Signal()
     validation_move_position_signal = Signal(object)
@@ -1422,6 +1423,8 @@ class CraniotomyWindow(QMainWindow):
         self.repeat_injection_site_result = False
         self.insertion_confirmation_event: threading.Event | None = None
         self.insertion_confirmation_result = "pause"
+        self.pbs_removal_confirmation_event: threading.Event | None = None
+        self.pbs_removal_confirmation_result = "pause"
         self.warning_auto_confirm_stop = threading.Event()
         # Impedance is rendered in the Drill Hole tab.  Keep these references
         # available while the tab UI is being built so the readout can be
@@ -1472,6 +1475,7 @@ class CraniotomyWindow(QMainWindow):
         self.block_prompt_signal.connect(self.show_block_prompt)
         self.repeat_injection_site_signal.connect(self.show_repeat_injection_site_prompt)
         self.insertion_confirmation_signal.connect(self.show_insertion_confirmation)
+        self.pbs_removal_confirmation_signal.connect(self.show_pbs_removal_confirmation)
         self.injection_pause_state_signal.connect(self.set_injection_paused_ui)
         self.beep_signal.connect(self._beep)
         self.validation_move_position_signal.connect(self._set_validation_move_position)
@@ -8365,6 +8369,7 @@ class CraniotomyWindow(QMainWindow):
                 completed=[0]
                 inserted_mm=[0.0]
                 delivered_dose_nl=[0]
+                pbs_prompted=[False]
                 insertion_depth=max(0.0,settings.injection_depth_mm)
                 site_volume_nl=settings.main_volume_nl+pulsed_protocol.insertion_volume(settings)
                 def on_event(event):
@@ -8385,6 +8390,10 @@ class CraniotomyWindow(QMainWindow):
                     if event.phase in ('overshoot_retract','surface_retract','return_above') and event.target is not None:
                         position=self._injection_dv_position_label(event.target)
                         detail = f"{detail}; retracting {position}" if event.phase == 'overshoot_retract' else f"Retracting {position}"
+                    if event.phase == 'surface_retract' and not pbs_prompted[0]:
+                        pbs_prompted[0] = True
+                        if not self._wait_for_pbs_removal_confirmation():
+                            raise pulsed_protocol.PulseCancelled('Sequence stopped before PBS removal confirmation')
                     self.injection_progress_signal.emit(int((site_index+fraction)/max(1,total_count)*100),
                         detail)
                     planned_overshoot_dv=site.dv+settings.injection_depth_mm+settings.overshoot_mm
@@ -8804,6 +8813,8 @@ class CraniotomyWindow(QMainWindow):
         if self.injection_stop_requested.is_set():
             return
         self.sequence_step_signal.emit(step_indexes["return"])
+        if not self._wait_for_pbs_removal_confirmation():
+            return
         self.injection_progress_signal.emit(
             int((site_index / max(1, site_count)) * 100),
             f"Retracting to surface at {settings.insert_retract_speed_um_s:.1f} um/sec for site {site_index}/{site_count}",
@@ -8951,6 +8962,18 @@ class CraniotomyWindow(QMainWindow):
                 self.beep_signal.emit()
                 next_alert = now + 1.0
         return self.insertion_confirmation_result
+
+    def _wait_for_pbs_removal_confirmation(self) -> bool:
+        """Pause at the end of injection until PBS has been removed."""
+        if self.injection_stop_requested.is_set():
+            return False
+        self.pbs_removal_confirmation_event = threading.Event()
+        self.pbs_removal_confirmation_result = "pause"
+        self.pbs_removal_confirmation_signal.emit()
+        while not self.pbs_removal_confirmation_event.wait(timeout=0.1):
+            if self.injection_stop_requested.is_set():
+                return False
+        return self.pbs_removal_confirmation_result == "confirm"
 
     def _confirm_pipette_insertion(self, planned_target_dv: float, settings: InjectionProtocolSettings) -> tuple[bool, float]:
         """Confirm visible insertion, optionally probing deeper in 50 µm steps."""
@@ -9274,7 +9297,10 @@ class CraniotomyWindow(QMainWindow):
         result = "pause"
         box = QMessageBox(self)
         box.setWindowTitle("Confirm Pipette Insertion")
-        box.setText("Is the pipette visibly inserted at the planned depth?")
+        box.setText(
+            "Is the pipette visibly inserted at the planned depth?\n\n"
+            "If yes, add PBS to the well before continuing."
+        )
         confirm_button = box.addButton("Yes", QMessageBox.AcceptRole)
         increase_button = box.addButton("Increase overshoot by 50 µm", QMessageBox.ActionRole)
         box.addButton("Cancel / Pause", QMessageBox.RejectRole)
@@ -9287,6 +9313,23 @@ class CraniotomyWindow(QMainWindow):
         self.insertion_confirmation_result = result
         if self.insertion_confirmation_event is not None:
             self.insertion_confirmation_event.set()
+
+    def show_pbs_removal_confirmation(self) -> None:
+        box = QMessageBox(self)
+        box.setWindowTitle("Remove PBS before retraction")
+        box.setText(
+            "The injection is complete and the pipette is about to retract.\n\n"
+            "Remove the PBS from the well, then confirm to continue retracting."
+        )
+        continue_button = box.addButton("PBS removed — Continue", QMessageBox.AcceptRole)
+        box.addButton("Cancel / Pause", QMessageBox.RejectRole)
+        box.setDefaultButton(continue_button)
+        box.exec()
+        self.pbs_removal_confirmation_result = (
+            "confirm" if box.clickedButton() is continue_button else "pause"
+        )
+        if self.pbs_removal_confirmation_event is not None:
+            self.pbs_removal_confirmation_event.set()
 
     def _is_blue_plunger_pixel(self, image: QImage, x: int, y: int) -> bool:
         color = image.pixelColor(x, y)
