@@ -1442,6 +1442,7 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_mode_error = None
         self._auto_stop_recovery_pending = False
         self._auto_stop_seen = False
+        self._auto_stop_waiting_for_clearance = False
         self._auto_stop_restart_cancelled = threading.Event()
         self._drill_auto_stop_pending = False
         self._auto_stop_default_pending = False
@@ -1525,6 +1526,7 @@ class CraniotomyWindow(QMainWindow):
         drive = getattr(self.controller, "drive", None)
         if drive is not self._impedance_drive:
             self._auto_stop_seen = False
+            self._auto_stop_waiting_for_clearance = False
             self._impedance_drive = drive
             self._impedance_failed = False
             self._auto_stop_default_pending = drive is not None
@@ -1592,6 +1594,17 @@ class CraniotomyWindow(QMainWindow):
             self._handle_auto_stop_trigger(drive, value)
         if self._auto_stop_recovery_pending:
             return
+        if self._auto_stop_waiting_for_clearance:
+            threshold = value.raw_auto_stop_threshold
+            if value.power_code != 2 or not value.auto_stop_enabled or threshold <= 0:
+                self._auto_stop_waiting_for_clearance = False
+            elif (value.impedance_valid and value.raw_impedance > threshold
+                  and not self._impedance_toggle_requested
+                  and not self._single_hole_auto_stop.is_set()
+                  and not self._motion_is_active(include_paused_hole=False)
+                  and not getattr(self, "restart_required", False)):
+                self._start_auto_stop_reset(drive, threshold)
+                return
         if self._impedance_toggle_requested:
             self._impedance_toggle_requested = False
             self._auto_stop_default_pending = False
@@ -1743,10 +1756,18 @@ class CraniotomyWindow(QMainWindow):
             if reset:
                 self.controller.consume_auto_stop_triggered()
                 self.controller.cancelled.clear()
-                self.set_status(
-                    "Drill off. Auto-Stop settings restored, but the controller still reports code 02."
-                    if status.power_code == 2 else "Auto-Stop reset. Drill off."
+                self._auto_stop_waiting_for_clearance = (
+                    status.power_code == 2 and status.auto_stop_enabled
+                    and status.raw_auto_stop_threshold > 0
+                    and (not status.impedance_valid
+                         or status.raw_impedance <= status.raw_auto_stop_threshold)
                 )
+                if self._auto_stop_waiting_for_clearance:
+                    self.set_status("Auto-Stop triggered. Waiting for impedance to rise above the threshold.")
+                elif status.power_code == 2:
+                    self.set_status("Auto-Stop rearmed. Drill off; press Start to continue.")
+                else:
+                    self.set_status("Auto-Stop reset. Drill off.")
                 if self._single_hole_auto_stop.is_set():
                     self.set_status("Auto-Stop triggered.")
                     QTimer.singleShot(0, self._offer_single_hole_auto_stop_actions)
@@ -1754,6 +1775,7 @@ class CraniotomyWindow(QMainWindow):
     def _start_auto_stop_reset(self, drive, threshold) -> None:
         self._auto_stop_recovery_pending = True
         self._auto_stop_seen = True
+        self._auto_stop_waiting_for_clearance = False
         self._auto_stop_default_pending = False
         self._impedance_failed = False
         self._impedance_mode_error = None
@@ -3701,7 +3723,8 @@ class CraniotomyWindow(QMainWindow):
         dialog.finished.connect(lambda _result: (timer.stop(), cleanup()))
         dialog.exec()
 
-    def _motion_is_active(self, *, include_validation_modal: bool = True) -> bool:
+    def _motion_is_active(self, *, include_validation_modal: bool = True,
+                          include_paused_hole: bool = True) -> bool:
         return bool(
             self.drill_recovery_active
             or self._auto_stop_recovery_pending
@@ -3709,7 +3732,7 @@ class CraniotomyWindow(QMainWindow):
             or
             (self.drill_thread is not None and self.drill_thread.is_alive())
             or (self.single_hole_thread is not None and self.single_hole_thread.is_alive())
-            or self.single_hole_paused
+            or (include_paused_hole and self.single_hole_paused)
             or (self.injection_thread is not None and self.injection_thread.is_alive())
             or self._manual_syringe_queue_active
             or (self.benchmark_thread is not None and self.benchmark_thread.is_alive())

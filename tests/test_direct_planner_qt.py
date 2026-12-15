@@ -123,6 +123,51 @@ class PlannerTests(unittest.TestCase):
         self.assertNotIn(b'\xaf\x11\x01', drive._session.transport.packets)
         self.dialogs.warning.assert_not_called()
 
+    def test_impedance_rearms_once_when_a_latched_reading_rises_above_threshold(self):
+        from stereodrive_api.protocol import DrillStatus
+        self.connect(allow_drill=True)
+        window = self.window
+        window.impedance_timer.stop()
+        drive = window.controller.drive
+        drive.set_drill_auto_stop(True, raw_threshold=1000)
+        transport = drive._session.transport
+        exchange = transport.exchange
+        impedance = 900
+
+        def latched_reply(packet, size):
+            reply = exchange(packet, size)
+            if packet == b'\xaf\x12':
+                return bytes((0x12, 2, reply[2], 0, 1)) + impedance.to_bytes(4, 'little') + reply[9:]
+            return reply
+
+        def wait_for_reset():
+            deadline = time.monotonic() + 3
+            while window._auto_stop_recovery_pending and time.monotonic() < deadline:
+                self.app.processEvents()
+                time.sleep(.01)
+            self.assertFalse(window._auto_stop_recovery_pending)
+
+        with patch.object(transport, 'exchange', side_effect=latched_reply), \
+             patch.object(drive, 'reset_drill_auto_stop', wraps=drive.reset_drill_auto_stop) as reset:
+            window._show_drill_impedance(drive, DrillStatus(False, True, True, 900, 2, 1000), None)
+            wait_for_reset()
+            self.assertTrue(window._auto_stop_waiting_for_clearance)
+            for value in (DrillStatus(False, True, False, 1200, 2, 1000),
+                          DrillStatus(False, True, True, 1000, 2, 1000)):
+                window._show_drill_impedance(drive, value, None)
+            self.assertEqual(reset.call_count, 1)
+            impedance = 1200
+            clear = DrillStatus(False, True, True, impedance, 2, 1000)
+            window._show_drill_impedance(drive, clear, None)
+            wait_for_reset()
+            window._show_drill_impedance(drive, clear, None)
+            self.assertEqual(reset.call_count, 2)
+            self.assertFalse(window._auto_stop_waiting_for_clearance)
+            self.assertTrue(transport.drill_auto_stop)
+            self.assertEqual(transport.drill_auto_stop_threshold, 1000)
+            self.assertNotIn(b'\xaf\x11\x01', transport.packets)
+            self.dialogs.warning.assert_not_called()
+
     def test_impedance_enable_while_running_restores_drill_power(self):
         self.connect(allow_drill=True)
         window = self.window
