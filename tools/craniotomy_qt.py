@@ -1427,7 +1427,10 @@ class CraniotomyWindow(QMainWindow):
         # available while the tab UI is being built so the readout can be
         # created there rather than in the global header.
         self._impedance_drive = None
-        self._impedance_monitoring_enabled = True
+        # Impedance monitoring is opt-in.  Keeping it off at startup avoids
+        # competing status exchanges with motion commands; enabling it from
+        # either live-view button explicitly restores polling and Auto-Stop.
+        self._impedance_monitoring_enabled = False
         self._impedance_monitor_toggle_pending = False
         self._impedance_pending = False
         self._impedance_failed = False
@@ -1521,6 +1524,8 @@ class CraniotomyWindow(QMainWindow):
         if getattr(self.controller, "direct_api", False) and self._impedance_monitoring_enabled:
             self.impedance_timer.start(200)
         self._update_impedance_monitor_controls()
+        if getattr(self.controller, "direct_api", False) and getattr(self.controller, "drive", None) is not None:
+            QTimer.singleShot(250, self._disable_impedance_hardware_default)
         self.project_session_timer = QTimer(self)
         self.project_session_timer.timeout.connect(self._autosave_project_session)
         self.project_session_timer.start(1000)
@@ -1568,6 +1573,26 @@ class CraniotomyWindow(QMainWindow):
                 self.impedance_read_signal.emit(drive, value, None)
 
         threading.Thread(target=read, daemon=True).start()
+
+    def _disable_impedance_hardware_default(self) -> None:
+        """Leave live hardware Auto-Stop off until monitoring is explicitly enabled."""
+        if self._impedance_monitoring_enabled or self._impedance_monitor_toggle_pending:
+            return
+        drive = getattr(self.controller, "drive", None)
+        if drive is None:
+            return
+
+        def worker() -> None:
+            try:
+                if drive.drill_state():
+                    drive.drill_off()
+                drive.set_drill_auto_stop(False)
+            except Exception as exc:
+                self.event_log.write("drill.impedance_default_disable_failed", error=str(exc))
+            else:
+                self.event_log.write("drill.impedance_default_disabled")
+
+        threading.Thread(target=worker, daemon=True).start()
 
     def _show_drill_impedance(self, drive, value, error) -> None:
         self._impedance_pending = False
@@ -1932,11 +1957,14 @@ class CraniotomyWindow(QMainWindow):
         reset_button.setToolTip("Clear a latched Auto-Stop state without turning the drill on.")
         reset_button.clicked.connect(self._reset_drill_auto_stop)
         layout.addWidget(reset_button)
-        self._impedance_popup_monitor_btn = QPushButton("Disable impedance")
+        self._impedance_popup_monitor_btn = QPushButton(
+            "Disable impedance" if self._impedance_monitoring_enabled else "Enable impedance"
+        )
         self._impedance_popup_monitor_btn.setToolTip(
             "Stop impedance polling and turn hardware Auto-Stop fully off."
         )
         self._impedance_popup_monitor_btn.clicked.connect(self._toggle_impedance_monitoring)
+        self._impedance_popup_monitor_btn.setEnabled(not self._impedance_monitor_toggle_pending)
         layout.addWidget(self._impedance_popup_monitor_btn)
         status = QLabel("Starting…")
         layout.addWidget(status)
@@ -3827,6 +3855,8 @@ class CraniotomyWindow(QMainWindow):
                     self._direct_control_settings_loaded = True
                     self.setWindowTitle("Neurostar — Direct USB API Planner · LIVE")
                     self.set_status("Live hardware reconnected. The last movement direction is saved after each completed move.")
+                    if not self._impedance_monitoring_enabled:
+                        QTimer.singleShot(250, self._disable_impedance_hardware_default)
                 except Exception as exc:
                     self.controller.live = False
                     try:

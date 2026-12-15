@@ -38,6 +38,11 @@ class PlannerTests(unittest.TestCase):
         self.dialogs_patch=patch.object(planner,'QMessageBox')
         self.dialogs=self.dialogs_patch.start()
         self.window=planner.CraniotomyWindow(StereoDriveController())
+        self.default_impedance_monitoring = self.window._impedance_monitoring_enabled
+        # Existing impedance behavior tests explicitly opt in; startup-default
+        # behavior is covered separately below.
+        self.window._impedance_monitoring_enabled = True
+        self.window._update_impedance_monitor_controls()
         self.window.show()
 
     def tearDown(self):
@@ -52,6 +57,11 @@ class PlannerTests(unittest.TestCase):
         c.connect(Calibration(dict(AP=105280,ML=75864,DV=41767),-8572,dict(AP=0,ML=261,DV=0,PISTON=0)),
                   dict(AP=0,ML=261,DV=0,PISTON=0),self.root/'api.json',**options)
         self.window.refresh_live_position()
+        if self.window._impedance_monitoring_enabled:
+            self.window.impedance_timer.start(100)
+
+    def test_impedance_monitoring_defaults_off(self):
+        self.assertFalse(self.default_impedance_monitoring)
 
     def wait_idle(self):
         deadline=time.monotonic()+4
