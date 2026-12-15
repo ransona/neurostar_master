@@ -231,6 +231,43 @@ class PlannerTests(unittest.TestCase):
         finally:
             self.window._impedance_plot_dialog.close()
 
+    def test_impedance_monitor_switch_disables_polling_and_hardware_autostop(self):
+        from stereodrive_api.protocol import DrillStatus
+        self.connect(allow_drill=True)
+        window = self.window
+        drive = window.controller.drive
+        window.impedance_timer.stop()
+        drive.set_drill_auto_stop(True, raw_threshold=1200)
+        window._impedance_tab_auto_stop.setChecked(True)
+        deadline = time.monotonic() + 3
+        while window._drill_auto_stop_pending and time.monotonic() < deadline:
+            self.app.processEvents()
+            time.sleep(.01)
+        window._impedance_tab_plot.samples = [(1.0, 1200)]
+
+        window._toggle_impedance_monitoring()
+        deadline = time.monotonic() + 3
+        while window._impedance_monitor_toggle_pending and time.monotonic() < deadline:
+            self.app.processEvents()
+            time.sleep(.01)
+        self.assertFalse(window._impedance_monitor_toggle_pending)
+        self.assertFalse(window._impedance_monitoring_enabled)
+        self.assertFalse(window.impedance_timer.isActive())
+        self.assertFalse(drive.try_read_drill_status().auto_stop_enabled)
+        samples = list(window._impedance_tab_plot.samples)
+        window._show_drill_impedance(drive, DrillStatus(False, True, True, 900, 0, 1200), None)
+        self.assertEqual(window._impedance_tab_plot.samples, samples)
+
+        window._toggle_impedance_monitoring()
+        deadline = time.monotonic() + 3
+        while window._impedance_monitor_toggle_pending and time.monotonic() < deadline:
+            self.app.processEvents()
+            time.sleep(.01)
+        self.assertFalse(window._impedance_monitor_toggle_pending)
+        self.assertTrue(window._impedance_monitoring_enabled)
+        self.assertTrue(window.impedance_timer.isActive())
+        self.assertTrue(drive.try_read_drill_status().auto_stop_enabled)
+
     def test_impedance_pitch_requires_checkbox_and_rises_as_value_falls(self):
         self.window.open_impedance_plot()
         dialog = self.window._impedance_plot_dialog

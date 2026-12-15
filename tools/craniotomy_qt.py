@@ -1273,6 +1273,7 @@ class CraniotomyWindow(QMainWindow):
     single_hole_finished_signal = Signal(str, float, str)
     drill_recovery_finished_signal = Signal(bool, str)
     impedance_read_signal = Signal(object, object, object)
+    impedance_monitor_finished_signal = Signal(object, bool, object)
 
     def __init__(self, controller=None) -> None:
         super().__init__()
@@ -1426,6 +1427,8 @@ class CraniotomyWindow(QMainWindow):
         # available while the tab UI is being built so the readout can be
         # created there rather than in the global header.
         self._impedance_drive = None
+        self._impedance_monitoring_enabled = True
+        self._impedance_monitor_toggle_pending = False
         self._impedance_pending = False
         self._impedance_failed = False
         self._impedance_plot_dialog = None
@@ -1509,13 +1512,15 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_tab_pitch.setEnabled(QAudioSink is not None and QMediaDevices is not None)
         self._impedance_tab_pitch.toggled.connect(self._set_impedance_audio_enabled)
         self.impedance_read_signal.connect(self._show_drill_impedance)
+        self.impedance_monitor_finished_signal.connect(self._finish_impedance_monitor_toggle)
         self.drill_auto_stop_finished_signal.connect(self._finish_drill_auto_stop)
         self.impedance_timer = QTimer(self)
         self.impedance_timer.setTimerType(Qt.TimerType.PreciseTimer)
         self.impedance_timer.timeout.connect(self._poll_drill_impedance)
         self.tabs.currentChanged.connect(lambda _index: self._refresh_impedance_poll_rate())
-        if getattr(self.controller, "direct_api", False):
+        if getattr(self.controller, "direct_api", False) and self._impedance_monitoring_enabled:
             self.impedance_timer.start(200)
+        self._update_impedance_monitor_controls()
         self.project_session_timer = QTimer(self)
         self.project_session_timer.timeout.connect(self._autosave_project_session)
         self.project_session_timer.start(1000)
@@ -1523,6 +1528,8 @@ class CraniotomyWindow(QMainWindow):
             self._start_warning_auto_confirm_watcher()
 
     def _poll_drill_impedance(self) -> None:
+        if not self._impedance_monitoring_enabled:
+            return
         drive = getattr(self.controller, "drive", None)
         if drive is not self._impedance_drive:
             self._auto_stop_seen = False
@@ -1564,6 +1571,8 @@ class CraniotomyWindow(QMainWindow):
 
     def _show_drill_impedance(self, drive, value, error) -> None:
         self._impedance_pending = False
+        if not self._impedance_monitoring_enabled:
+            return
         if drive is not getattr(self.controller, "drive", None):
             return
         if error is not None:
@@ -1620,6 +1629,8 @@ class CraniotomyWindow(QMainWindow):
                 self._set_drill_auto_stop(drive, 0, automatic=True)
 
     def _toggle_drill_impedance(self) -> None:
+        if not self._impedance_monitoring_enabled:
+            return
         if self._drill_auto_stop_pending or not self._require_idle("Drill Auto-Stop"):
             return
         drive = getattr(self.controller, "drive", None)
@@ -1631,6 +1642,110 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_failed = False
         self._impedance_toggle_requested = True
         self._poll_drill_impedance()
+
+    def _update_impedance_monitor_controls(self) -> None:
+        """Keep every live-view switch synchronized with the polling state."""
+        enabled = bool(self._impedance_monitoring_enabled)
+        text = "Disable impedance" if enabled else "Enable impedance"
+        for button in (
+            getattr(self, "_impedance_tab_monitor_btn", None),
+            getattr(self, "_impedance_popup_monitor_btn", None),
+        ):
+            if button is not None:
+                button.setText(text)
+                button.setEnabled(not self._impedance_monitor_toggle_pending)
+        auto_stop = getattr(self, "_impedance_tab_auto_stop", None)
+        if auto_stop is not None:
+            auto_stop.setEnabled(enabled and not self._impedance_monitor_toggle_pending)
+        reset = getattr(self, "_impedance_tab_reset_btn", None)
+        if reset is not None:
+            reset.setEnabled(enabled and not self._impedance_monitor_toggle_pending)
+
+    def _toggle_impedance_monitoring(self) -> None:
+        """Enable/disable all impedance traffic, including hardware Auto-Stop."""
+        if self._impedance_monitor_toggle_pending:
+            return
+        drive = getattr(self.controller, "drive", None)
+        if drive is None:
+            QMessageBox.information(self, "Impedance monitoring", "Connect to the live controller first.")
+            return
+        if self._drill_auto_stop_pending or self._auto_stop_recovery_pending:
+            self.set_status("Wait for the current Auto-Stop change to finish before changing impedance monitoring.")
+            return
+        if not self._require_idle("Impedance monitoring"):
+            return
+        target = not self._impedance_monitoring_enabled
+        auto_stop_selected = bool(
+            target
+            and getattr(self, "_impedance_tab_auto_stop", None) is not None
+            and self._impedance_tab_auto_stop.isChecked()
+        )
+        threshold = self.drill_stop_threshold.value() if auto_stop_selected else 0
+        self._impedance_monitor_toggle_pending = True
+        self._impedance_monitoring_enabled = target
+        # Stop the timer before touching the controller. Any already-running
+        # read is ignored by _show_drill_impedance once disabled.
+        self.impedance_timer.stop()
+        self._impedance_pending = False
+        self._impedance_failed = False
+        self._impedance_toggle_requested = False
+        self._auto_stop_default_pending = False
+        self._auto_stop_waiting_for_clearance = False
+        self._update_impedance_monitor_controls()
+        message = "Enabling impedance monitoring…" if target else "Disabling impedance monitoring…"
+        for label in (getattr(self, "_impedance_tab_status", None), getattr(self, "_impedance_popup_status", None)):
+            if label is not None:
+                label.setText(message)
+        self.event_log.write("drill.impedance_monitor_toggle_requested", enabled=target)
+
+        def worker() -> None:
+            try:
+                # Auto-Stop mode can only be changed with the spindle off.
+                if drive.drill_state():
+                    drive.drill_off()
+                status = drive.set_drill_auto_stop(target, raw_threshold=threshold if target else None)
+            except Exception as exc:
+                self.impedance_monitor_finished_signal.emit(drive, target, str(exc))
+            else:
+                self.impedance_monitor_finished_signal.emit(drive, target, status)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _finish_impedance_monitor_toggle(self, drive, target: bool, result) -> None:
+        self._impedance_monitor_toggle_pending = False
+        if drive is not getattr(self.controller, "drive", None):
+            return
+        if isinstance(result, str):
+            # A failed disable must not silently leave polling off; a failed
+            # enable remains disabled so the user can retry explicitly.
+            self._impedance_monitoring_enabled = False if target else True
+            if self._impedance_monitoring_enabled and getattr(self.controller, "direct_api", False):
+                self.impedance_timer.start(200)
+            self.event_log.write("drill.impedance_monitor_toggle_failed", enabled=target, error=result)
+            self.set_status(f"Impedance monitoring change failed: {result}")
+            QMessageBox.warning(self, "Impedance monitoring", result)
+            self._update_impedance_monitor_controls()
+            return
+        self._impedance_monitoring_enabled = bool(target)
+        if self._impedance_monitoring_enabled:
+            self._impedance_failed = False
+            self._impedance_last_sample = None
+            self._impedance_last_sample_time = 0.0
+            self._refresh_impedance_poll_rate()
+            if getattr(self.controller, "direct_api", False):
+                self.impedance_timer.start()
+            self.set_status("Impedance monitoring enabled.")
+            self._poll_drill_impedance()
+        else:
+            self._update_impedance_audio_value(None)
+            if self._impedance_tab_status is not None:
+                self._impedance_tab_status.setText("Impedance monitoring disabled; hardware Auto-Stop is off.")
+            if self._impedance_popup_status is not None:
+                self._impedance_popup_status.setText("Impedance monitoring disabled; hardware Auto-Stop is off.")
+            self.impedance_label.setText("Impedance: off")
+            self.set_status("Impedance monitoring disabled; hardware Auto-Stop is off.")
+        self.event_log.write("drill.impedance_monitor_toggle_finished", enabled=target)
+        self._update_impedance_monitor_controls()
 
     def _sync_impedance_tab_threshold(self, value: int) -> None:
         if hasattr(self, "_impedance_tab_threshold_value"):
@@ -1817,6 +1932,12 @@ class CraniotomyWindow(QMainWindow):
         reset_button.setToolTip("Clear a latched Auto-Stop state without turning the drill on.")
         reset_button.clicked.connect(self._reset_drill_auto_stop)
         layout.addWidget(reset_button)
+        self._impedance_popup_monitor_btn = QPushButton("Disable impedance")
+        self._impedance_popup_monitor_btn.setToolTip(
+            "Stop impedance polling and turn hardware Auto-Stop fully off."
+        )
+        self._impedance_popup_monitor_btn.clicked.connect(self._toggle_impedance_monitoring)
+        layout.addWidget(self._impedance_popup_monitor_btn)
         status = QLabel("Starting…")
         layout.addWidget(status)
         self._impedance_plot_dialog = dialog
@@ -2619,8 +2740,15 @@ class CraniotomyWindow(QMainWindow):
         reset_auto_stop_btn = QPushButton("Reset Auto-Stop")
         reset_auto_stop_btn.setToolTip("Clear a latched Auto-Stop state without turning the drill on.")
         reset_auto_stop_btn.clicked.connect(self._reset_drill_auto_stop)
+        self._impedance_tab_reset_btn = reset_auto_stop_btn
         impedance_header.addWidget(reset_auto_stop_btn)
         impedance_header.addWidget(self._impedance_tab_auto_stop)
+        self._impedance_tab_monitor_btn = QPushButton("Disable impedance")
+        self._impedance_tab_monitor_btn.setToolTip(
+            "Stop impedance polling and turn hardware Auto-Stop fully off."
+        )
+        self._impedance_tab_monitor_btn.clicked.connect(self._toggle_impedance_monitoring)
+        impedance_header.addWidget(self._impedance_tab_monitor_btn)
         impedance_header.addStretch(1)
         impedance_layout.addLayout(impedance_header)
         self._impedance_tab_plot = ImpedancePlotWidget()
