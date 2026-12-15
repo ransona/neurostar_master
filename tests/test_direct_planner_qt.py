@@ -966,6 +966,16 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(move.call_args.args[0],[(11.5,19.5,29.2)])
         self.assertEqual(move.call_args.kwargs['title'],'Moving Above Craniotomy Centre')
 
+    def test_bregma_go_to_uses_one_mm_lateral_clearance(self):
+        self.window.bregma_axis=(10.0,20.0,30.0)
+        target=(11.0,21.0,29.0)
+        with patch.object(self.window, '_axis_clearance_path', return_value=[target]) as path, \
+             patch.object(self.window, '_move_through_axis_positions_with_progress', return_value=True):
+            self.assertTrue(self.window._move_to_axis_position_with_progress(
+                target, title='Go To', message='test', clearance_mm=1.0
+            ))
+        self.assertEqual(path.call_args.args, (target, 29.0))
+
     def test_live_coordinate_readouts_refresh_during_automated_motion(self):
         self.window.coordinate_mode='axis'
         self.window._estimated_move=None

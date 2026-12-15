@@ -7146,6 +7146,7 @@ class CraniotomyWindow(QMainWindow):
                     target_axis,
                     title="Moving to Position",
                     message="Moving to the requested Bregma position. Waiting for StereoDrive to report arrival…",
+                    clearance_mm=1.0,
                     allow_validation_dialog=from_anchor_setup,
                 ):
                     return
@@ -7813,11 +7814,12 @@ class CraniotomyWindow(QMainWindow):
         title: str,
         message: str,
         delay_seconds: float = 0.75,
+        clearance_mm: float = 0.5,
         stage_messages: list[str] | None = None,
         allow_validation_dialog: bool = False,
     ) -> bool:
         return self._move_through_axis_positions_with_progress(
-            self._axis_clearance_path(target_axis, self.bregma_axis[2] - 0.5)
+            self._axis_clearance_path(target_axis, self.bregma_axis[2] - clearance_mm)
             if self.bregma_axis is not None else [target_axis],
             title=title, message=message, delay_seconds=delay_seconds,
             stage_messages=stage_messages,
