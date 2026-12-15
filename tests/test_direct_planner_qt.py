@@ -117,6 +117,19 @@ class PlannerTests(unittest.TestCase):
         self.assertTrue(is_trace(596, 141))
         self.assertFalse(any(is_trace(x, 141) for x in range(50, 580)))
 
+    def test_impedance_readout_and_plot_are_embedded_in_drill_hole_tab(self):
+        self.assertIs(self.window.tabs.currentWidget(), self.window.tabs.widget(0))
+        self.assertIsNotNone(self.window._impedance_tab_plot)
+        self.assertIsNotNone(self.window._impedance_tab_status)
+        self.assertIs(self.window.impedance_label.window(), self.window)
+        self.assertIs(self.window.impedance_label.parentWidget(), self.window._impedance_tab_pitch.parentWidget())
+        self.window._impedance_tab_plot.add_sample(1234)
+        self.window.open_impedance_plot()
+        try:
+            self.assertEqual(self.window._impedance_plot_dialog.findChildren(planner.ImpedancePlotWidget)[0].samples[-1][1], 1234)
+        finally:
+            self.window._impedance_plot_dialog.close()
+
     def test_impedance_pitch_requires_checkbox_and_rises_as_value_falls(self):
         self.window.open_impedance_plot()
         dialog = self.window._impedance_plot_dialog

@@ -1409,6 +1409,25 @@ class CraniotomyWindow(QMainWindow):
         self.insertion_confirmation_event: threading.Event | None = None
         self.insertion_confirmation_result = "pause"
         self.warning_auto_confirm_stop = threading.Event()
+        # Impedance is rendered in the Drill Hole tab.  Keep these references
+        # available while the tab UI is being built so the readout can be
+        # created there rather than in the global header.
+        self._impedance_drive = None
+        self._impedance_pending = False
+        self._impedance_failed = False
+        self._impedance_plot_dialog = None
+        self._impedance_plot_widget = None
+        self._impedance_popup_plot = None
+        self._impedance_popup_status = None
+        self._impedance_tab_plot = None
+        self._impedance_tab_status = None
+        self._impedance_tab_pitch = None
+        self._impedance_popup_pitch = None
+        self._impedance_audio = None
+        self._impedance_mode_error = None
+        self._drill_auto_stop_pending = False
+        self._auto_stop_default_pending = False
+        self._impedance_toggle_requested = False
         self.setWindowTitle("Craniotomy Planner")
         self.setFocusPolicy(Qt.StrongFocus)
         self.resize(1120, 760)
@@ -1466,21 +1485,15 @@ class CraniotomyWindow(QMainWindow):
         self.refresh_timer = QTimer(self)
         self.refresh_timer.timeout.connect(self.refresh_live_position)
         self.refresh_timer.start(50)
-        self._impedance_drive = None
-        self._impedance_pending = False
-        self._impedance_failed = False
-        self._impedance_plot_dialog = None
-        self._impedance_plot_widget = None
-        self._impedance_audio = None
-        self._impedance_mode_error = None
-        self._drill_auto_stop_pending = False
-        self._auto_stop_default_pending = False
-        self._impedance_toggle_requested = False
+        self._impedance_audio = ImpedanceAudio(self)
+        self._impedance_tab_pitch.setEnabled(QAudioSink is not None and QMediaDevices is not None)
+        self._impedance_tab_pitch.toggled.connect(self._set_impedance_audio_enabled)
         self.impedance_read_signal.connect(self._show_drill_impedance)
         self.drill_auto_stop_finished_signal.connect(self._finish_drill_auto_stop)
         self.impedance_timer = QTimer(self)
         self.impedance_timer.setTimerType(Qt.TimerType.PreciseTimer)
         self.impedance_timer.timeout.connect(self._poll_drill_impedance)
+        self.tabs.currentChanged.connect(lambda _index: self._refresh_impedance_poll_rate())
         if getattr(self.controller, "direct_api", False):
             self.impedance_timer.start(200)
         self.project_session_timer = QTimer(self)
@@ -1499,14 +1512,18 @@ class CraniotomyWindow(QMainWindow):
             self._impedance_mode_error = None
             self.impedance_label.setText("Impedance: --")
             self.impedance_label.setToolTip("Click to switch Monitoring / Stop. Double-click to open the live impedance plot.")
-            if self._impedance_plot_widget is not None:
-                self._impedance_plot_widget.clear()
-                self._impedance_audio.set_value(None)
+            if self._impedance_tab_plot is not None:
+                self._impedance_tab_plot.clear()
+                if self._impedance_audio is not None:
+                    self._impedance_audio.set_value(None)
                 message = "Waiting for a reading…" if drive is not None else "No direct USB connection."
-                self._impedance_plot_dialog.findChildren(QLabel)[-1].setText(message)
+                if self._impedance_tab_status is not None:
+                    self._impedance_tab_status.setText(message)
+                if self._impedance_popup_status is not None:
+                    self._impedance_popup_status.setText(message)
         if drive is None or self._impedance_pending or self._impedance_failed or self._drill_auto_stop_pending:
-            if self._impedance_plot_widget is not None:
-                self._impedance_plot_widget.update()
+            if self._impedance_tab_plot is not None:
+                self._impedance_tab_plot.update()
             return
         self._impedance_pending = True
 
@@ -1631,28 +1648,34 @@ class CraniotomyWindow(QMainWindow):
         status = QLabel("Starting…")
         layout.addWidget(status)
         self._impedance_plot_dialog = dialog
-        self._impedance_plot_widget = plot
-        self._impedance_audio = ImpedanceAudio(dialog)
+        self._impedance_popup_plot = plot
+        self._impedance_popup_status = status
+        self._impedance_popup_pitch = pitch_feedback
+        if self._impedance_tab_plot is not None:
+            plot.samples = list(self._impedance_tab_plot.samples)
         pitch_feedback.setEnabled(QAudioSink is not None and QMediaDevices is not None)
-        pitch_feedback.toggled.connect(self._impedance_audio.set_enabled)
+        pitch_feedback.setChecked(self._impedance_tab_pitch.isChecked())
+        pitch_feedback.toggled.connect(self._set_impedance_audio_enabled)
         if getattr(self.controller, "direct_api", False):
             self.impedance_timer.setInterval(100)
         if getattr(self.controller, "drive", None) is None:
             status.setText("No direct USB connection.")
 
         def closed() -> None:
-            self._impedance_audio.set_value(None)
-            self._impedance_audio = None
+            if self._impedance_tab_pitch is not None:
+                self._impedance_tab_pitch.setChecked(pitch_feedback.isChecked())
             self._impedance_plot_dialog = None
-            self._impedance_plot_widget = None
-            self.impedance_timer.setInterval(200)
+            self._impedance_popup_plot = None
+            self._impedance_popup_status = None
+            self._impedance_popup_pitch = None
+            self._refresh_impedance_poll_rate()
+            self._update_impedance_audio_value(None)
 
         dialog.finished.connect(lambda _result: closed())
         dialog.show()
+        self._refresh_impedance_poll_rate()
 
     def _handle_impedance_plot_sample(self, value, error) -> None:
-        if self._impedance_plot_dialog is None or self._impedance_plot_widget is None:
-            return
         sample = None
         if value is None:
             message = f"No sample: {error or 'controller busy'}"
@@ -1667,9 +1690,42 @@ class CraniotomyWindow(QMainWindow):
             message += f"  ·  Hardware threshold: {value.raw_auto_stop_threshold}"
         if self._impedance_mode_error:
             message += f"  ·  {self._impedance_mode_error}"
-        self._impedance_plot_widget.add_sample(sample)
-        self._impedance_audio.set_value(sample if self._impedance_plot_dialog.isVisible() else None)
-        self._impedance_plot_dialog.findChildren(QLabel)[-1].setText(message)
+        if self._impedance_tab_plot is not None:
+            self._impedance_tab_plot.add_sample(sample)
+        if self._impedance_popup_plot is not None:
+            self._impedance_popup_plot.add_sample(sample)
+        if self._impedance_tab_status is not None:
+            self._impedance_tab_status.setText(message)
+        if self._impedance_popup_status is not None:
+            self._impedance_popup_status.setText(message)
+        self._update_impedance_audio_value(sample)
+
+    def _set_impedance_audio_enabled(self, enabled: bool) -> None:
+        if self._impedance_tab_pitch is not None and self._impedance_tab_pitch.isChecked() != enabled:
+            self._impedance_tab_pitch.blockSignals(True)
+            self._impedance_tab_pitch.setChecked(enabled)
+            self._impedance_tab_pitch.blockSignals(False)
+        if self._impedance_popup_pitch is not None and self._impedance_popup_pitch.isChecked() != enabled:
+            self._impedance_popup_pitch.blockSignals(True)
+            self._impedance_popup_pitch.setChecked(enabled)
+            self._impedance_popup_pitch.blockSignals(False)
+        if self._impedance_audio is not None:
+            self._impedance_audio.set_enabled(enabled)
+
+    def _update_impedance_audio_value(self, sample) -> None:
+        visible = bool(
+            (self._impedance_tab is not None and self.tabs.currentWidget() is self._impedance_tab and self.isVisible())
+            or (self._impedance_plot_dialog is not None and self._impedance_plot_dialog.isVisible())
+        )
+        if self._impedance_audio is not None:
+            self._impedance_audio.set_value(sample if visible else None)
+
+    def _refresh_impedance_poll_rate(self) -> None:
+        if not getattr(self.controller, "direct_api", False):
+            return
+        tab_active = getattr(self, "tabs", None) is not None and self.tabs.currentWidget() is getattr(self, "_impedance_tab", None)
+        popup_active = self._impedance_plot_dialog is not None and self._impedance_plot_dialog.isVisible()
+        self.impedance_timer.setInterval(100 if tab_active or popup_active else 200)
 
     def _start_warning_auto_confirm_watcher(self) -> None:
         def worker() -> None:
@@ -1978,7 +2034,6 @@ class CraniotomyWindow(QMainWindow):
             position_layout.addWidget(axis_label)
             position_layout.addWidget(readout)
         position_layout.addWidget(self.move_speed_label)
-        position_layout.addWidget(self.impedance_label)
         header_layout.addWidget(set_bregma_local_btn)
         header_layout.addWidget(set_lambda_btn)
         header_layout.addWidget(self.set_anchor_btn)
@@ -2324,6 +2379,34 @@ class CraniotomyWindow(QMainWindow):
         actions_widget.setLayout(actions)
         actions_widget.setMaximumWidth(500)
         layout.addWidget(actions_widget, 0, Qt.AlignmentFlag.AlignHCenter)
+
+        # Keep the complete impedance view with the drilling controls.  The
+        # readout remains the same clickable widget used by the polling logic;
+        # double-clicking it still opens the larger detached plot.
+        impedance_box = QGroupBox("Live impedance")
+        impedance_layout = QVBoxLayout(impedance_box)
+        impedance_layout.setContentsMargins(6, 6, 6, 6)
+        impedance_header = QHBoxLayout()
+        self.impedance_label.setMinimumWidth(210)
+        self.impedance_label.setStyleSheet(
+            "font-size: 15px; font-weight: 700; padding: 4px 10px; "
+            "background: rgba(255,255,255,0.92); border: 1px solid #d4ded3; "
+            "border-radius: 6px;"
+        )
+        impedance_header.addWidget(self.impedance_label)
+        self._impedance_tab_pitch = QCheckBox("Pitch feedback")
+        self._impedance_tab_pitch.setToolTip("Lower impedance produces a higher tone.")
+        impedance_header.addWidget(self._impedance_tab_pitch)
+        impedance_header.addStretch(1)
+        impedance_layout.addLayout(impedance_header)
+        self._impedance_tab_plot = ImpedancePlotWidget()
+        self._impedance_tab_plot.setMinimumSize(0, 170)
+        impedance_layout.addWidget(self._impedance_tab_plot, 1)
+        self._impedance_tab_status = QLabel("Starting…")
+        self._impedance_tab_status.setProperty("role", "muted")
+        impedance_layout.addWidget(self._impedance_tab_status)
+        layout.addWidget(impedance_box, 0)
+        self._impedance_tab = tab
 
         self.single_hole_progress_signal.connect(self._update_single_hole_progress)
         self.single_hole_status_signal.connect(self._set_single_hole_status)
@@ -2678,11 +2761,6 @@ class CraniotomyWindow(QMainWindow):
             f"color: {self._step_size_color()}; font-size: {max(16, step_size - 2)}px; font-weight: 800; "
             "padding: 2px 12px; border: 2px solid #315a8a; "
             "border-radius: 8px; background: #eef5ff;"
-        )
-        self.impedance_label.setStyleSheet(
-            f"font-size: {max(12, step_size - 7)}px; font-weight: 600; "
-            "background: rgba(255,255,255,0.92); border: 1px solid #d4ded3; "
-            "border-radius: 8px; padding: 2px 8px;"
         )
 
     def _step_size_color(self) -> str:

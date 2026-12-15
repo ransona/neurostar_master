@@ -83,11 +83,13 @@ After disable, reply `12 00 00 00 01 8d 0a 00 00 8c 0a 00 00 00` still held
 separate threshold stayed at 2700. Raw units remain unverified.
 
 The planner requests a threshold of zero for Monitoring on each connection.
-Click **Impedance** in the top bar to switch between Monitoring and Stop, which
+The **Drill Hole** tab contains the current impedance readout, live plot, and
+Pitch feedback control. Click the readout to switch between Monitoring and Stop, which
 uses the positive hardware threshold configured in Options. Both modes keep
 sampling enabled after the requested threshold is confirmed by the controller.
 Mode changes require an idle controller and drill power reported off. Double-click
-**Impedance** or use **Options → Show live impedance plot** to display samples
+Double-click the readout to open the same plot in a separate window, or use
+**Options → Show live impedance plot** to display samples
 at up to 10 Hz. Axes are fixed at 0–3000 and the latest 30 seconds. Earlier
 time stays blank until samples fill the window. The optional **Pitch feedback**
 checkbox starts unchecked and maps lower readings to higher pitches.
