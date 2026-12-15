@@ -570,6 +570,43 @@ class PlannerTests(unittest.TestCase):
         finish.assert_called_once_with()
         surface_dialog.assert_not_called()
 
+    def test_single_hole_auto_stop_holds_position_until_operator_choice(self):
+        window = self.window
+        window._single_hole_auto_stop.set()
+        window.single_hole_cancel_requested.set()
+        with patch.object(planner.pulsed_protocol, 'execute',
+                          side_effect=planner.pulsed_protocol.PulseCancelled('stopped')), \
+             patch.object(window, '_retract_single_hole_to_clearance') as retract:
+            window._run_single_hole_drilling([], (30, 30, 30), .2, .01, 2, 0)
+        retract.assert_not_called()
+        self.assertTrue(window.single_hole_paused)
+        self.assertFalse(window.single_hole_start_btn.isEnabled())
+        self.assertIn('Auto-Stop triggered', window.single_hole_status_label.text())
+
+    def test_single_hole_auto_stop_retract_opens_extension_at_stopped_depth(self):
+        window = self.window
+        window.single_hole_origin_axis = (30, 30, 30)
+        window._single_hole_auto_stop.set()
+        dialog = self.dialogs.return_value
+        disable, retract, pause = Mock(), Mock(), Mock()
+        dialog.addButton.side_effect = [disable, retract, pause]
+        dialog.clickedButton.return_value = retract
+        with patch.object(window.controller, 'reported_drill_state', return_value=False), \
+             patch.object(window.controller, 'get_current_axis_position', return_value=(30, 30, 30.12)), \
+             patch.object(window, '_retract_single_hole_to_clearance') as retract_move, \
+             patch.object(window, '_offer_single_hole_extension') as extend:
+            window._offer_single_hole_auto_stop_actions()
+            window.single_hole_thread.join(2)
+            deadline = time.monotonic() + 1
+            while not extend.called and time.monotonic() < deadline:
+                self.app.processEvents()
+                time.sleep(.01)
+        retract_move.assert_called_once_with(
+            (30, 30, 30), float(window.single_hole_clearance_mm.value()), stop_first=False, fast=True
+        )
+        extend.assert_called_once()
+        self.assertAlmostEqual(extend.call_args.args[0], .12)
+
     def test_single_hole_waits_after_drill_plan_reaches_depth(self):
         self.window.controller.turn_drill_off=Mock()
         self.window._retract_single_hole_to_clearance=Mock()

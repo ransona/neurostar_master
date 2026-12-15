@@ -1337,6 +1337,8 @@ class CraniotomyWindow(QMainWindow):
         self.drill_thread: threading.Thread | None = None
         self.single_hole_pause_requested = threading.Event()
         self.single_hole_cancel_requested = threading.Event()
+        self._single_hole_auto_stop = threading.Event()
+        self._single_hole_hold_axis = None
         self.single_hole_thread: threading.Thread | None = None
         self.single_hole_origin_axis: tuple[float, float, float] | None = None
         self.single_hole_safe_retract_axis: tuple[float, float, float] | None = None
@@ -1585,7 +1587,8 @@ class CraniotomyWindow(QMainWindow):
             return
         if value.power_code != 2:
             self._auto_stop_seen = False
-        elif value.auto_stop_enabled and value.raw_auto_stop_threshold > 0:
+        elif (value.auto_stop_enabled and value.raw_auto_stop_threshold > 0
+              and not self._auto_stop_default_pending):
             self._handle_auto_stop_trigger(drive, value)
         if self._auto_stop_recovery_pending:
             return
@@ -1667,7 +1670,15 @@ class CraniotomyWindow(QMainWindow):
 
     def _reset_drill_auto_stop(self) -> None:
         """Clear a latched Auto-Stop mode without starting the drill."""
-        if self._drill_auto_stop_pending or not self._require_idle("Reset Auto-Stop"):
+        retry_paused_hole = (
+            self._single_hole_auto_stop.is_set()
+            and self.single_hole_paused
+            and not self.controller.has_active_motion()
+            and not (self.single_hole_thread and self.single_hole_thread.is_alive())
+        )
+        if self._drill_auto_stop_pending or self._auto_stop_recovery_pending:
+            return
+        if not retry_paused_hole and not self._require_idle("Reset Auto-Stop"):
             return
         drive = getattr(self.controller, "drive", None)
         if drive is None:
@@ -1718,6 +1729,10 @@ class CraniotomyWindow(QMainWindow):
             self.event_log.write("drill.auto_stop_change_failed", error=error)
             self._impedance_mode_error = str(error)
             self.impedance_label.setText("Impedance: --")
+            if reset and self._single_hole_auto_stop.is_set():
+                self.set_status("Auto-Stop triggered. Reset could not be verified.")
+                self._set_single_hole_status(f"Paused. Reset could not be verified: {error}")
+                self.single_hole_cancel_btn.setEnabled(True)
             if automatic:
                 self.set_status(f"Could not set the default Auto-Stop state: {error}")
             else:
@@ -1732,6 +1747,9 @@ class CraniotomyWindow(QMainWindow):
                     "Drill off. Auto-Stop settings restored, but the controller still reports code 02."
                     if status.power_code == 2 else "Auto-Stop reset. Drill off."
                 )
+                if self._single_hole_auto_stop.is_set():
+                    self.set_status("Auto-Stop triggered.")
+                    QTimer.singleShot(0, self._offer_single_hole_auto_stop_actions)
 
     def _start_auto_stop_reset(self, drive, threshold) -> None:
         self._auto_stop_recovery_pending = True
@@ -1858,11 +1876,15 @@ class CraniotomyWindow(QMainWindow):
             raw_threshold=status.raw_auto_stop_threshold if status else None,
         )
         self.drill_stop_requested.set()
+        if self.single_hole_thread is not None and self.single_hole_thread.is_alive():
+            self._single_hole_auto_stop.set()
+            self._single_hole_target_update_pending = False
         self.single_hole_cancel_requested.set()
         self.injection_stop_requested.set()
         self._start_auto_stop_reset(
             drive, status.raw_auto_stop_threshold if status else self.drill_stop_threshold.value()
         )
+        self.set_status("Auto-Stop triggered.")
 
     def _set_impedance_audio_enabled(self, enabled: bool) -> None:
         if self._impedance_tab_pitch is not None and self._impedance_tab_pitch.isChecked() != enabled:
@@ -10616,6 +10638,8 @@ class CraniotomyWindow(QMainWindow):
         return values[-1]
 
     def start_pause_single_hole(self) -> None:
+        if self._auto_stop_recovery_pending or self._drill_auto_stop_pending or self._single_hole_auto_stop.is_set():
+            return
         if self.single_hole_thread is not None and self.single_hole_thread.is_alive():
             self.single_hole_pause_requested.set()
             self.single_hole_start_btn.setText("Pausing...")
@@ -10647,11 +10671,12 @@ class CraniotomyWindow(QMainWindow):
 
             if self.single_hole_paused:
                 origin = self.single_hole_origin_axis
-                if origin is None or self.single_hole_safe_retract_axis is None:
+                resting_axis = self._single_hole_hold_axis or self.single_hole_safe_retract_axis
+                if origin is None or resting_axis is None:
                     raise StereoDriveError("Saved hole position is missing; cancel and verify the tool position.")
                 current = tuple(self.controller.get_current_axis_position())
-                if any(abs(a - b) > 0.01 for a, b in zip(current, self.single_hole_safe_retract_axis)):
-                    raise StereoDriveError("Tool is no longer at the verified retract position. Verify position before resuming.")
+                if any(abs(a - b) > 0.01 for a, b in zip(current, resting_axis)):
+                    raise StereoDriveError("Tool is no longer at the verified resting position. Verify position before resuming.")
                 start_depth = self.single_hole_current_depth_mm
             else:
                 origin = tuple(self.controller.get_current_axis_position())
@@ -10683,6 +10708,7 @@ class CraniotomyWindow(QMainWindow):
             return
 
         self.single_hole_origin_axis = tuple(origin)
+        self._single_hole_hold_axis = None
         self.single_hole_safe_retract_axis = tuple(safe_retract)
         self.single_hole_pause_requested.clear()
         self.single_hole_cancel_requested.clear()
@@ -10791,11 +10817,17 @@ class CraniotomyWindow(QMainWindow):
                 remaining = delay_deadline - time.monotonic()
                 self.single_hole_status_signal.emit(f"Waiting at depth ({remaining:.1f}s remaining).")
                 time.sleep(min(0.03, remaining))
+            if self._single_hole_auto_stop.is_set():
+                return
             self.single_hole_status_signal.emit("Turning drill off and verifying power state.")
             self.controller.turn_drill_off()
+            if self._single_hole_auto_stop.is_set():
+                return
             self.single_hole_status_signal.emit("Drill off; retracting to the safe clearance position.")
             self._retract_single_hole_to_clearance(origin, clearance, stop_first=False, fast=True)
         except pulsed_protocol.PulsePaused:
+            if self._single_hole_auto_stop.is_set():
+                return
             outcome = "paused"
             try:
                 actual = tuple(self.controller.get_current_axis_position())
@@ -10809,6 +10841,8 @@ class CraniotomyWindow(QMainWindow):
                 outcome = "error"
                 detail = f"Pause retract failed: {exc}. Verify physical position before moving."
         except pulsed_protocol.PulseCancelled:
+            if self._single_hole_auto_stop.is_set():
+                return
             outcome = "cancelled"
             try:
                 actual = tuple(self.controller.get_current_axis_position())
@@ -10820,6 +10854,8 @@ class CraniotomyWindow(QMainWindow):
                 outcome = "error"
                 detail = f"Stop or retract could not be verified: {exc}. Use physical Stop and verify position."
         except Exception as exc:
+            if self._single_hole_auto_stop.is_set():
+                return
             if self.single_hole_pause_requested.is_set() and not self.single_hole_cancel_requested.is_set():
                 outcome = "paused"
                 try:
@@ -10847,6 +10883,9 @@ class CraniotomyWindow(QMainWindow):
                     pass
         finally:
             if not _continuation:
+                if self._single_hole_auto_stop.is_set():
+                    outcome = "auto_stop"
+                    detail = "Auto-Stop triggered. Single-hole drilling paused."
                 self.single_hole_finished_signal.emit(outcome, self.single_hole_current_depth_mm, detail)
 
     def _retract_single_hole_to_clearance(self, origin, clearance, *, stop_first: bool, fast: bool = False) -> None:
@@ -10886,6 +10925,13 @@ class CraniotomyWindow(QMainWindow):
         self.single_hole_status_label.setText(f"Status: {message}")
 
     def _on_single_hole_finished(self, outcome: str, depth: float, detail: str) -> None:
+        if outcome == "auto_stop":
+            self.single_hole_paused = True
+            self.single_hole_start_btn.setEnabled(False)
+            self.single_hole_cancel_btn.setEnabled(False)
+            self._set_single_hole_status(detail)
+            self.set_status("Auto-Stop triggered.")
+            return
         if outcome == "paused":
             self.single_hole_paused = True
             self.single_hole_start_btn.setText("Resume")
@@ -10903,14 +10949,69 @@ class CraniotomyWindow(QMainWindow):
         self.single_hole_start_btn.setText("Start")
         self._set_single_hole_controls_locked(False)
         self._set_single_hole_status(detail)
-        if outcome == "completed":
-            self.single_hole_progress.setValue(1000)
-            self.status_signal.emit("Single-hole drilling completed.")
+        if outcome in ("completed", "auto_stop_retracted"):
+            if outcome == "completed":
+                self.single_hole_progress.setValue(1000)
+                self.status_signal.emit("Single-hole drilling completed.")
             QTimer.singleShot(0, lambda completed_depth=depth: self._offer_single_hole_extension(completed_depth))
         elif outcome == "cancelled":
             self.status_signal.emit("Single-hole operation cancelled.")
         else:
             self.status_signal.emit("Single-hole stop requires position verification.")
+
+    def _offer_single_hole_auto_stop_actions(self) -> None:
+        if not self._single_hole_auto_stop.is_set():
+            return
+        if self.single_hole_thread is not None and self.single_hole_thread.is_alive():
+            QTimer.singleShot(50, self._offer_single_hole_auto_stop_actions)
+            return
+        origin = self.single_hole_origin_axis
+        try:
+            if origin is None or self.controller.reported_drill_state():
+                raise StereoDriveError("Could not verify the stopped hole and drill state.")
+            current = tuple(self.controller.get_current_axis_position())
+        except Exception as exc:
+            self._set_single_hole_status(f"Auto-Stop triggered. Verify the stopped position: {exc}")
+            return
+        depth = max(0.0, current[2] - origin[2])
+        self.single_hole_current_depth_mm = depth
+        self._update_single_hole_progress(depth)
+        self._single_hole_hold_axis = current
+        self.single_hole_paused = True
+        choice = QMessageBox(self)
+        choice.setWindowTitle("Auto-Stop triggered")
+        choice.setText("The drill and motion are stopped. Choose what to do with this hole.")
+        disable = choice.addButton("Disable Auto-Stop", QMessageBox.ActionRole)
+        retract = choice.addButton("Retract", QMessageBox.ActionRole)
+        pause = choice.addButton("Pause", QMessageBox.RejectRole)
+        choice.setDefaultButton(pause)
+        choice.exec()
+        self._single_hole_auto_stop.clear()
+        self.single_hole_cancel_requested.clear()
+        self.single_hole_pause_requested.clear()
+        if choice.clickedButton() is retract:
+            clearance = float(self.single_hole_clearance_mm.value())
+            self.single_hole_paused = False
+            self.single_hole_start_btn.setEnabled(False)
+            self._set_single_hole_status("Retracting to clearance after Auto-Stop.")
+
+            def retract_worker():
+                try:
+                    self._retract_single_hole_to_clearance(origin, clearance, stop_first=False, fast=True)
+                except Exception as exc:
+                    self.single_hole_finished_signal.emit("error", depth, f"Retract failed: {exc}")
+                else:
+                    self._single_hole_hold_axis = None
+                    self.single_hole_finished_signal.emit("auto_stop_retracted", depth, "Drill off and retracted.")
+
+            self.single_hole_thread = threading.Thread(target=retract_worker, daemon=True)
+            self.single_hole_thread.start()
+        else:
+            self.single_hole_start_btn.setText("Resume")
+            self._set_single_hole_controls_locked(True)
+            self._set_single_hole_status("Paused at the stopped depth. The drill is off.")
+            if choice.clickedButton() is disable:
+                self._set_drill_auto_stop(self.controller.drive, 0, automatic=False)
 
     def _offer_single_hole_extension(self, completed_depth: float) -> None:
         """Offer a deeper pass from the verified, retracted hole position."""
@@ -10956,6 +11057,9 @@ class CraniotomyWindow(QMainWindow):
             self.status_signal.emit("Stopping single-hole drilling.")
             return
         if self.single_hole_paused:
+            held_in_place = self._single_hole_hold_axis is not None
+            self._single_hole_hold_axis = None
+            self._single_hole_auto_stop.clear()
             self.single_hole_paused = False
             self.single_hole_origin_axis = None
             self.single_hole_safe_retract_axis = None
@@ -10963,7 +11067,10 @@ class CraniotomyWindow(QMainWindow):
             self.single_hole_progress.setValue(0)
             self.single_hole_start_btn.setText("Start")
             self._set_single_hole_controls_locked(False)
-            self._set_single_hole_status("Paused hole cancelled; tool remains retracted.")
+            self._set_single_hole_status(
+                "Paused hole cancelled; tool remains at the stopped position."
+                if held_in_place else "Paused hole cancelled; tool remains retracted."
+            )
 
     def stop_motion(self) -> None:
         self._auto_stop_restart_cancelled.set()
