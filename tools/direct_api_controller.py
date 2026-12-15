@@ -33,6 +33,7 @@ class StereoDriveController:
         self.error = None
         self.directions = {}
         self.last_rejection = None
+        self.auto_stop_triggered = False
         self.drill_state_timeout_seconds = 3.0
         self.drill_state_retries = 4
 
@@ -62,6 +63,7 @@ class StereoDriveController:
         self.supports_drilling_protocol=self.supports_injection_protocol=bool(allow_pulsed)
         self.error = None
         self.last_rejection = None
+        self.auto_stop_triggered = False
         self.cancelled.clear()
 
     def connect_simulation(self, *, speed=1, travel_limits=None):
@@ -129,12 +131,14 @@ class StereoDriveController:
                     # a second read here: the Stop caller may still own the API lock.
                     session=getattr(drive,'_session',None)
                     if session is None or session.fault:self.error=str(session.fault if session else exc)
-                elif 'Auto-Stop state 02' in str(exc):
+                elif ('Auto-Stop state 02' in str(exc)
+                      or 'Spindle reported stopped (code 0x02)' in str(exc)):
                     # A tripped Auto-Stop is a recoverable drill condition,
                     # not a loss of USB position state. Preserve the session
                     # so OFF, threshold reset, and recovery commands remain
                     # available to the operator.
                     self.last_rejection = str(exc)
+                    self.auto_stop_triggered = True
                 else:self.error = str(exc)
                 if not asynchronous: raise StereoDriveError(str(exc)) from exc
             finally:
@@ -148,6 +152,12 @@ class StereoDriveController:
             self.worker.start()
         else:
             return execute()
+
+    def consume_auto_stop_triggered(self) -> bool:
+        """Return and clear the recoverable hardware Auto-Stop trigger flag."""
+        triggered = bool(self.auto_stop_triggered)
+        self.auto_stop_triggered = False
+        return triggered
 
     def get_current_axis_position(self):
         if self.last_rejection:

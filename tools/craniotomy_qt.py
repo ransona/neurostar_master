@@ -1438,6 +1438,8 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_last_sample_time = 0.0
         self._impedance_audio = None
         self._impedance_mode_error = None
+        self._auto_stop_recovery_pending = False
+        self._auto_stop_recovery_started = False
         self._drill_auto_stop_pending = False
         self._auto_stop_default_pending = False
         self._impedance_toggle_requested = False
@@ -1563,6 +1565,8 @@ class CraniotomyWindow(QMainWindow):
             self.impedance_label.setText("Impedance: --")
             self.impedance_label.setToolTip(f"Polling stopped. Click to retry or double-click to open the live plot. {error}")
             self.event_log.write("drill.impedance_read_failed", error=error)
+        elif value is not None and getattr(value, "power_code", None) == 2:
+            self._handle_auto_stop_trigger(drive, value)
         elif value is not None:
             mode = self._impedance_mode_label(value)
             if not value.auto_stop_enabled:
@@ -1810,6 +1814,43 @@ class CraniotomyWindow(QMainWindow):
         if self._impedance_popup_status is not None:
             self._impedance_popup_status.setText(message)
         self._update_impedance_audio_value(sample)
+
+    def _handle_auto_stop_trigger(self, drive, status=None) -> None:
+        """Stop and recover after hardware Auto-Stop reports power code 02."""
+        if self._auto_stop_recovery_pending:
+            return
+        self._auto_stop_recovery_pending = True
+        self._auto_stop_recovery_started = False
+        self.event_log.write(
+            "drill.auto_stop_triggered",
+            raw_impedance=int(getattr(status, "raw_impedance", 0)),
+            raw_threshold=int(getattr(status, "raw_auto_stop_threshold", self.drill_stop_threshold.value())),
+        )
+        # This also stops an active keyboard move and drops every queued leg.
+        self.cancel_keyboard_move_queue()
+        self.set_status("Auto-Stop triggered: drill OFF; queued axis movements cancelled. Resetting hardware state…")
+        QTimer.singleShot(0, self._finish_auto_stop_recovery_when_idle)
+
+    def _finish_auto_stop_recovery_when_idle(self) -> None:
+        if not self._auto_stop_recovery_pending:
+            return
+        try:
+            if (self.controller.has_active_motion() or self.controller.is_hardware_moving()
+                    or self._drill_auto_stop_pending):
+                QTimer.singleShot(100, self._finish_auto_stop_recovery_when_idle)
+                return
+        except Exception as exc:
+            self.set_status(f"Auto-Stop recovery waiting for idle hardware: {exc}")
+            QTimer.singleShot(200, self._finish_auto_stop_recovery_when_idle)
+            return
+        if self._auto_stop_recovery_started:
+            return
+        self._auto_stop_recovery_started = True
+        # Reuse the guarded Reset Auto-Stop command; it turns the drill OFF,
+        # clears the latch, and reapplies the configured threshold if enabled.
+        self._reset_drill_auto_stop()
+        self._auto_stop_recovery_pending = False
+        self._auto_stop_recovery_started = False
 
     def _set_impedance_audio_enabled(self, enabled: bool) -> None:
         if self._impedance_tab_pitch is not None and self._impedance_tab_pitch.isChecked() != enabled:
@@ -5400,6 +5441,15 @@ class CraniotomyWindow(QMainWindow):
 
     def _keyboard_move_finished(self, error) -> None:
         self._estimated_move = None
+        auto_stop_triggered = self.controller.consume_auto_stop_triggered()
+        if auto_stop_triggered:
+            # The movement worker has already reconciled the stopped count;
+            # discard every remaining keyboard leg and restore Auto-Stop mode.
+            with self._keyboard_move_lock:
+                self._keyboard_move_cancelled = True
+                self._keyboard_move_queue.clear()
+            self._handle_auto_stop_trigger(self.controller.drive)
+            error = None
         if error is not None:
             self.event_log.write("movement.keyboard_failed", error=str(error))
         else:
