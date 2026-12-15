@@ -84,6 +84,62 @@ class PlannerTests(unittest.TestCase):
         finally:
             dialog.close()
 
+    def test_impedance_latched_status_updates_readout_and_resets_once(self):
+        from stereodrive_api.protocol import DrillStatus
+        window = self.window
+        drive = window.controller.drive
+        window.impedance_timer.stop()
+
+        def start_reset(_drive, _threshold):
+            window._auto_stop_seen = True
+
+        with patch.object(window, '_start_auto_stop_reset', side_effect=start_reset) as reset:
+            for impedance in (900, 2700, 2710):
+                reply = DrillStatus(False, True, True, impedance, 2, 1000)
+                window._show_drill_impedance(drive, reply, None)
+            reset.assert_called_once_with(drive, 1000)
+            self.assertEqual(window.impedance_label.text(), 'Impedance: 2710')
+
+    def test_impedance_trip_discards_queued_axes_and_rearms_with_drill_off(self):
+        from stereodrive_api.protocol import DrillStatus
+        self.connect(allow_drill=True)
+        window = self.window
+        window.impedance_timer.stop()
+        drive = window.controller.drive
+        drive.set_drill_auto_stop(True, raw_threshold=1000)
+        window._keyboard_move_queue = [('DV', True, 'DV down', .1)]
+        window._show_drill_impedance(drive, DrillStatus(False, True, True, 900, 2, 1000), None)
+        self.assertEqual(window._keyboard_move_queue, [])
+        deadline = time.monotonic() + 3
+        while window._auto_stop_recovery_pending and time.monotonic() < deadline:
+            self.app.processEvents()
+            time.sleep(.01)
+        self.assertFalse(window._auto_stop_recovery_pending)
+        status = drive.try_read_drill_status()
+        self.assertEqual(status.power_code, 0)
+        self.assertTrue(status.auto_stop_enabled)
+        self.assertEqual(status.raw_auto_stop_threshold, 1000)
+        self.assertFalse(window.controller.cancelled.is_set())
+        self.assertNotIn(b'\xaf\x11\x01', drive._session.transport.packets)
+        self.dialogs.warning.assert_not_called()
+
+    def test_impedance_enable_while_running_restores_drill_power(self):
+        self.connect(allow_drill=True)
+        window = self.window
+        window.impedance_timer.stop()
+        drive = window.controller.drive
+        drive.drill_on()
+        window._set_impedance_tab_auto_stop(True)
+        deadline = time.monotonic() + 3
+        while window._drill_auto_stop_pending and time.monotonic() < deadline:
+            self.app.processEvents()
+            time.sleep(.01)
+        self.assertFalse(window._drill_auto_stop_pending)
+        status = drive.try_read_drill_status()
+        self.assertTrue(status.powered)
+        self.assertTrue(status.auto_stop_enabled)
+        self.assertEqual(status.raw_auto_stop_threshold, window.drill_stop_threshold.value())
+
     def test_impedance_double_click_opens_plot_without_toggling(self):
         self.connect(allow_drill=True)
         button = self.window.impedance_label

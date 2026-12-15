@@ -509,7 +509,11 @@ class StereoDrive:
                 status = decode_drill_status(reply)
                 if (status.power_code == 2 and status.auto_stop_enabled
                         and status.raw_auto_stop_threshold > 0):
-                    raise RuntimeError('Drill reports Auto-Stop state 02; spindle start will not be retried')
+                    error = RuntimeError('Drill reports Auto-Stop state 02; spindle start will not be retried')
+                    error.above_stop_threshold = (
+                        status.impedance_valid and status.raw_impedance > status.raw_auto_stop_threshold
+                    )
+                    raise error
                 return status.powered
             return decode_drill(reply)
 
@@ -602,6 +606,19 @@ class StereoDrive:
         finally:
             self._lock.release()
 
+    def reset_drill_auto_stop(self, raw_threshold):
+        """Restore the requested mode after Stop, with the spindle left off."""
+        session = self._require()
+        session.drill_reset_reported_stopped = False
+        self.set_drill_auto_stop(False)
+        status = self.set_drill_auto_stop(True, raw_threshold=raw_threshold)
+        if status.powered or not status.auto_stop_enabled or status.raw_auto_stop_threshold != raw_threshold:
+            raise RuntimeError('Drill OFF and restored Auto-Stop settings could not be verified')
+        session.drill_reset_reported_stopped = (
+            status.power_code == 2 and status.impedance_valid and status.raw_impedance > raw_threshold
+        )
+        return status
+
     def _set_drill(self, enabled):
         if enabled and not self.allow_drill: raise ValueError('Drill ON requires allow_drill=True')
         if not self._lock.acquire(blocking=False): raise RuntimeError('Controller busy; use stop() to cancel')
@@ -614,6 +631,11 @@ class StereoDrive:
                 s.refresh()
                 if self._stopping.is_set(): raise InterruptedError('Stop in progress')
             try:
+                # The last reset can leave code 02 visible with the drill off.
+                # Give one explicit start its confirmation window. Never
+                # resend ON if that residual code persists or a start trips.
+                residual_stop = enabled and s.drill_reset_reported_stopped
+                s.drill_reset_reported_stopped = False
                 last_reported_state = None
                 last_query_error = None
                 attempts_completed = 0
@@ -630,6 +652,10 @@ class StereoDrive:
                             last_reported_state = self._drill_state_locked(s, reject_auto_stopped=enabled)
                             last_query_error = None
                         except Exception as query_exc:
+                            if residual_stop and getattr(query_exc, 'above_stop_threshold', False):
+                                last_query_error = str(query_exc)
+                                time.sleep(.1)
+                                continue
                             last_query_error = str(query_exc)
                             last_reported_state = None
                             raise
@@ -638,6 +664,10 @@ class StereoDrive:
                                       attempt=attempt + 1)
                             return enabled
                         time.sleep(.1)
+                    if residual_stop:
+                        if last_query_error:
+                            raise RuntimeError(last_query_error)
+                        break
                     if attempt < self.drill_state_retries:
                         self._log('DRILL_POWER_RETRY', enabled=enabled,
                                   attempt=attempt + 1, next_attempt=attempt + 2)

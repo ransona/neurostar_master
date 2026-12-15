@@ -131,6 +131,29 @@ class APITests(unittest.TestCase):
         with patch.object(transport, 'exchange', side_effect=exchange):
             self.assertTrue(drive.drill_on())
 
+    def test_reset_with_residual_code02_confirms_one_explicit_start(self):
+        drive = self.drive(allow_drill=True)
+        transport = drive._session.transport
+        original_exchange = transport.exchange
+        running_samples = 0
+
+        def exchange(packet, size):
+            nonlocal running_samples
+            reply = original_exchange(packet, size)
+            if packet != b'\xaf\x12':
+                return reply
+            if transport.drill_on:
+                running_samples += 1
+            code = 1 if running_samples >= 2 else 2
+            return bytes((0x12, code, reply[2], 0, 1)) + struct.pack('<i', 2700) + reply[9:]
+
+        with patch.object(transport, 'exchange', side_effect=exchange):
+            status = drive.reset_drill_auto_stop(1000)
+            self.assertEqual(status.power_code, 2)
+            self.assertNotIn(b'\xaf\x11\x01', transport.packets)
+            self.assertTrue(drive.drill_on())
+        self.assertEqual(transport.packets.count(b'\xaf\x11\x01'), 1)
+
     def test_impedance_guard_stops_moving_dv_and_records_both_timings(self):
         drive = self.drive(allow_dv=True, allow_drill=True)
         transport = drive._session.transport

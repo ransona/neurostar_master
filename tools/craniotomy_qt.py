@@ -1439,7 +1439,8 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_audio = None
         self._impedance_mode_error = None
         self._auto_stop_recovery_pending = False
-        self._auto_stop_recovery_started = False
+        self._auto_stop_seen = False
+        self._auto_stop_restart_cancelled = threading.Event()
         self._drill_auto_stop_pending = False
         self._auto_stop_default_pending = False
         self._impedance_toggle_requested = False
@@ -1521,6 +1522,7 @@ class CraniotomyWindow(QMainWindow):
     def _poll_drill_impedance(self) -> None:
         drive = getattr(self.controller, "drive", None)
         if drive is not self._impedance_drive:
+            self._auto_stop_seen = False
             self._impedance_drive = drive
             self._impedance_failed = False
             self._auto_stop_default_pending = drive is not None
@@ -1539,7 +1541,8 @@ class CraniotomyWindow(QMainWindow):
                     self._impedance_tab_status.setText(message)
                 if self._impedance_popup_status is not None:
                     self._impedance_popup_status.setText(message)
-        if drive is None or self._impedance_pending or self._impedance_failed or self._drill_auto_stop_pending:
+        if (drive is None or self._impedance_pending or self._impedance_failed
+                or self._drill_auto_stop_pending or self._auto_stop_recovery_pending):
             if self._impedance_tab_plot is not None:
                 self._impedance_tab_plot.update()
             return
@@ -1565,11 +1568,6 @@ class CraniotomyWindow(QMainWindow):
             self.impedance_label.setText("Impedance: --")
             self.impedance_label.setToolTip(f"Polling stopped. Click to retry or double-click to open the live plot. {error}")
             self.event_log.write("drill.impedance_read_failed", error=error)
-        elif (value is not None
-              and getattr(value, "power_code", None) == 2
-              and bool(getattr(value, "auto_stop_enabled", False))
-              and int(getattr(value, "raw_auto_stop_threshold", 0)) > 0):
-            self._handle_auto_stop_trigger(drive, value)
         elif value is not None:
             mode = self._impedance_mode_label(value)
             if not value.auto_stop_enabled:
@@ -1584,6 +1582,12 @@ class CraniotomyWindow(QMainWindow):
             self.impedance_label.setToolTip(tooltip)
         self._handle_impedance_plot_sample(value, error)
         if value is None:
+            return
+        if value.power_code != 2:
+            self._auto_stop_seen = False
+        elif value.auto_stop_enabled and value.raw_auto_stop_threshold > 0:
+            self._handle_auto_stop_trigger(drive, value)
+        if self._auto_stop_recovery_pending:
             return
         if self._impedance_toggle_requested:
             self._impedance_toggle_requested = False
@@ -1638,7 +1642,7 @@ class CraniotomyWindow(QMainWindow):
         self._sync_impedance_tab_threshold(value)
         if getattr(self, "_impedance_tab_auto_stop", None) is not None and self._impedance_tab_auto_stop.isChecked():
             drive = getattr(self.controller, "drive", None)
-            if drive is not None:
+            if drive is not None and self._require_idle("Drill Auto-Stop"):
                 self._set_drill_auto_stop(drive, value, automatic=False)
 
     def _set_impedance_tab_auto_stop(self, enabled: bool) -> None:
@@ -1669,23 +1673,8 @@ class CraniotomyWindow(QMainWindow):
         if drive is None:
             QMessageBox.information(self, "Reset Auto-Stop", "Connect to the controller first.")
             return
-        self._drill_auto_stop_pending = True
-        self._impedance_mode_error = None
         threshold = self.drill_stop_threshold.value() if self._impedance_tab_auto_stop.isChecked() else 0
-
-        def worker() -> None:
-            try:
-                # The controller must be stopped before changing Auto-Stop.
-                # Toggle the mode off, then restore Monitoring or the selected
-                # threshold. Neither command powers the spindle.
-                drive.set_drill_auto_stop(False)
-                status = drive.set_drill_auto_stop(True, raw_threshold=threshold)
-            except Exception as exc:
-                self.drill_auto_stop_finished_signal.emit(drive, None, str(exc), False)
-            else:
-                self.drill_auto_stop_finished_signal.emit(drive, status, None, False)
-
-        threading.Thread(target=worker, daemon=True).start()
+        self._start_auto_stop_reset(drive, threshold)
 
     @staticmethod
     def _impedance_mode_label(status) -> str:
@@ -1697,10 +1686,17 @@ class CraniotomyWindow(QMainWindow):
         self._drill_auto_stop_pending = True
         self._impedance_mode_error = None
         self.impedance_label.setText("Impedance: Switching…")
+        self._auto_stop_restart_cancelled.clear()
 
         def worker() -> None:
             try:
+                running = not automatic and drive.drill_state()
+                if running:
+                    drive.drill_off()
                 status = drive.set_drill_auto_stop(True, raw_threshold=threshold)
+                if running and threshold > 0 and not self._auto_stop_restart_cancelled.is_set():
+                    drive.drill_on()
+                    status = drive.try_read_drill_status()
             except Exception as exc:
                 self.drill_auto_stop_finished_signal.emit(drive, None, str(exc), automatic)
             else:
@@ -1709,6 +1705,8 @@ class CraniotomyWindow(QMainWindow):
         threading.Thread(target=worker, daemon=True).start()
 
     def _finish_drill_auto_stop(self, drive, status, error, automatic) -> None:
+        reset = self._auto_stop_recovery_pending
+        self._auto_stop_recovery_pending = False
         self._drill_auto_stop_pending = False
         if drive is not getattr(self.controller, "drive", None):
             return
@@ -1727,6 +1725,38 @@ class CraniotomyWindow(QMainWindow):
             self._poll_drill_impedance()
         else:
             self._show_drill_impedance(drive, status, None)
+            if reset:
+                self.controller.consume_auto_stop_triggered()
+                self.controller.cancelled.clear()
+                self.set_status(
+                    "Drill off. Auto-Stop settings restored, but the controller still reports code 02."
+                    if status.power_code == 2 else "Auto-Stop reset. Drill off."
+                )
+
+    def _start_auto_stop_reset(self, drive, threshold) -> None:
+        self._auto_stop_recovery_pending = True
+        self._auto_stop_seen = True
+        self._auto_stop_default_pending = False
+        self._impedance_failed = False
+        self._impedance_mode_error = None
+        self._impedance_toggle_requested = False
+        with self._keyboard_move_lock:
+            self._keyboard_move_queue.clear()
+            self._keyboard_move_cancelled = self._keyboard_move_active
+            self._keyboard_move_resume_after_cancel = False
+        self.set_status("Resetting Auto-Stop. Stopping the drill and motion…")
+
+        def worker() -> None:
+            try:
+                self.controller.stop()
+                drive.drill_off()
+                status = drive.reset_drill_auto_stop(threshold)
+            except Exception as exc:
+                self.drill_auto_stop_finished_signal.emit(drive, None, str(exc), False)
+            else:
+                self.drill_auto_stop_finished_signal.emit(drive, status, None, False)
+
+        threading.Thread(target=worker, daemon=True).start()
 
     def open_impedance_plot(self) -> None:
         if self._impedance_plot_dialog is not None:
@@ -1820,40 +1850,19 @@ class CraniotomyWindow(QMainWindow):
 
     def _handle_auto_stop_trigger(self, drive, status=None) -> None:
         """Stop and recover after hardware Auto-Stop reports power code 02."""
-        if self._auto_stop_recovery_pending:
+        if self._auto_stop_seen or self._auto_stop_recovery_pending or self._drill_auto_stop_pending:
             return
-        self._auto_stop_recovery_pending = True
-        self._auto_stop_recovery_started = False
         self.event_log.write(
             "drill.auto_stop_triggered",
-            raw_impedance=int(getattr(status, "raw_impedance", 0)),
-            raw_threshold=int(getattr(status, "raw_auto_stop_threshold", self.drill_stop_threshold.value())),
+            raw_impedance=status.raw_impedance if status else None,
+            raw_threshold=status.raw_auto_stop_threshold if status else None,
         )
-        # This also stops an active keyboard move and drops every queued leg.
-        self.cancel_keyboard_move_queue()
-        self.set_status("Auto-Stop triggered: drill OFF; queued axis movements cancelled. Resetting hardware state…")
-        QTimer.singleShot(0, self._finish_auto_stop_recovery_when_idle)
-
-    def _finish_auto_stop_recovery_when_idle(self) -> None:
-        if not self._auto_stop_recovery_pending:
-            return
-        try:
-            if (self.controller.has_active_motion() or self.controller.is_hardware_moving()
-                    or self._drill_auto_stop_pending):
-                QTimer.singleShot(100, self._finish_auto_stop_recovery_when_idle)
-                return
-        except Exception as exc:
-            self.set_status(f"Auto-Stop recovery waiting for idle hardware: {exc}")
-            QTimer.singleShot(200, self._finish_auto_stop_recovery_when_idle)
-            return
-        if self._auto_stop_recovery_started:
-            return
-        self._auto_stop_recovery_started = True
-        # Reuse the guarded Reset Auto-Stop command; it turns the drill OFF,
-        # clears the latch, and reapplies the configured threshold if enabled.
-        self._reset_drill_auto_stop()
-        self._auto_stop_recovery_pending = False
-        self._auto_stop_recovery_started = False
+        self.drill_stop_requested.set()
+        self.single_hole_cancel_requested.set()
+        self.injection_stop_requested.set()
+        self._start_auto_stop_reset(
+            drive, status.raw_auto_stop_threshold if status else self.drill_stop_threshold.value()
+        )
 
     def _set_impedance_audio_enabled(self, enabled: bool) -> None:
         if self._impedance_tab_pitch is not None and self._impedance_tab_pitch.isChecked() != enabled:
@@ -3673,6 +3682,8 @@ class CraniotomyWindow(QMainWindow):
     def _motion_is_active(self, *, include_validation_modal: bool = True) -> bool:
         return bool(
             self.drill_recovery_active
+            or self._auto_stop_recovery_pending
+            or self._drill_auto_stop_pending
             or
             (self.drill_thread is not None and self.drill_thread.is_alive())
             or (self.single_hole_thread is not None and self.single_hole_thread.is_alive())
@@ -9346,7 +9357,8 @@ class CraniotomyWindow(QMainWindow):
             return None
 
     def refresh_live_position(self) -> None:
-        if self.validation_move_active or getattr(self, "_drill_auto_stop_pending", False):
+        if (self.validation_move_active or getattr(self, "_drill_auto_stop_pending", False)
+                or getattr(self, "_auto_stop_recovery_pending", False)):
             return
         try:
             estimated = self._estimated_move
@@ -10954,6 +10966,7 @@ class CraniotomyWindow(QMainWindow):
             self._set_single_hole_status("Paused hole cancelled; tool remains retracted.")
 
     def stop_motion(self) -> None:
+        self._auto_stop_restart_cancelled.set()
         self.event_log.write("movement.stop_requested", operation_active=self._motion_is_active())
         self.drill_stop_requested.set()
         if self.single_hole_thread is not None and self.single_hole_thread.is_alive():

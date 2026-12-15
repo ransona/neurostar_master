@@ -47,6 +47,7 @@ class Session:
         self.cancel = threading.Event(); self.fault = None; self.busy = False
         self.drill_status_requested = threading.Event()
         self.latest_drill_status = None
+        self.drill_reset_reported_stopped = False
         self.invalidation_scope = None
         self.scales = {a: float(scales[a]) for a in AXES}
         if any(not math.isfinite(v) or not 100 <= v <= 100000 for v in self.scales.values()):

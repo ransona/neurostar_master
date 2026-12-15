@@ -137,7 +137,6 @@ class StereoDriveController:
                     # not a loss of USB position state. Preserve the session
                     # so OFF, threshold reset, and recovery commands remain
                     # available to the operator.
-                    self.last_rejection = str(exc)
                     self.auto_stop_triggered = True
                 else:self.error = str(exc)
                 if not asynchronous: raise StereoDriveError(str(exc)) from exc
