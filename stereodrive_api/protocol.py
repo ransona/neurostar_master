@@ -54,6 +54,11 @@ def drill_power(enabled):
 def drill_query():
     return bytes((0xaf, 0x12))
 
+def drill_auto_stop(enabled):
+    if type(enabled) is not bool:
+        raise ValueError('Drill Auto-Stop requires bool')
+    return bytes((0xaf, 0x37, int(enabled), 1))
+
 def decode_drill(data):
     if len(data) != 14 or data[0] != 0x12 or data[1] not in (0,1):
         raise RuntimeError('Unexpected drill-state reply')
@@ -64,3 +69,18 @@ def decode_drill_impedance(data):
     """Return the raw level used by StereoDrive's Avg display."""
     decode_drill(data)
     return struct.unpack_from('<i', data, 5)[0]
+
+
+@dataclass(frozen=True)
+class DrillStatus:
+    powered: bool
+    auto_stop_enabled: bool
+    impedance_valid: bool
+    raw_impedance: int
+
+
+def decode_drill_status(data):
+    raw = decode_drill_impedance(data)
+    if data[2] not in (0, 1) or data[4] not in (0, 1):
+        raise RuntimeError('Unexpected drill Auto-Stop or impedance status')
+    return DrillStatus(bool(data[1]), bool(data[2]), bool(data[4]), raw)

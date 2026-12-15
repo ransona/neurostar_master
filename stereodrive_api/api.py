@@ -6,7 +6,7 @@ import threading
 import time
 from datetime import datetime, timezone
 from .controller import Session, StateStore, MemoryStateStore
-from .protocol import AXES, BACKLASH, SIGNS, drill_power, drill_query, decode_drill, decode_drill_impedance
+from .protocol import AXES, BACKLASH, SIGNS, drill_power, drill_query, decode_drill, drill_auto_stop, decode_drill_status
 from .calibration import Calibration
 from .transport import Simulator, WindowsSerial
 from .limits import validate_limits, check_target
@@ -501,6 +501,11 @@ class StereoDrive:
 
     def try_read_drill_impedance(self):
         """Read the raw impedance level when the connected session is available."""
+        status = self.try_read_drill_status()
+        return status.raw_impedance if status is not None else None
+
+    def try_read_drill_status(self):
+        """Read drill power, Auto-Stop, and impedance without waiting for the session lock."""
         if self._stopping.is_set() or not self._lock.acquire(blocking=False):
             return None
         try:
@@ -510,9 +515,48 @@ class StereoDrive:
             if not session.io_lock.acquire(blocking=False):
                 return None
             try:
-                return decode_drill_impedance(session.transport.exchange(drill_query(), 14))
+                return decode_drill_status(session.transport.exchange(drill_query(), 14))
             finally:
                 session.io_lock.release()
+        finally:
+            self._lock.release()
+
+    def set_drill_auto_stop(self, enabled):
+        """Set the native Auto-Stop mode while idle with the spindle reported OFF."""
+        command = drill_auto_stop(enabled)
+        if not self.allow_drill:
+            raise ValueError('Drill Auto-Stop requires allow_drill=True')
+        if not self._lock.acquire(blocking=False):
+            raise RuntimeError('Controller busy')
+        try:
+            session = self._require()
+            if self._stopping.is_set() or session.fault:
+                raise RuntimeError('Controller is stopping or faulted')
+            session.refresh()
+            with session.io_lock:
+                status = decode_drill_status(session.transport.exchange(drill_query(), 14))
+                if status.powered:
+                    raise RuntimeError('Turn the drill off before changing Auto-Stop')
+                if status.auto_stop_enabled == enabled:
+                    return status
+                if self._stopping.is_set():
+                    raise InterruptedError('Stop requested')
+                self._log('DRILL_AUTO_STOP_REQUESTED', enabled=enabled)
+                try:
+                    session.transport.write(command)
+                    deadline = time.monotonic() + self.drill_state_timeout_seconds
+                    while time.monotonic() < deadline:
+                        if self._stopping.is_set():
+                            raise InterruptedError('Stop requested')
+                        status = decode_drill_status(session.transport.exchange(drill_query(), 14))
+                        if status.auto_stop_enabled == enabled:
+                            self._log('DRILL_AUTO_STOP_CONFIRMED', enabled=enabled)
+                            return status
+                        time.sleep(.05)
+                    raise RuntimeError('Controller did not confirm the requested Auto-Stop state')
+                except Exception as exc:
+                    self._log('DRILL_AUTO_STOP_FAILED', enabled=enabled, error=str(exc))
+                    raise
         finally:
             self._lock.release()
 

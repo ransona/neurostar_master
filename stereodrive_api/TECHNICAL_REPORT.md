@@ -73,6 +73,21 @@ application's displayed resistance. Its meaning, units, and relationship to
 resistance remain unverified. The capture and per-file metadata are archived at
 [`data/captures/usb-20261022/resistance-passive/`](data/captures/usb-20261022/resistance-passive/).
 
+On 2026-12-15, a passive capture of the native Auto-Stop checkbox with the
+spindle off confirmed `AF 37 01 01` to enable and `AF 37 00 01` to disable.
+The native client then polled `AF 12`; no separate write acknowledgement was
+seen. Zero-based reply byte 2 confirmed the requested state. Byte 4 is the
+impedance-valid flag and bytes 5–8 are the signed little-endian live value.
+After disable, reply `12 00 00 00 01 8d 0a 00 00 8c 0a 00 00 00` still held
+2701, so display requires both Auto-Stop enabled and valid impedance. The
+separate threshold stayed at 2700. Raw units remain unverified.
+
+The planner exposes this mode in **Options → Show live impedance plot**. It
+changes the controller's Auto-Stop setting explicitly, while idle and with
+drill power reported off. Opening or closing the plot leaves that setting
+alone. The checkbox capture confirms the mode and telemetry behavior with the
+spindle off. It does not validate automatic spindle stopping under load.
+
 Target offsets: bytes 0–2 are AF, 0C and selector; 3–6 signed int32 little-endian
 target; 7–8, 9–10 and 11–12 three little-endian uint16 profile fields; 13–16 four
 profile/flag bytes. Selectors are AP 0x40, ML 0x50, DV 0x60, piston 0x70.

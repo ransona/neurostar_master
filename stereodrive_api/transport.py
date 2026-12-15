@@ -132,12 +132,15 @@ class Simulator:
             raw = json.loads(self.device_file.read_text(encoding='utf-8'))
         self.raw = dict(raw or dict(AP=105280, ML=75864, DV=41767, PISTON=-8572))
         self.drill_on = False
+        self.drill_auto_stop = False
         self.pending = {}; self.packets = []; self.closed = False
 
     def write(self, data):
         self.packets.append(data); self.log('OUT', hex=data.hex())
         if data[:2] == b'\xaf\x11':
             self.drill_on = bool(data[2])
+        if data[:2] == b'\xaf\x37':
+            self.drill_auto_stop = bool(data[2])
         if data[:2] == b'\xaf\x0f':
             axis = next(a for a in AXES if SELECTORS[a] == data[2])
             pending = self.pending.pop(axis, None)
@@ -153,7 +156,7 @@ class Simulator:
     def exchange(self, data, size):
         self.write(data)
         if data == bytes((0xaf, 0x12)):
-            reply = bytes((0x12, int(self.drill_on))) + bytes(12)
+            reply = bytes((0x12, int(self.drill_on), int(self.drill_auto_stop))) + bytes(11)
             self.log('IN', hex=reply.hex())
             return reply
         axis = next(a for a in AXES if SELECTORS[a] == data[2])

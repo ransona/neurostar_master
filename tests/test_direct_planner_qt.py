@@ -14,7 +14,7 @@ if HAS_QT:
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
     from PySide6.QtCore import QTimer,QEvent,Qt
     from PySide6.QtGui import QKeyEvent,QImage
-    from PySide6.QtWidgets import QApplication,QPushButton,QCheckBox,QDialog,QComboBox,QMessageBox,QDoubleSpinBox
+    from PySide6.QtWidgets import QApplication,QPushButton,QCheckBox,QDialog,QComboBox,QMessageBox,QDoubleSpinBox,QLabel
     import craniotomy_qt as planner
     from direct_api_controller import StereoDriveController
     from stereodrive_api import Calibration
@@ -57,6 +57,24 @@ class PlannerTests(unittest.TestCase):
         while self.window.controller.has_active_motion() and time.monotonic()<deadline:
             self.app.processEvents();time.sleep(.01)
         self.assertFalse(self.window.controller.has_active_motion())
+
+    def test_impedance_plot_auto_stop_controls(self):
+        self.connect(allow_drill=True)
+        self.window.open_impedance_plot()
+        dialog = self.window._impedance_plot_dialog
+        try:
+            buttons = {button.text(): button for button in dialog.findChildren(QPushButton)}
+            status = dialog.findChildren(QLabel)[-1]
+            for label, expected in (('Enable Auto-Stop', 'Auto-Stop is on'),
+                                    ('Disable Auto-Stop', 'Auto-Stop is off')):
+                buttons[label].click()
+                deadline = time.monotonic() + 2
+                while expected not in status.text() and time.monotonic() < deadline:
+                    self.app.processEvents()
+                    time.sleep(.01)
+                self.assertIn(expected, status.text())
+        finally:
+            dialog.close()
 
     def test_named_go_to_positions_persist_in_general_settings(self):
         self.window.named_locations={

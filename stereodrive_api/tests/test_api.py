@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest.mock import patch
 from stereodrive_api import StereoDrive, Calibration
-from stereodrive_api.protocol import target, BACKLASH
+from stereodrive_api.protocol import target, BACKLASH, decode_drill_status
 
 INITIAL = dict(AP=0, ML=261, DV=0, PISTON=0)
 
@@ -37,6 +37,27 @@ class APITests(unittest.TestCase):
         self.assertEqual(target('PISTON', -1133, 1).hex(), 'af0c7093fbffff1c07401f401f00010004')
         self.assertEqual(target('DV', 41245, 1)[15], 1)
         self.assertEqual(target('DV', 41819, -1)[15], 0)
+
+    def test_auto_stop_changes_only_the_requested_mode(self):
+        drive = self.drive(allow_drill=True)
+        transport = drive._session.transport
+        self.assertTrue(drive.set_drill_auto_stop(True).auto_stop_enabled)
+        self.assertFalse(drive.drill_state())
+        self.assertFalse(drive.set_drill_auto_stop(False).auto_stop_enabled)
+        self.assertEqual([p.hex() for p in transport.packets if p[:2] == b'\xaf\x37'],
+                         ['af370101', 'af370001'])
+        transport.drill_on = True
+        with self.assertRaisesRegex(RuntimeError, 'Turn the drill off'):
+            drive.set_drill_auto_stop(True)
+        self.assertEqual(sum(p[:2] == b'\xaf\x37' for p in transport.packets), 2)
+
+    def test_native_auto_stop_reply_can_keep_a_stale_impedance_value(self):
+        live = decode_drill_status(bytes.fromhex('1200010101840a00008c0a000000'))
+        disabled = decode_drill_status(bytes.fromhex('12000000018d0a00008c0a000000'))
+        self.assertTrue(live.auto_stop_enabled and live.impedance_valid)
+        self.assertEqual(live.raw_impedance, 2692)
+        self.assertFalse(disabled.auto_stop_enabled)
+        self.assertEqual(disabled.raw_impedance, 2701)
 
     def test_new_reference_requires_all_verified_states(self):
         d=StereoDrive(state_path=self.path)
@@ -357,7 +378,7 @@ class APITests(unittest.TestCase):
     def test_drill_timeout_attempts_off_without_on_retry(self):
         d=self.drive(allow_drill=True,drill_state_timeout_seconds=1,drill_state_retries=0);original=d._session.transport.exchange
         def unknown(data,size):
-            if data==bytes.fromhex('af12'):return bytes(14)
+            if data==bytes.fromhex('af12'):return b'\x12' + bytes(13)
             return original(data,size)
         d._session.transport.exchange=unknown
         try:
