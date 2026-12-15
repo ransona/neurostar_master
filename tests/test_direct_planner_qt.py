@@ -1791,7 +1791,8 @@ class PlannerTests(unittest.TestCase):
         warning_messages=[call.args[2] for call in self.dialogs.warning.call_args_list if len(call.args)>=3]
         self.assertTrue(any("entered in nL" in text for text in warning_messages))
         self.assertTrue(any("below 500 nL is invalid" in text and "3500 nL" in text for text in warning_messages))
-        self.assertEqual(reconnect_calls[0][1],None)
+        self.assertEqual(set(reconnect_calls[0][1]),{"AP", "ML", "DV", "PISTON"})
+        self.assertTrue(reconnect_calls[0][3]["new_reference"])
         self.assertEqual(reconnect_calls[0][2],live_root/"api-state.json")
         self.assertEqual(fake_drivers[0].moves[:4],[("AP",.2),("ML",.2),("DV",.2),("PISTON",50.)])
         profile=json.loads((live_root/"direct-control.json").read_text())

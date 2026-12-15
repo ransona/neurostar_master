@@ -3569,12 +3569,25 @@ class CraniotomyWindow(QMainWindow):
             if jog_context["calibration_saved"]:
                 try:
                     self.controller.live = True
+                    recovered_calibration = Calibration(**live_profile["calibration"])
+                    # A completed USB calibration is an explicit new verified
+                    # reference.  Do not depend on the previously invalid
+                    # movement journal being restorable: the calibration jog
+                    # has just measured fresh counts and direction history.
                     self.controller.connect(
-                        Calibration(**live_profile["calibration"]), None,
+                        recovered_calibration,
+                        recovered_calibration.anchor_backlash,
                         live_config_root / "api-state.json",
+                        new_reference=True,
                         allow_dv=True, allow_piston=True, allow_drill=True,
                         speed=int(live_profile.get("speed_mm_s", 1)), allow_pulsed=True,
                         travel_limits=live_profile.get("travel_limits"))
+                    self.event_log.write(
+                        "usb.calibration_reconnected",
+                        new_reference=True,
+                        recovery_of_invalid_state=True,
+                        state_path=str(live_config_root / "api-state.json"),
+                    )
                     self.direct_control_settings.update(live_profile)
                     self._direct_control_settings_loaded = True
                     self.setWindowTitle("Neurostar — Direct USB API Planner · LIVE")
