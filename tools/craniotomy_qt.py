@@ -1654,6 +1654,32 @@ class CraniotomyWindow(QMainWindow):
             automatic=False,
         )
 
+    def _reset_drill_auto_stop(self) -> None:
+        """Clear a latched Auto-Stop mode without starting the drill."""
+        if self._drill_auto_stop_pending or not self._require_idle("Reset Auto-Stop"):
+            return
+        drive = getattr(self.controller, "drive", None)
+        if drive is None:
+            QMessageBox.information(self, "Reset Auto-Stop", "Connect to the controller first.")
+            return
+        self._drill_auto_stop_pending = True
+        self._impedance_mode_error = None
+        threshold = self.drill_stop_threshold.value() if self._impedance_tab_auto_stop.isChecked() else 0
+
+        def worker() -> None:
+            try:
+                # The controller must be stopped before changing Auto-Stop.
+                # Toggle the mode off, then restore Monitoring or the selected
+                # threshold. Neither command powers the spindle.
+                drive.set_drill_auto_stop(False)
+                status = drive.set_drill_auto_stop(True, raw_threshold=threshold)
+            except Exception as exc:
+                self.drill_auto_stop_finished_signal.emit(drive, None, str(exc), False)
+            else:
+                self.drill_auto_stop_finished_signal.emit(drive, status, None, False)
+
+        threading.Thread(target=worker, daemon=True).start()
+
     @staticmethod
     def _impedance_mode_label(status) -> str:
         if not status.auto_stop_enabled:
@@ -1710,6 +1736,10 @@ class CraniotomyWindow(QMainWindow):
         pitch_feedback = QCheckBox("Pitch feedback")
         pitch_feedback.setToolTip("Lower impedance produces a higher tone.")
         layout.addWidget(pitch_feedback)
+        reset_button = QPushButton("Reset Auto-Stop")
+        reset_button.setToolTip("Clear a latched Auto-Stop state without turning the drill on.")
+        reset_button.clicked.connect(self._reset_drill_auto_stop)
+        layout.addWidget(reset_button)
         status = QLabel("Starting…")
         layout.addWidget(status)
         self._impedance_plot_dialog = dialog
@@ -2489,6 +2519,10 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_tab_auto_stop = QCheckBox("Auto-Stop")
         self._impedance_tab_auto_stop.setToolTip("Enable hardware Auto-Stop at the threshold shown above; unchecked uses threshold zero (Monitoring).")
         self._impedance_tab_auto_stop.toggled.connect(self._set_impedance_tab_auto_stop)
+        reset_auto_stop_btn = QPushButton("Reset Auto-Stop")
+        reset_auto_stop_btn.setToolTip("Clear a latched Auto-Stop state without turning the drill on.")
+        reset_auto_stop_btn.clicked.connect(self._reset_drill_auto_stop)
+        impedance_header.addWidget(reset_auto_stop_btn)
         impedance_header.addWidget(self._impedance_tab_auto_stop)
         impedance_header.addStretch(1)
         impedance_layout.addLayout(impedance_header)
