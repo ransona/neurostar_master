@@ -294,55 +294,107 @@ class PositionReadout(QLabel):
         super().mouseDoubleClickEvent(event)
 
 
+class ImpedanceReadout(QPushButton):
+    singleClicked = Signal()
+    doubleClicked = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__("Impedance: --", parent)
+        self._double_click_release = False
+        self._click_timer = QTimer(self)
+        self._click_timer.setSingleShot(True)
+        self._click_timer.setTimerType(Qt.TimerType.PreciseTimer)
+        self._click_timer.timeout.connect(self.singleClicked.emit)
+        self.clicked.connect(lambda: self._click_timer.start(QApplication.doubleClickInterval()))
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802
+        self._double_click_release = False
+        super().mousePressEvent(event)
+
+    def mouseDoubleClickEvent(self, event) -> None:  # noqa: N802
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._click_timer.stop()
+            self._double_click_release = True
+            self.setDown(False)
+            self.doubleClicked.emit()
+            event.accept()
+            return
+        super().mouseDoubleClickEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802
+        if self._double_click_release and event.button() == Qt.MouseButton.LeftButton:
+            self._double_click_release = False
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+
 class ImpedancePlotWidget(QWidget):
     """Small dependency-free live plot for raw drill impedance samples."""
 
+    WINDOW_SECONDS = 30
+    MAX_IMPEDANCE = 3000
+
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.samples: list[float | None] = []
+        self.samples: list[tuple[float, int | None]] = []
         self.setMinimumSize(620, 280)
 
-    def set_samples(self, samples: list[float | None]) -> None:
-        self.samples = list(samples[-300:])
+    def add_sample(self, value: int | None) -> None:
+        now = time.monotonic()
+        self.samples.append((now, value))
+        self.samples = [(t, sample) for t, sample in self.samples
+                        if t >= now - self.WINDOW_SECONDS]
+        self.update()
+
+    def clear(self) -> None:
+        self.samples.clear()
         self.update()
 
     def paintEvent(self, event) -> None:  # noqa: N802
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing)
-        rect = self.rect().adjusted(48, 16, -18, -34)
+        rect = QRectF(self.rect()).adjusted(50, 16, -28, -34)
         painter.fillRect(self.rect(), QColor("#fbfdfb"))
+        for value in range(0, self.MAX_IMPEDANCE + 1, 1000):
+            y = rect.bottom() - rect.height() * value / self.MAX_IMPEDANCE
+            painter.setPen(QPen(QColor("#dce6dd"), 1))
+            painter.drawLine(QPointF(rect.left(), y), QPointF(rect.right(), y))
+            painter.setPen(QColor("#526052"))
+            painter.drawText(QRectF(0, y - 10, rect.left() - 8, 20),
+                             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, str(value))
+        for seconds in range(-self.WINDOW_SECONDS, 1, 5):
+            x = rect.right() + rect.width() * seconds / self.WINDOW_SECONDS
+            painter.setPen(QPen(QColor("#dce6dd"), 1))
+            painter.drawLine(QPointF(x, rect.top()), QPointF(x, rect.bottom()))
+            painter.setPen(QColor("#526052"))
+            painter.drawText(QRectF(x - 24, rect.bottom() + 4, 48, 20),
+                             Qt.AlignmentFlag.AlignCenter, f"{seconds} s")
         painter.setPen(QPen(QColor("#b7c8b9"), 1))
         painter.drawRect(rect)
-        values = [value for value in self.samples if isinstance(value, (int, float))]
-        if not values:
-            painter.setPen(QColor("#526052"))
-            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, "Waiting for impedance samples…")
-            return
-        low = min(values)
-        high = max(values)
-        if high <= low:
-            pad = max(1.0, abs(high) * 0.05)
-            low -= pad
-            high += pad
-        painter.setPen(QColor("#526052"))
-        painter.drawText(4, rect.top() + 8, f"{high:g}")
-        painter.drawText(4, rect.bottom(), f"{low:g}")
-        painter.drawText(rect.left(), self.height() - 8, f"last {len(self.samples)} samples (10 Hz)")
+
+        painter.setClipRect(rect)
+        painter.setPen(QPen(QColor("#2563a6"), 2))
+        start = time.monotonic() - self.WINDOW_SECONDS
         points: list[QPointF] = []
-        count = max(1, len(self.samples) - 1)
-        for index, value in enumerate(self.samples):
-            if not isinstance(value, (int, float)):
-                if len(points) > 1:
-                    painter.setPen(QPen(QColor("#2563a6"), 2))
-                    painter.drawPolyline(points)
+
+        def draw_segment() -> None:
+            if len(points) == 1:
+                painter.drawPoint(points[0])
+            elif points:
+                painter.drawPolyline(points)
+
+        for timestamp, value in self.samples:
+            if timestamp < start:
+                continue
+            if value is None:
+                draw_segment()
                 points = []
                 continue
-            x = rect.left() + rect.width() * index / count
-            y = rect.bottom() - (float(value) - low) / (high - low) * rect.height()
+            x = rect.left() + rect.width() * (timestamp - start) / self.WINDOW_SECONDS
+            y = rect.bottom() - rect.height() * value / self.MAX_IMPEDANCE
             points.append(QPointF(x, y))
-        if len(points) > 1:
-            painter.setPen(QPen(QColor("#2563a6"), 2))
-            painter.drawPolyline(points)
+        draw_segment()
 
 
 # Native screenshot helpers are not used by the direct backend. Guard their
@@ -1346,7 +1398,6 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_failed = False
         self._impedance_plot_dialog = None
         self._impedance_plot_widget = None
-        self._impedance_plot_samples: list[float | None] = []
         self._drill_auto_stop_pending = False
         self._impedance_enable_on_connect = False
         self._impedance_toggle_requested = False
@@ -1371,13 +1422,14 @@ class CraniotomyWindow(QMainWindow):
             self._impedance_enable_on_connect = drive is not None
             self._impedance_toggle_requested = False
             self.impedance_label.setText("Impedance: --")
-            self.impedance_label.setToolTip("Click to toggle live impedance and drill Auto-Stop.")
+            self.impedance_label.setToolTip("Click to toggle impedance and drill Auto-Stop. Double-click to open the live plot.")
             if self._impedance_plot_widget is not None:
-                self._impedance_plot_samples = []
-                self._impedance_plot_widget.set_samples([])
+                self._impedance_plot_widget.clear()
                 message = "Waiting for a reading…" if drive is not None else "No direct USB connection."
                 self._impedance_plot_dialog.findChildren(QLabel)[-1].setText(message)
         if drive is None or self._impedance_pending or self._impedance_failed or self._drill_auto_stop_pending:
+            if self._impedance_plot_widget is not None:
+                self._impedance_plot_widget.update()
             return
         self._impedance_pending = True
 
@@ -1399,7 +1451,7 @@ class CraniotomyWindow(QMainWindow):
             self._impedance_failed = True
             self._impedance_toggle_requested = False
             self.impedance_label.setText("Impedance: --")
-            self.impedance_label.setToolTip(f"Polling stopped. Click to retry or reconnect. {error}")
+            self.impedance_label.setToolTip(f"Polling stopped. Click to retry or double-click to open the live plot. {error}")
             self.event_log.write("drill.impedance_read_failed", error=error)
         elif value is not None:
             if not value.auto_stop_enabled:
@@ -1408,7 +1460,7 @@ class CraniotomyWindow(QMainWindow):
                 self.impedance_label.setText(f"Impedance: {value.raw_impedance}")
             else:
                 self.impedance_label.setText("Impedance: On")
-            self.impedance_label.setToolTip("Click to toggle live impedance and drill Auto-Stop.")
+            self.impedance_label.setToolTip("Click to toggle impedance and drill Auto-Stop. Double-click to open the live plot.")
         self._handle_impedance_plot_sample(value, error)
         if value is None:
             return
@@ -1475,16 +1527,12 @@ class CraniotomyWindow(QMainWindow):
         dialog.setWindowTitle("Live Drill Impedance")
         dialog.resize(760, 420)
         layout = QVBoxLayout(dialog)
-        layout.addWidget(QLabel(
-            "Click Impedance in the top bar to toggle drill Auto-Stop while the spindle is off."
-        ))
         plot = ImpedancePlotWidget(dialog)
         layout.addWidget(plot, 1)
         status = QLabel("Starting…")
         layout.addWidget(status)
         self._impedance_plot_dialog = dialog
         self._impedance_plot_widget = plot
-        self._impedance_plot_samples = []
         if getattr(self.controller, "direct_api", False):
             self.impedance_timer.setInterval(100)
         if getattr(self.controller, "drive", None) is None:
@@ -1493,7 +1541,6 @@ class CraniotomyWindow(QMainWindow):
         def closed() -> None:
             self._impedance_plot_dialog = None
             self._impedance_plot_widget = None
-            self._impedance_plot_samples = []
             self.impedance_timer.setInterval(200)
 
         dialog.finished.connect(lambda _result: closed())
@@ -1512,9 +1559,7 @@ class CraniotomyWindow(QMainWindow):
         else:
             sample = value.raw_impedance
             message = f"Auto-Stop is on. Live value: {sample}"
-        self._impedance_plot_samples.append(sample)
-        self._impedance_plot_samples = self._impedance_plot_samples[-300:]
-        self._impedance_plot_widget.set_samples(self._impedance_plot_samples)
+        self._impedance_plot_widget.add_sample(sample)
         self._impedance_plot_dialog.findChildren(QLabel)[-1].setText(message)
 
     def _start_warning_auto_confirm_watcher(self) -> None:
@@ -1724,10 +1769,11 @@ class CraniotomyWindow(QMainWindow):
         self.move_speed_label.setMinimumHeight(42)
         self.move_speed_label.setMinimumWidth(190)
         self.move_speed_label.setToolTip("Keyboard movement step size in millimetres")
-        self.impedance_label = QPushButton("Impedance: --")
+        self.impedance_label = ImpedanceReadout()
         self.impedance_label.setMinimumHeight(42)
-        self.impedance_label.setToolTip("Click to toggle live impedance and drill Auto-Stop.")
-        self.impedance_label.clicked.connect(self._toggle_drill_impedance)
+        self.impedance_label.setToolTip("Click to toggle impedance and drill Auto-Stop. Double-click to open the live plot.")
+        self.impedance_label.singleClicked.connect(self._toggle_drill_impedance)
+        self.impedance_label.doubleClicked.connect(self.open_impedance_plot)
         for label in (self.current_ap_label, self.current_ml_label, self.current_dv_label):
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             label.setProperty("role", "coord")

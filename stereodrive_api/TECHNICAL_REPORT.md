@@ -84,8 +84,10 @@ separate threshold stayed at 2700. Raw units remain unverified.
 
 The planner defaults to Auto-Stop enabled on each connection. Click
 **Impedance** in the top bar to toggle it for that connection. Mode changes
-require an idle controller and drill power reported off. **Options → Show
-live impedance plot** displays the same status and samples at up to 10 Hz.
+require an idle controller and drill power reported off. Double-click
+**Impedance** or use **Options → Show live impedance plot** to display samples
+at up to 10 Hz. Axes are fixed at 0–3000 and the latest 30 seconds. Earlier
+time stays blank until samples fill the window.
 The checkbox capture confirms the mode and telemetry behavior with the spindle
 off. It does not validate automatic spindle stopping under load.
 

@@ -14,6 +14,7 @@ if HAS_QT:
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
     from PySide6.QtCore import QTimer,QEvent,Qt
     from PySide6.QtGui import QKeyEvent,QImage
+    from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication,QPushButton,QCheckBox,QDialog,QComboBox,QMessageBox,QDoubleSpinBox,QLabel
     import craniotomy_qt as planner
     from direct_api_controller import StereoDriveController
@@ -83,6 +84,39 @@ class PlannerTests(unittest.TestCase):
                     self.assertIn(message, status.text())
         finally:
             dialog.close()
+
+    def test_impedance_double_click_opens_plot_without_toggling(self):
+        self.connect(allow_drill=True)
+        button = self.window.impedance_label
+        deadline = time.monotonic() + 2
+        while button.text() != 'Impedance: On' and time.monotonic() < deadline:
+            QTest.qWait(20)
+        self.assertEqual(button.text(), 'Impedance: On')
+        QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+        QTest.mouseDClick(button, Qt.MouseButton.LeftButton)
+        QTest.mouseRelease(button, Qt.MouseButton.LeftButton)
+        QTest.qWait(self.app.doubleClickInterval() + 100)
+        dialog = self.window._impedance_plot_dialog
+        self.assertIsNotNone(dialog)
+        try:
+            self.assertEqual(button.text(), 'Impedance: On')
+            packets = self.window.controller.drive._session.transport.packets
+            self.assertIn(bytes.fromhex('af370101'), packets)
+            self.assertNotIn(bytes.fromhex('af370001'), packets)
+        finally:
+            dialog.close()
+
+    def test_impedance_plot_pads_history_at_fixed_y_scale(self):
+        plot = planner.ImpedancePlotWidget()
+        plot.resize(650, 300)
+        plot.samples = [(60, 1500), (98, 1500), (99, 1500)]
+        with patch.object(planner.time, 'monotonic', return_value=100):
+            image = plot.grab().toImage()
+        def is_trace(x, y):
+            color = image.pixelColor(x, y)
+            return color.blue() - color.red() > 60
+        self.assertTrue(is_trace(596, 141))
+        self.assertFalse(any(is_trace(x, 141) for x in range(50, 580)))
 
     def test_named_go_to_positions_persist_in_general_settings(self):
         self.window.named_locations={
