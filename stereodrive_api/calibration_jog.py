@@ -20,7 +20,18 @@ class CalibrationJog:
         try:
             first=self._snapshot();time.sleep(.2);second=self._snapshot()
             if any(first[a].moving or second[a].moving or first[a].raw!=second[a].raw for a in AXES):raise RuntimeError('Controller must be stationary')
-            self.raw={a:second[a].raw for a in AXES}
+            # A prior timed-out command can leave the controller's command
+            # latch set even though its status flags look idle.  Clear that
+            # latch before presenting the initial calibration movement prompt.
+            # These are Stop/drill-OFF writes only; no target is sent here.
+            self._stop_packets()
+            time.sleep(.1)
+            reset=self._snapshot()
+            if any(reset[a].moving for a in AXES):
+                raise RuntimeError('Controller did not become stationary after the calibration idle reset')
+            if any(reset[a].raw != second[a].raw for a in AXES):
+                raise RuntimeError('Controller counts changed during the calibration idle reset')
+            self.raw={a:reset[a].raw for a in AXES}
             self.normal={a:self.raw[a]-((self.states or {}).get(a) or 0) for a in AXES}
             self.origin=dict(self.normal)
             self.travelled=dict.fromkeys(AXES,0.0)
