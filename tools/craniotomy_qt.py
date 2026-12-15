@@ -1565,7 +1565,10 @@ class CraniotomyWindow(QMainWindow):
             self.impedance_label.setText("Impedance: --")
             self.impedance_label.setToolTip(f"Polling stopped. Click to retry or double-click to open the live plot. {error}")
             self.event_log.write("drill.impedance_read_failed", error=error)
-        elif value is not None and getattr(value, "power_code", None) == 2:
+        elif (value is not None
+              and getattr(value, "power_code", None) == 2
+              and bool(getattr(value, "auto_stop_enabled", False))
+              and int(getattr(value, "raw_auto_stop_threshold", 0)) > 0):
             self._handle_auto_stop_trigger(drive, value)
         elif value is not None:
             mode = self._impedance_mode_label(value)
