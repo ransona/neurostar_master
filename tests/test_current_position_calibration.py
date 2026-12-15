@@ -64,6 +64,27 @@ class CalibrationTests(unittest.TestCase):
             finally:drive._lock.release()
         finally:drive.close()
 
+    def test_uncalibrated_jog_accepts_captured_drill_state_02(self):
+        import tempfile
+        from pathlib import Path
+        from stereodrive_api.calibration_jog import CalibrationJog
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'jog.json'
+            jog = CalibrationJog(dict(AP=0, ML=261, DV=0, PISTON=0), journal_path=path)
+            original_exchange = jog.transport.exchange
+
+            def exchange(packet, size):
+                if packet == b'\xaf\x12':
+                    return bytes.fromhex('1202010101900a00008c0a000048')
+                return original_exchange(packet, size)
+
+            try:
+                with patch.object(jog.transport, 'exchange', side_effect=exchange):
+                    jog.move('DV', .01)
+                self.assertGreater(jog.capture_calibration_counts()['travelled']['DV'], 0)
+            finally:
+                jog.close()
+
     def test_uncalibrated_jog_all_channels_bounds_and_history(self):
         from stereodrive_api.calibration_jog import CalibrationJog
         import tempfile

@@ -131,7 +131,7 @@ validation before changing the transport identity.
 |---|---|
 | `connect(verified_backlash=None, new_reference=False)` | Restore matching saved state, or establish verified calibrated reference; supplied current history must match saved state |
 | `position()` | Fresh idle verification; returns `axes_mm`, `piston_nl_estimate`, `raw_counts`, `backlash_counts`, `simulated` |
-| `move_mm("AP"/"ML"/"DV", signed_delta)` | Blocking single-axis relative move within configured Axis ranges; default captured 2 mm/s profile |
+| `move_mm("AP"/"ML"/"DV", signed_delta)` | Blocking single-axis relative move within configured Axis ranges; default captured 2 mm/s profile. Optional `impedance_stop_below` for supervised DV tests |
 | `move_axis_to(axis, position_mm)` | Blocking calibrated absolute Axis target |
 | `move_axes_to(targets)` | Preflight AP/ML/DV mapping, then sequential moves; omitted axes hold |
 | `validate_axis_path(waypoints)` | Validate complete absolute path/envelope before sending any target |
@@ -251,6 +251,30 @@ use `stop()` first. ON is never automatically retried after uncertainty.
 The drill bytes come from one operator-controlled ON/OFF capture. The new direct
 USB drill methods are tested in simulation only, and require supervised hardware
 validation before practical use. No drill ON command was sent during development.
+
+### Guarded DV move for impedance bench testing
+
+With DV and drill explicitly enabled, `move_mm("DV", delta_mm, impedance_stop_below=raw_threshold)`
+adds a software stop to one bounded relative DV move. It reads impedance before
+issuing the target and between motor-status polls on the same connection. It
+stops on a reading at or below the threshold, loss of a valid reading, or a
+reported spindle stop. A verified interruption raises `InterruptedError` and
+preserves reconciled counts and backlash state. A normal arrival completes the
+axis move and leaves spindle power under operator control.
+
+`IMPEDANCE_STOP_TRIGGERED` records the raw value, trigger reason, and monotonic
+timestamps. `IMPEDANCE_STOP_VERIFIED` reports milliseconds from detection to
+the first DV idle and spindle stopped replies, plus the time until both are
+verified. These are controller observations. Physical stop timing requires
+independent observation. This option leaves the controller's Auto-Stop mode
+unchanged and is separate from the GUI plot and regular drilling workflows.
+Test only on a supervised empty bench with a verified reference and physical
+Stop available.
+
+The captured long drill reply's power code `02` means the spindle is reported
+stopped. As in the native driver, this state passes the calibration OFF check.
+An ON request that observes `02` aborts without another ON write. Any previously
+invalidated motion journal still needs the normal verified reference workflow.
 
 ## Investigation evidence
 

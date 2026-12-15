@@ -257,7 +257,7 @@ class StereoDrive:
                         calibrated=s.absolute_calibration)
         finally: self._lock.release()
 
-    def _move(self, axis, delta):
+    def _move(self, axis, delta, *, impedance_stop_below=None):
         if isinstance(delta,bool):raise ValueError('Movement must be a number, not a boolean')
         delta = float(delta)
         # Validate before accessing hardware or clearing cancellation.
@@ -270,7 +270,8 @@ class StereoDrive:
             if s.fault: raise RuntimeError('Session fault: ' + s.fault)
             s.cancel.clear()
             if self._stopping.is_set(): raise InterruptedError('Stop in progress')
-            try: s.move(axis, 1 if delta > 0 else -1, abs(delta))
+            try: s.move(axis, 1 if delta > 0 else -1, abs(delta),
+                        impedance_stop_below=impedance_stop_below)
             except (ValueError,): raise
             except InterruptedError:
                 # Session.move preserves state only after it has stopped every
@@ -286,15 +287,22 @@ class StereoDrive:
             return dict(s.positions())
         finally: self._lock.release()
 
-    def move_mm(self, axis, delta_mm):
+    def move_mm(self, axis, delta_mm, *, impedance_stop_below=None):
         """One axis, constrained by configured mechanical Axis travel ranges.
 
         Uses captured 2 mm/s profile by default (optional 1 mm/s). No automatic speed zones or collision path.
+        For a supervised DV test, an optional raw impedance threshold stops the
+        move and spindle at or below that reading, or if live telemetry is lost.
         """
         axis = str(axis).upper()
         if axis not in ('AP','ML','DV'): raise ValueError('Axis must be AP, ML or DV')
         if axis == 'DV' and not self.allow_dv: raise ValueError('DV disabled; opt in after checking clearance')
-        return self._move(axis, delta_mm)
+        if impedance_stop_below is not None:
+            if axis != 'DV' or not self.allow_drill:
+                raise ValueError('Impedance stop requires a DV move and allow_drill=True')
+            if type(impedance_stop_below) is not int or not -(2**31) <= impedance_stop_below < 2**31:
+                raise ValueError('Impedance threshold must be a signed 32-bit raw reading')
+        return self._move(axis, delta_mm, impedance_stop_below=impedance_stop_below)
 
     def piston_step(self, direction, volume_nl):
         """Native up/down labels; captured steps within configured piston range.
@@ -489,9 +497,10 @@ class StereoDrive:
         status = self.moving_status()
         return status['any_moving'] if channel is None else status['channels'][str(channel).upper()]
 
-    def _drill_state_locked(self, session):
+    def _drill_state_locked(self, session, *, reject_auto_stopped=False):
         with session.io_lock:
-            return decode_drill(session.transport.exchange(drill_query(), 14))
+            return decode_drill(session.transport.exchange(drill_query(), 14),
+                                reject_auto_stopped=reject_auto_stopped)
 
     def drill_state(self):
         """Reported drill power state; not proof of rotation or RPM."""
@@ -584,7 +593,7 @@ class StereoDrive:
                     while time.monotonic() < deadline:
                         if self._stopping.is_set() and enabled: raise InterruptedError('Stop requested')
                         try:
-                            last_reported_state = self._drill_state_locked(s)
+                            last_reported_state = self._drill_state_locked(s, reject_auto_stopped=enabled)
                             last_query_error = None
                         except Exception as query_exc:
                             last_query_error = str(query_exc)

@@ -59,10 +59,16 @@ def drill_auto_stop(enabled):
         raise ValueError('Drill Auto-Stop requires bool')
     return bytes((0xaf, 0x37, int(enabled), 1))
 
-def decode_drill(data):
-    if len(data) != 14 or data[0] != 0x12 or data[1] not in (0,1):
+def decode_drill(data, *, reject_auto_stopped=False):
+    if len(data) != 14 or data[0] != 0x12:
         raise RuntimeError('Unexpected drill-state reply')
-    return bool(data[1])
+    if data[1] not in (0, 1, 2):
+        raise RuntimeError(f'Unexpected drill-state reply: power code 0x{data[1]:02x}')
+    # Native long AF12 decoder reports spinning only for 01. We observed 02
+    # after Auto-Stop tripped and the code persisted through an OFF write.
+    if data[1] == 2 and reject_auto_stopped:
+        raise RuntimeError('Drill reports Auto-Stop state 02; spindle start will not be retried')
+    return data[1] == 1
 
 
 def decode_drill_impedance(data):
@@ -77,10 +83,11 @@ class DrillStatus:
     auto_stop_enabled: bool
     impedance_valid: bool
     raw_impedance: int
+    power_code: int
 
 
 def decode_drill_status(data):
     raw = decode_drill_impedance(data)
     if data[2] not in (0, 1) or data[4] not in (0, 1):
         raise RuntimeError('Unexpected drill Auto-Stop or impedance status')
-    return DrillStatus(bool(data[1]), bool(data[2]), bool(data[4]), raw)
+    return DrillStatus(data[1] == 1, bool(data[2]), bool(data[4]), raw, data[1])

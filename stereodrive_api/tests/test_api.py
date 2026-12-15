@@ -59,6 +59,64 @@ class APITests(unittest.TestCase):
         self.assertFalse(disabled.auto_stop_enabled)
         self.assertEqual(disabled.raw_impedance, 2701)
 
+    def test_auto_stopped_spindle_does_not_retry_power_on(self):
+        drive = self.drive(allow_drill=True)
+        transport = drive._session.transport
+        original_exchange = transport.exchange
+
+        def exchange(packet, size):
+            if packet == b'\xaf\x12':
+                return bytes.fromhex('1202010101900a00008c0a000048')
+            return original_exchange(packet, size)
+
+        with patch.object(transport, 'exchange', side_effect=exchange):
+            self.assertFalse(drive.drill_state())
+            with self.assertRaisesRegex(RuntimeError, 'Auto-Stop state 02'):
+                drive.drill_on()
+        self.assertEqual(transport.packets.count(b'\xaf\x11\x01'), 1)
+
+    def test_impedance_guard_stops_moving_dv_and_records_both_timings(self):
+        drive = self.drive(allow_dv=True, allow_drill=True)
+        transport = drive._session.transport
+        original_exchange = transport.exchange
+        samples_during_motion = []
+        drive.drill_on()
+
+        def exchange(packet, size):
+            if packet != b'\xaf\x12':
+                return original_exchange(packet, size)
+            moving = 'DV' in transport.pending
+            if moving:
+                samples_during_motion.append(transport.raw['DV'])
+            value = 2500 if len(samples_during_motion) >= 3 else 2800
+            return bytes((0x12, int(transport.drill_on), 1, 0, 1)) + struct.pack('<i', value) + bytes(5)
+
+        with patch.object(transport, 'exchange', side_effect=exchange):
+            with self.assertRaisesRegex(InterruptedError, 'threshold reached'):
+                drive.move_mm('DV', .2, impedance_stop_below=2700)
+        self.assertEqual(len(samples_during_motion), 3)
+        self.assertGreater(drive.position()['axes_mm']['DV'], 0)
+        self.assertLess(drive.position()['axes_mm']['DV'], .2)
+        self.assertFalse(drive.drill_state())
+        self.assertTrue(json.loads(self.path.read_text())['valid'])
+        events = [json.loads(line) for line in self.path.with_suffix('.jsonl').read_text().splitlines()]
+        trigger = next(e for e in events if e['event'] == 'IMPEDANCE_STOP_TRIGGERED')
+        timing = next(e for e in events if e['event'] == 'IMPEDANCE_STOP_VERIFIED')
+        self.assertEqual(trigger['raw_impedance'], 2500)
+        self.assertEqual(trigger['phase'], 'after_target_ack')
+        self.assertGreaterEqual(timing['dv_idle_ms'], 0)
+        self.assertGreaterEqual(timing['spindle_reported_stopped_ms'], 0)
+
+    def test_invalid_impedance_stops_spindle_before_sending_dv_target(self):
+        drive = self.drive(allow_dv=True, allow_drill=True)
+        transport = drive._session.transport
+        drive.drill_on()
+        with self.assertRaisesRegex(InterruptedError, 'Live impedance unavailable'):
+            drive.move_mm('DV', .2, impedance_stop_below=2700)
+        self.assertFalse(any(packet.startswith(b'\xaf\x0c') for packet in transport.packets))
+        self.assertFalse(drive.drill_state())
+        self.assertTrue(json.loads(self.path.read_text())['valid'])
+
     def test_new_reference_requires_all_verified_states(self):
         d=StereoDrive(state_path=self.path)
         with self.assertRaises(ValueError): d.connect()
@@ -325,10 +383,10 @@ class APITests(unittest.TestCase):
                 on_commands[0] += 1
             return original_write(packet)
 
-        def report_after_third_attempt(session):
+        def report_after_third_attempt(session, **kwargs):
             if on_commands[0] < 3:
                 return False
-            return original_state(session)
+            return original_state(session, **kwargs)
 
         clock = [0.0]
         def advance_clock(*_args):

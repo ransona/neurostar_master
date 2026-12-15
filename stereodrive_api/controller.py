@@ -6,7 +6,7 @@ import threading
 import time
 from datetime import datetime, timezone
 from .protocol import (AXES, BACKLASH, SIGNS, STEPS, poll, stop, target, decode_status,
-                       validate_ack, drill_query, decode_drill, drill_power)
+                       validate_ack, drill_query, decode_drill, decode_drill_status, drill_power)
 from .limits import validate_limits, check_target
 
 class StateStore:
@@ -219,7 +219,7 @@ class Session:
         self.invalidation_scope = scope
         self.save(False, self.fault, invalidated_by=scope)
 
-    def move(self, axis, direction, step, publish=lambda readings: None):
+    def move(self, axis, direction, step, publish=lambda readings: None, *, impedance_stop_below=None):
         if self.fault: raise RuntimeError('Faulted session; reconnect with verified state.')
         if axis not in AXES or direction not in (-1, 1) or not math.isfinite(step) or step <= 0 or (axis == 'PISTON' and step not in (10,20,50,100)): raise ValueError('Invalid movement.')
         self.refresh()
@@ -259,14 +259,50 @@ class Session:
         move_started = time.monotonic()
         last_readings = None
         last_sample_time = None
+        impedance_trigger = None
+        target_acknowledged = False
+
+        def check_impedance():
+            nonlocal impedance_trigger
+            query_started = time.monotonic()
+            status = None
+            try:
+                with self.io_lock:
+                    status = decode_drill_status(self.transport.exchange(drill_query(), 14))
+                if not status.powered:
+                    reason = f'Spindle reported stopped (code 0x{status.power_code:02x})'
+                elif not status.auto_stop_enabled or not status.impedance_valid:
+                    reason = 'Live impedance unavailable'
+                elif status.raw_impedance <= impedance_stop_below:
+                    reason = 'Software impedance threshold reached'
+                else:
+                    return
+            except Exception as exc:
+                reason = f'Impedance query failed: {exc}'
+            impedance_trigger = dict(
+                detected_at=time.monotonic(),
+                query_started=query_started,
+                raw_impedance=status.raw_impedance if status is not None else None,
+                threshold=impedance_stop_below,
+                reason=reason,
+                phase='after_target_ack' if target_acknowledged else 'before_target',
+            )
+            raise InterruptedError(reason)
+
         try:
             if self.cancel.is_set(): raise InterruptedError('Stopped before movement.')
+            if impedance_stop_below is not None:
+                check_impedance()
+                if self.cancel.is_set(): raise InterruptedError('Stopped before movement.')
             with self.io_lock:
                 reply = self.transport.exchange(target(axis, requested, direction, self.speed_mm_s), 9)
             validate_ack(axis, reply, old[axis], requested)
+            target_acknowledged = True
             deadline = time.monotonic() + (10 if axis == 'PISTON' else max(10, step/self.speed_mm_s*2+5)); settled = None
             while time.monotonic() < deadline:
                 if self.cancel.is_set(): raise InterruptedError('Stop requested.')
+                if impedance_stop_below is not None:
+                    check_impedance()
                 readings = self.snapshot()
                 last_readings = readings
                 last_sample_time = time.monotonic()
@@ -289,10 +325,17 @@ class Session:
             timeout.failure_details = self._movement_failure_details(
                 axis, old, requested, last_readings, last_sample_time)
             raise timeout
-        except InterruptedError as exc:
+        except InterruptedError:
             try:
-                self.emergency_stop()
-                readings = self._read_stable_stopped_position(old, requested, axis)
+                try:
+                    self.emergency_stop()
+                finally:
+                    if impedance_trigger is not None:
+                        self.log('IMPEDANCE_STOP_TRIGGERED', **impedance_trigger,
+                                 stop_writes_finished_at=time.monotonic(),
+                                 last_dv_raw=last_readings[axis].raw if last_readings else None)
+                readings = self._read_stable_stopped_position(
+                    old, requested, axis, impedance_trigger=impedance_trigger)
                 actual = readings[axis].raw
                 old_state = self.states[axis]
                 raw_delta = actual - old[axis]
@@ -406,14 +449,25 @@ class Session:
         return details
 
     def _read_stable_stopped_position(self, old, requested, active_axis,
-                                      *, timeout_seconds=3.0, stable_samples=3):
+                                      *, timeout_seconds=3.0, stable_samples=3,
+                                      impedance_trigger=None):
         """Require stable idle telemetry and counts bounded by the in-flight target."""
         deadline = time.monotonic() + timeout_seconds
         previous = None
         stable = 0
         last = None
+        first_axis_idle = first_spindle_stopped = None
+        spindle_stopped = impedance_trigger is None
         while time.monotonic() < deadline:
             readings = self.snapshot()
+            if impedance_trigger is not None:
+                if not readings[active_axis].moving and first_axis_idle is None:
+                    first_axis_idle = time.monotonic()
+                with self.io_lock:
+                    status = decode_drill_status(self.transport.exchange(drill_query(), 14))
+                spindle_stopped = not status.powered
+                if spindle_stopped and first_spindle_stopped is None:
+                    first_spindle_stopped = time.monotonic()
             if any(reading.moving for reading in readings.values()):
                 stable = 0
                 previous = None
@@ -427,9 +481,18 @@ class Session:
                 stable = stable + 1 if current == previous else 1
                 previous = current
                 last = readings
-                if stable >= stable_samples:
+                if stable >= stable_samples and spindle_stopped:
+                    if impedance_trigger is not None:
+                        detected = impedance_trigger['detected_at']
+                        self.log('IMPEDANCE_STOP_VERIFIED',
+                                 dv_idle_ms=(first_axis_idle - detected) * 1000,
+                                 spindle_reported_stopped_ms=(first_spindle_stopped - detected) * 1000,
+                                 both_verified_ms=(time.monotonic() - detected) * 1000,
+                                 stopped_dv_raw=count, spindle_power_code=status.power_code)
                     return last
             time.sleep(.05)
+        if not spindle_stopped:
+            raise RuntimeError('Spindle stop not confirmed after software impedance Stop.')
         raise RuntimeError('Could not verify stable idle counts after Stop.')
 
     def stopped(self):
