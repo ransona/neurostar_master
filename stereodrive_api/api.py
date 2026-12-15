@@ -12,6 +12,10 @@ from .calibration import Calibration
 from .transport import Simulator, WindowsSerial
 from .limits import validate_limits, check_target
 
+class DrillStartBlockedByAutoStop(ValueError):
+    """A fresh controller reading blocks spindle start before an ON write."""
+
+
 class StereoDrive:
     """Use connect(), move_mm(), piston_step(), position(), stop(), close().
 
@@ -629,6 +633,23 @@ class StereoDrive:
                 self._require_zero_calibration(s)
                 if s.fault: raise RuntimeError('Session fault: ' + s.fault)
                 s.refresh()
+                if self._stopping.is_set(): raise InterruptedError('Stop in progress')
+                status = s.sample_drill_status()
+                if status.auto_stop_enabled and status.raw_auto_stop_threshold > 0:
+                    threshold = status.raw_auto_stop_threshold
+                    if status.impedance_valid and status.raw_impedance <= threshold:
+                        reason = f'Impedance {status.raw_impedance} is at or below the active threshold of {threshold}.'
+                    elif status.power_code == 2 and not (
+                        s.drill_reset_reported_stopped and status.impedance_valid
+                    ):
+                        reason = 'The controller still reports Auto-Stop state 02.'
+                    else:
+                        reason = None
+                    if reason is not None:
+                        self._log('DRILL_START_BLOCKED_BY_AUTO_STOP', reason=reason,
+                                  power_code=status.power_code, raw_threshold=threshold,
+                                  raw_impedance=status.raw_impedance if status.impedance_valid else None)
+                        raise DrillStartBlockedByAutoStop(reason)
                 if self._stopping.is_set(): raise InterruptedError('Stop in progress')
             try:
                 # The last reset can leave code 02 visible with the drill off.

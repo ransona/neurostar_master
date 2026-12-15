@@ -6632,6 +6632,18 @@ class CraniotomyWindow(QMainWindow):
             self.set_status("Drill power is ON and confirmed.")
             return True
         except Exception as exc:
+            from stereodrive_api.api import DrillStartBlockedByAutoStop
+            if (isinstance(exc, DrillStartBlockedByAutoStop)
+                    or isinstance(exc.__cause__, DrillStartBlockedByAutoStop)
+                    or "Drill reports Auto-Stop state 02" in str(exc)):
+                self.set_status("Auto-Stop triggered.")
+                QMessageBox.warning(
+                    self,
+                    "Auto-Stop triggered",
+                    f"{exc}\n\nThe drill remains off. Clear the condition and use Reset Auto-Stop before trying again, "
+                    "or explicitly turn Auto-Stop off in the Drill Hole tab.",
+                )
+                return False
             QMessageBox.warning(
                 self,
                 "Could Not Turn On Drill",

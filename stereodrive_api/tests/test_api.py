@@ -105,11 +105,27 @@ class APITests(unittest.TestCase):
 
         with patch.object(transport, 'exchange', side_effect=exchange):
             self.assertFalse(drive.drill_state())
-            with self.assertRaisesRegex(RuntimeError, 'Auto-Stop state 02'):
+            with self.assertRaisesRegex(ValueError, 'Auto-Stop state 02'):
                 drive.drill_on()
-        self.assertEqual(transport.packets.count(b'\xaf\x11\x01'), 1)
+        self.assertNotIn(b'\xaf\x11\x01', transport.packets)
         # A latched Auto-Stop is a recoverable drill condition; it must not
         # invalidate the calibrated axis state or require a full USB reset.
+        self.assertTrue(json.loads(self.path.read_text())['valid'])
+
+    def test_low_impedance_blocks_start_even_when_drill_reports_ordinary_off(self):
+        drive = self.drive(allow_drill=True)
+        transport = drive._session.transport
+        original_exchange = transport.exchange
+
+        def exchange(packet, size):
+            if packet == b'\xaf\x12':
+                return bytes.fromhex('120001000184030000e803000048')
+            return original_exchange(packet, size)
+
+        with patch.object(transport, 'exchange', side_effect=exchange):
+            with self.assertRaisesRegex(ValueError, 'Impedance 900.*threshold of 1000'):
+                drive.drill_on()
+        self.assertNotIn(b'\xaf\x11\x01', transport.packets)
         self.assertTrue(json.loads(self.path.read_text())['valid'])
 
     def test_stopped_code02_with_monitoring_mode_allows_power_on(self):

@@ -930,6 +930,28 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(observed['default'],'Yes')
         self.assertTrue(observed['default'])
 
+    def test_drilling_start_reports_existing_auto_stop_without_powering_on(self):
+        self.connect(allow_drill=True)
+        window = self.window
+        window.impedance_timer.stop()
+        transport = window.controller.drive._session.transport
+        exchange = transport.exchange
+
+        def tripped_reply(packet, size):
+            if packet == b'\xaf\x12':
+                return bytes.fromhex('120201000184030000e803000048')
+            return exchange(packet, size)
+
+        prompt = self.dialogs.return_value
+        yes = Mock()
+        prompt.addButton.side_effect = [yes, Mock()]
+        prompt.clickedButton.return_value = yes
+        with patch.object(transport, 'exchange', side_effect=tripped_reply):
+            self.assertFalse(window._ensure_drill_on_for_drilling())
+        self.assertNotIn(b'\xaf\x11\x01', transport.packets)
+        self.assertEqual(self.dialogs.warning.call_args.args[1], 'Auto-Stop triggered')
+        self.assertIsNone(window.controller.error)
+
     def test_disconnected_keyboard_does_not_move(self):
         self.window.controller.close()
         with patch.object(self.window,'_focus_is_editable',return_value=False):
