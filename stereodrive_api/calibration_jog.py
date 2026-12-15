@@ -113,12 +113,13 @@ class CalibrationJog:
                 if self.cancel.is_set():raise InterruptedError('Stop requested')
                 reply=self.transport.exchange(target(axis,requested,1 if delta>0 else -1,speed_mm_s),9)
                 validate_ack(axis,reply,self.raw[axis],requested)
-                end=time.monotonic()+10;settled=None
+                end=time.monotonic()+10;settled=None;last_observed=self.raw[axis];last_moving=None
                 while time.monotonic()<end:
                     if self.cancel.is_set():raise InterruptedError('Stop requested')
                     readings=self._snapshot()
                     if any(readings[a].moving or readings[a].raw!=self.raw[a] for a in AXES if a!=axis):raise RuntimeError('Uncommanded channel moved')
                     current=readings[axis]
+                    last_observed=current.raw;last_moving=current.moving
                     if not min(self.raw[axis],requested)-2<=current.raw<=max(self.raw[axis],requested)+2:raise RuntimeError('Motor left requested range')
                     if not current.moving and current.raw==requested:
                         if settled is None:settled=time.monotonic()
@@ -130,7 +131,11 @@ class CalibrationJog:
                             self._save(True);return
                     else:settled=None
                     time.sleep(.05)
-                raise RuntimeError('Jog timeout')
+                raise RuntimeError(
+                    f'Jog timeout on {axis}: target raw {requested}, last observed raw '
+                    f'{last_observed}, moving={bool(last_moving)}. The controller did not '
+                    'complete the command; power-cycle the controller before retrying calibration.'
+                )
             except Exception as exc:
                 self.fault=str(exc)
                 try:self._save(False)
