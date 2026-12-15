@@ -84,10 +84,18 @@ class DrillStatus:
     impedance_valid: bool
     raw_impedance: int
     power_code: int
+    raw_auto_stop_threshold: int
 
 
 def decode_drill_status(data):
     raw = decode_drill_impedance(data)
     if data[2] not in (0, 1) or data[4] not in (0, 1):
         raise RuntimeError('Unexpected drill Auto-Stop or impedance status')
-    return DrillStatus(data[1] == 1, bool(data[2]), bool(data[4]), raw, data[1])
+    return DrillStatus(
+        powered=data[1] == 1,
+        auto_stop_enabled=bool(data[2]),
+        impedance_valid=bool(data[4]),
+        raw_impedance=raw,
+        power_code=data[1],
+        raw_auto_stop_threshold=struct.unpack_from('<H', data, 9)[0],
+    )

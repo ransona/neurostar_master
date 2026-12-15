@@ -1562,6 +1562,8 @@ class CraniotomyWindow(QMainWindow):
         else:
             sample = value.raw_impedance
             message = f"Auto-Stop is on. Live value: {sample}"
+        if value is not None:
+            message += f"  ·  Hardware threshold: {value.raw_auto_stop_threshold}"
         self._impedance_plot_widget.add_sample(sample)
         self._impedance_plot_dialog.findChildren(QLabel)[-1].setText(message)
 

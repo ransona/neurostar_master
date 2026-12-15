@@ -58,6 +58,8 @@ class APITests(unittest.TestCase):
         self.assertEqual(live.raw_impedance, 2692)
         self.assertFalse(disabled.auto_stop_enabled)
         self.assertEqual(disabled.raw_impedance, 2701)
+        self.assertEqual(live.raw_auto_stop_threshold, 2700)
+        self.assertEqual(disabled.raw_auto_stop_threshold, 2700)
 
     def test_auto_stopped_spindle_does_not_retry_power_on(self):
         drive = self.drive(allow_drill=True)
