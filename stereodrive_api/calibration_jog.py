@@ -3,7 +3,8 @@ import math
 import threading
 import time
 from .controller import StateStore
-from .protocol import AXES,BACKLASH,SIGNS,poll,stop,target,decode_status,validate_ack,drill_query,decode_drill
+from .protocol import (AXES,BACKLASH,SIGNS,poll,stop,target,decode_status,validate_ack,
+                       drill_query,decode_drill,drill_power,drill_auto_stop)
 from .transport import Simulator,WindowsSerial
 
 MIN_CALIBRATION_TRAVEL = dict(AP=0.2, ML=0.2, DV=0.2, PISTON=50.0)
@@ -148,7 +149,12 @@ class CalibrationJog:
         for a in AXES:
             try:self.transport.write(stop(a))
             except Exception as exc:errors.append(str(exc))
-        try:self.transport.write(bytes((0xaf,0x11,0)))
+        try:self.transport.write(drill_power(False))
+        except Exception as exc:errors.append(str(exc))
+        # Clear the hardware Auto-Stop latch as part of entering calibration.
+        # Calibration movements must start with the spindle off and no active
+        # stop condition; this is a state write, never a movement target.
+        try:self.transport.write(drill_auto_stop(False))
         except Exception as exc:errors.append(str(exc))
         if errors:raise RuntimeError('Stop failed: '+'; '.join(errors))
 

@@ -3152,6 +3152,16 @@ class CraniotomyWindow(QMainWindow):
         """Open one live USB calibration surface, independent of planner simulation."""
         if not self._require_idle("USB setup / calibration"):
             return
+        # Calibration is a clean hand-off from the planner: discard any
+        # pending keyboard axis legs before the exclusive USB jog connection
+        # is opened.  The calibration connection itself sends Stop to every
+        # axis and resets drill Auto-Stop.
+        with self._keyboard_move_lock:
+            self._keyboard_move_queue.clear()
+            self._keyboard_move_cancelled = False
+            self._keyboard_move_current_axis = None
+            self._keyboard_move_current_positive = None
+        self.event_log.write("usb.calibration_queue_cleared")
         from stereodrive_api import Calibration
         from stereodrive_api.calibration_jog import INITIAL_DIRECTION_MOVE, MIN_CALIBRATION_TRAVEL
         from stereodrive_api.protocol import AXES, BACKLASH, SIGNS
