@@ -330,6 +330,7 @@ class PlannerTests(unittest.TestCase):
         self.assertFalse(self.window.at_anchor_btn.isEnabled())
         self.assertTrue(self.window.set_relative_coordinates_btn.isEnabled())
         self.window.bregma_axis=(1.0,2.0,3.0)
+        self.window.lambda_axis=(2.0,3.0,4.0)
         self.window.update_coordinate_mode_buttons()
         self.assertTrue(self.window.set_anchor_btn.isEnabled())
         self.assertFalse(self.window.at_anchor_btn.isEnabled())
@@ -1092,10 +1093,28 @@ class PlannerTests(unittest.TestCase):
     def test_set_bregma_offers_anchor_setup(self):
         self.connect()
         self.dialogs.warning.return_value=planner.QMessageBox.Yes
-        self.dialogs.question.return_value=planner.QMessageBox.Yes
-        with patch.object(self.window,'open_anchor_setup_dialog') as open_anchor:
+        with patch.object(self.window,'set_lambda') as set_lambda, \
+             patch.object(self.window,'set_craniotomy_center') as set_center, \
+             patch.object(self.window,'open_anchor_setup_dialog') as open_anchor:
             self.window.set_local_bregma()
-        open_anchor.assert_called_once_with()
+        # Setting Bregma must not force modal Lambda/centre/anchor prompts:
+        # those prompts prevent movement while the operator is locating the
+        # next physical landmark.
+        set_lambda.assert_not_called()
+        set_center.assert_not_called()
+        open_anchor.assert_not_called()
+        self.assertIn('Move to physical Lambda', self.window.current_action)
+
+    def test_anchor_can_be_set_without_craniotomy_center(self):
+        self.window.bregma_axis=(0.0,0.0,0.0)
+        self.window.lambda_axis=(1.0,0.0,0.0)
+        self.window.craniotomy_center_dv=None
+        self.window.update_coordinate_mode_buttons()
+        self.assertTrue(self.window.set_anchor_btn.isEnabled())
+        self.dialogs.warning.return_value=planner.QMessageBox.Yes
+        with patch.object(self.window, '_record_current_anchor', return_value=True) as record:
+            self.window.set_anchor(1)
+        record.assert_called_once_with(1)
 
     def test_anchor_setup_dialog_keeps_movement_shortcuts_and_has_saved_location(self):
         self.connect()

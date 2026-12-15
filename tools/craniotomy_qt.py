@@ -6330,7 +6330,11 @@ class CraniotomyWindow(QMainWindow):
         inactive = ""
         self.axis_mode_btn.setStyleSheet(active if self.coordinate_mode == "axis" else inactive)
         self.bregma_mode_btn.setStyleSheet(active if self.coordinate_mode == "bregma" else inactive)
-        anchors_ready = self.bregma_axis is not None and self.lambda_axis is not None and self.craniotomy_center_dv is not None
+        # Anchors are physical reference points and may be recorded before a
+        # craniotomy centre exists (for example when returning to a completed
+        # craniotomy).  The centre is only required by craniotomy workflows,
+        # not by the landmark registration controls.
+        anchors_ready = self.bregma_axis is not None and self.lambda_axis is not None
         if hasattr(self, "set_anchor_btn"):
             self.set_anchor_btn.setEnabled(anchors_ready)
         if hasattr(self, "set_anchor2_btn"):
@@ -6494,21 +6498,16 @@ class CraniotomyWindow(QMainWindow):
             self._save_general_settings()
             self.refresh_live_position()
             self._zoom_craniotomy_to_mid_range()
-            self.set_status("GUI Bregma set; now define Lambda, the surgery midpoint, and both anchors.")
-            if QMessageBox.question(self, "Set Lambda", "Set the physical Lambda point now?", QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) != QMessageBox.Yes:
-                return
-            self.set_lambda()
-            if self.lambda_axis is None:
-                return
-            if QMessageBox.question(self, "Set Surgery Midpoint", "Set the physical craniotomy midpoint now?", QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) != QMessageBox.Yes:
-                return
-            self.set_craniotomy_center()
-            if self.craniotomy_center_dv is None:
-                return
-            if QMessageBox.question(self, "Set Anchor 1", "Set the first physical anchor point now?", QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) == QMessageBox.Yes:
-                self.open_anchor_setup_dialog(1)
-            if QMessageBox.question(self, "Set Anchor 2", "Set the second physical anchor point now?", QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) == QMessageBox.Yes:
-                self.open_anchor_setup_dialog(2)
+            # Do not open a modal Lambda prompt here.  A modal prompt blocks
+            # keyboard shortcuts and motor controls, so the operator cannot
+            # move to Lambda while the prompt is displayed.  Landmark steps
+            # are deliberately independent: move to Lambda and press Set
+            # Lambda when ready, then set the surgery centre and anchors when
+            # those physical locations are available.
+            self.set_status(
+                "GUI Bregma set. Move to physical Lambda and press Set Lambda; "
+                "set the surgery centre and anchors when ready."
+            )
         except Exception as exc:
             QMessageBox.critical(self, "Bregma Coordinates", str(exc))
 
@@ -6641,8 +6640,8 @@ class CraniotomyWindow(QMainWindow):
             QMessageBox.critical(self, "Set Relative Coordinates", str(exc))
 
     def set_anchor(self, anchor_index: int = 1) -> None:
-        if self.lambda_axis is None or self.craniotomy_center_dv is None:
-            QMessageBox.warning(self, "Set Anchor", "Set Lambda and the surgery midpoint before setting anchors.")
+        if self.bregma_axis is None or self.lambda_axis is None:
+            QMessageBox.warning(self, "Set Anchor", "Set Bregma and Lambda before setting anchors.")
             return
         if not self._require_idle("Set Anchor"):
             return
