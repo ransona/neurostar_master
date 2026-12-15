@@ -636,6 +636,7 @@ class StereoDrive:
                     f'after {self.drill_state_retries + 1} attempts'
                 )
             except Exception as exc:
+                auto_stop_latched = 'Auto-Stop state 02' in str(exc)
                 if last_query_error is not None:
                     failure_subcriteria = ['drill_state_query_failed']
                 elif last_reported_state is None:
@@ -664,7 +665,15 @@ class StereoDrive:
                 except Exception as stop_exc:
                     s.invalidate(stop_exc)
                     raise
-                s.invalidate(exc, scope='drill_power')
+                # State 02 is a reported, recoverable Auto-Stop latch. The
+                # failsafe OFF/Stop writes above have already completed; do
+                # not invalidate calibrated axis state or force a USB fault
+                # merely because a subsequent spindle start was refused.
+                if auto_stop_latched:
+                    self._log('DRILL_AUTO_STOP_LATCHED', requested_state=enabled,
+                              recovery_required=True, error=str(exc))
+                else:
+                    s.invalidate(exc, scope='drill_power')
                 raise
         finally: self._lock.release()
 

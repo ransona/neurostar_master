@@ -129,6 +129,12 @@ class StereoDriveController:
                     # a second read here: the Stop caller may still own the API lock.
                     session=getattr(drive,'_session',None)
                     if session is None or session.fault:self.error=str(session.fault if session else exc)
+                elif 'Auto-Stop state 02' in str(exc):
+                    # A tripped Auto-Stop is a recoverable drill condition,
+                    # not a loss of USB position state. Preserve the session
+                    # so OFF, threshold reset, and recovery commands remain
+                    # available to the operator.
+                    self.last_rejection = str(exc)
                 else:self.error = str(exc)
                 if not asynchronous: raise StereoDriveError(str(exc)) from exc
             finally:

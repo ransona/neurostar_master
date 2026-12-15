@@ -103,6 +103,9 @@ class APITests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'Auto-Stop state 02'):
                 drive.drill_on()
         self.assertEqual(transport.packets.count(b'\xaf\x11\x01'), 1)
+        # A latched Auto-Stop is a recoverable drill condition; it must not
+        # invalidate the calibrated axis state or require a full USB reset.
+        self.assertTrue(json.loads(self.path.read_text())['valid'])
 
     def test_impedance_guard_stops_moving_dv_and_records_both_timings(self):
         drive = self.drive(allow_dv=True, allow_drill=True)
