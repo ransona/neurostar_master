@@ -82,12 +82,15 @@ After disable, reply `12 00 00 00 01 8d 0a 00 00 8c 0a 00 00 00` still held
 2701, so display requires both Auto-Stop enabled and valid impedance. The
 separate threshold stayed at 2700. Raw units remain unverified.
 
-The planner defaults to Auto-Stop disabled on each connection. Click
-**Impedance** in the top bar to toggle it for that connection. Mode changes
-require an idle controller and drill power reported off. Double-click
+The planner requests a threshold of zero for Monitoring on each connection.
+Click **Impedance** in the top bar to switch between Monitoring and Stop, which
+uses the positive hardware threshold configured in Options. Both modes keep
+sampling enabled after the requested threshold is confirmed by the controller.
+Mode changes require an idle controller and drill power reported off. Double-click
 **Impedance** or use **Options → Show live impedance plot** to display samples
 at up to 10 Hz. Axes are fixed at 0–3000 and the latest 30 seconds. Earlier
-time stays blank until samples fill the window.
+time stays blank until samples fill the window. The optional **Pitch feedback**
+checkbox starts unchecked and maps lower readings to higher pitches.
 The checkbox capture confirms the mode and telemetry behavior with the spindle
 off. It does not validate automatic spindle stopping under load.
 
@@ -120,10 +123,10 @@ During the operator's reported zero attempts, the app sent 600. This capture
 verifies changing a nonzero threshold and reading it back. It does not show
 whether firmware would accept a literal zero or what it would do at that
 setting. Impedance samples continued to change between the positive threshold
-writes. The proposed Monitoring mode therefore still needs direct verification
-of a zero write, zero readback, and changing impedance. The proposed Stop mode
-adds a configurable threshold and must verify stops for both motion and the
-spindle before bench timing is treated as established.
+writes. The Monitoring request sends zero explicitly and requires a matching
+readback. Live measurements with a literal zero still need hardware verification.
+The configured Stop threshold is likewise verified by readback. Whether this
+mode stops both motion and the spindle under load still needs bench testing.
 
 Target offsets: bytes 0–2 are AF, 0C and selector; 3–6 signed int32 little-endian
 target; 7–8, 9–10 and 11–12 three little-endian uint16 profile fields; 13–16 four

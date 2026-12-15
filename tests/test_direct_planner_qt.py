@@ -59,32 +59,28 @@ class PlannerTests(unittest.TestCase):
             self.app.processEvents();time.sleep(.01)
         self.assertFalse(self.window.controller.has_active_motion())
 
-    def test_auto_stop_defaults_off_and_header_toggles_it(self):
+    def test_impedance_defaults_to_zero_and_header_toggles_configured_threshold(self):
         self.connect(allow_drill=True)
         # A previous native session can leave the controller in hardware Auto-Stop.
-        self.window.controller.drive.set_drill_auto_stop(True)
+        self.window.controller.drive.set_drill_auto_stop(True, raw_threshold=2100)
+        self.window.drill_stop_threshold.setValue(1800)
         self.window.open_impedance_plot()
         dialog = self.window._impedance_plot_dialog
         try:
             status = dialog.findChildren(QLabel)[-1]
             button = self.window.impedance_label
-            for click, expected in ((False, 'off'), (True, 'on'), (True, 'off')):
+            for click, expected, threshold in ((False, 'Monitoring', 0), (True, 'Stop', 1800),
+                                               (True, 'Monitoring', 0)):
                 if click:
                     button.click()
-                message = f'Auto-Stop is {expected}'
+                message = f'{expected}.'
                 deadline = time.monotonic() + 2
                 while message not in status.text() and time.monotonic() < deadline:
                     self.app.processEvents()
                     time.sleep(.01)
                 self.assertIn(message, status.text())
-                self.assertEqual(button.text(), 'Impedance: On' if expected == 'on' else 'Impedance: --')
-                if expected == 'off':
-                    self.assertIn('Live impedance unavailable', status.text())
-                    end = time.monotonic() + .25
-                    while time.monotonic() < end:
-                        self.app.processEvents()
-                        time.sleep(.01)
-                    self.assertIn(message, status.text())
+                self.assertIn(f'Hardware threshold: {threshold}', status.text())
+                self.assertEqual(button.text(), f'Impedance: {expected}')
         finally:
             dialog.close()
 
@@ -92,9 +88,9 @@ class PlannerTests(unittest.TestCase):
         self.connect(allow_drill=True)
         button = self.window.impedance_label
         deadline = time.monotonic() + 2
-        while 'Auto-Stop is off' not in button.toolTip() and time.monotonic() < deadline:
+        while 'Monitoring. Hardware threshold: 0' not in button.toolTip() and time.monotonic() < deadline:
             QTest.qWait(20)
-        self.assertIn('Auto-Stop is off', button.toolTip())
+        self.assertIn('Monitoring. Hardware threshold: 0', button.toolTip())
         QTest.mouseClick(button, Qt.MouseButton.LeftButton)
         QTest.mouseDClick(button, Qt.MouseButton.LeftButton)
         QTest.mouseRelease(button, Qt.MouseButton.LeftButton)
@@ -102,9 +98,9 @@ class PlannerTests(unittest.TestCase):
         dialog = self.window._impedance_plot_dialog
         self.assertIsNotNone(dialog)
         try:
-            self.assertEqual(button.text(), 'Impedance: --')
+            self.assertEqual(button.text(), 'Impedance: Monitoring')
             packets = self.window.controller.drive._session.transport.packets
-            self.assertNotIn(bytes.fromhex('af370101'), packets)
+            self.assertEqual([p.hex() for p in packets if p[:2] == b'\xaf\x3a'], ['af3a00000000'])
             self.assertNotIn(bytes.fromhex('af370001'), packets)
         finally:
             dialog.close()
@@ -120,6 +116,25 @@ class PlannerTests(unittest.TestCase):
             return color.blue() - color.red() > 60
         self.assertTrue(is_trace(596, 141))
         self.assertFalse(any(is_trace(x, 141) for x in range(50, 580)))
+
+    def test_impedance_pitch_requires_checkbox_and_rises_as_value_falls(self):
+        self.window.open_impedance_plot()
+        dialog = self.window._impedance_plot_dialog
+        audio = self.window._impedance_audio
+        checkbox = next(box for box in dialog.findChildren(QCheckBox) if box.text() == 'Pitch feedback')
+        try:
+            with patch.object(audio, '_play') as play:
+                audio.set_value(1200)
+                self.assertFalse(checkbox.isChecked())
+                play.assert_not_called()
+                checkbox.setChecked(True)
+                play.assert_called_once()
+                self.assertTrue(audio.timer.isActive())
+                checkbox.setChecked(False)
+                self.assertFalse(audio.timer.isActive())
+            self.assertGreater(audio.frequency_hz(600), audio.frequency_hz(2700))
+        finally:
+            dialog.close()
 
     def test_named_go_to_positions_persist_in_general_settings(self):
         self.window.named_locations={

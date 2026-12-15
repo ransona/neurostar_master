@@ -59,6 +59,11 @@ def drill_auto_stop(enabled):
         raise ValueError('Drill Auto-Stop requires bool')
     return bytes((0xaf, 0x37, int(enabled), 1))
 
+def drill_auto_stop_threshold(raw_threshold):
+    if type(raw_threshold) is not int or not 0 <= raw_threshold <= 0xffff:
+        raise ValueError('Hardware Auto-Stop threshold must be a raw integer from 0 to 65535')
+    return b'\xaf\x3a' + struct.pack('<I', raw_threshold)
+
 def decode_drill(data, *, reject_auto_stopped=False):
     if len(data) != 14 or data[0] != 0x12:
         raise RuntimeError('Unexpected drill-state reply')

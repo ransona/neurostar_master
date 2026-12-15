@@ -17,6 +17,7 @@ from PySide6.QtCore import (
     QBuffer,
     QEvent,
     QIODevice,
+    QObject,
     QPoint,
     QPointF,
     QRectF,
@@ -395,6 +396,77 @@ class ImpedancePlotWidget(QWidget):
             y = rect.bottom() - rect.height() * value / self.MAX_IMPEDANCE
             points.append(QPointF(x, y))
         draw_segment()
+
+
+class ImpedanceAudio(QObject):
+    """Short, banded tones for valid readings in the impedance plot."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.enabled = False
+        self.value = None
+        self.sample_time = 0.0
+        self.band_hz = None
+        self.sink = None
+        self.buffer = None
+        self.timer = QTimer(self)
+        self.timer.setInterval(250)
+        self.timer.timeout.connect(self._play)
+
+    @staticmethod
+    def frequency_hz(value: int) -> float:
+        fraction = 1 - max(0, min(ImpedancePlotWidget.MAX_IMPEDANCE, value)) / ImpedancePlotWidget.MAX_IMPEDANCE
+        return 330 * 2 ** (round(fraction * 8) / 4)
+
+    def set_enabled(self, enabled: bool) -> None:
+        self.enabled = enabled
+        self._update_playback()
+
+    def set_value(self, value: int | None) -> None:
+        self.value = value
+        self.sample_time = time.monotonic()
+        self._update_playback()
+
+    def _update_playback(self) -> None:
+        if not self.enabled or self.value is None:
+            self.timer.stop()
+            if self.sink is not None:
+                self.sink.stop()
+        elif not self.timer.isActive():
+            self.timer.start()
+            self._play()
+
+    def _play(self) -> None:
+        if self.value is None or time.monotonic() - self.sample_time > .35:
+            self.set_value(None)
+            return
+        if QAudioSink is None or QMediaDevices is None:
+            return
+        if self.sink is None:
+            device = QMediaDevices.defaultAudioOutput()
+            if device.isNull():
+                return
+            audio_format = QAudioFormat()
+            audio_format.setSampleRate(22050)
+            audio_format.setChannelCount(1)
+            audio_format.setSampleFormat(QAudioFormat.SampleFormat.Int16)
+            self.sink = QAudioSink(device, audio_format, self)
+            self.sink.setVolume(0.35)
+            self.buffer = QBuffer(self)
+        self.sink.stop()
+        self.buffer.close()
+        frequency = self.frequency_hz(self.value)
+        if frequency != self.band_hz:
+            count = 2205
+            pcm = array("h", (
+                int(5500 * min(1.0, i / 220, (count - 1 - i) / 220)
+                    * math.sin(2 * math.pi * frequency * i / 22050))
+                for i in range(count)
+            ))
+            self.buffer.setData(QByteArray(pcm.tobytes()))
+            self.band_hz = frequency
+        if self.buffer.open(QIODevice.OpenModeFlag.ReadOnly):
+            self.sink.start(self.buffer)
 
 
 # Native screenshot helpers are not used by the direct backend. Guard their
@@ -1368,6 +1440,7 @@ class CraniotomyWindow(QMainWindow):
         self.controller.drill_state_retries = self.drill_state_retries.value()
         self.drill_state_timeout_seconds.valueChanged.connect(self._apply_drill_state_timeout)
         self.drill_state_retries.valueChanged.connect(self._apply_drill_state_retries)
+        self.drill_stop_threshold.valueChanged.connect(lambda _value: self._save_general_settings())
         self.drill_round_wait_seconds.valueChanged.connect(
             lambda _value: self._save_general_settings()
         )
@@ -1398,6 +1471,8 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_failed = False
         self._impedance_plot_dialog = None
         self._impedance_plot_widget = None
+        self._impedance_audio = None
+        self._impedance_mode_error = None
         self._drill_auto_stop_pending = False
         self._auto_stop_default_pending = False
         self._impedance_toggle_requested = False
@@ -1421,10 +1496,12 @@ class CraniotomyWindow(QMainWindow):
             self._impedance_failed = False
             self._auto_stop_default_pending = drive is not None
             self._impedance_toggle_requested = False
+            self._impedance_mode_error = None
             self.impedance_label.setText("Impedance: --")
-            self.impedance_label.setToolTip("Click to toggle hardware Auto-Stop. Double-click to open the live impedance plot.")
+            self.impedance_label.setToolTip("Click to switch Monitoring / Stop. Double-click to open the live impedance plot.")
             if self._impedance_plot_widget is not None:
                 self._impedance_plot_widget.clear()
+                self._impedance_audio.set_value(None)
                 message = "Waiting for a reading…" if drive is not None else "No direct USB connection."
                 self._impedance_plot_dialog.findChildren(QLabel)[-1].setText(message)
         if drive is None or self._impedance_pending or self._impedance_failed or self._drill_auto_stop_pending:
@@ -1454,16 +1531,17 @@ class CraniotomyWindow(QMainWindow):
             self.impedance_label.setToolTip(f"Polling stopped. Click to retry or double-click to open the live plot. {error}")
             self.event_log.write("drill.impedance_read_failed", error=error)
         elif value is not None:
+            mode = self._impedance_mode_label(value)
             if not value.auto_stop_enabled:
                 self.impedance_label.setText("Impedance: --")
             elif value.impedance_valid:
                 self.impedance_label.setText(f"Impedance: {value.raw_impedance}")
             else:
-                self.impedance_label.setText("Impedance: On")
-            mode = "on" if value.auto_stop_enabled else "off"
-            self.impedance_label.setToolTip(
-                f"Hardware Auto-Stop is {mode}. Click to toggle it or double-click to open the live impedance plot."
-            )
+                self.impedance_label.setText(f"Impedance: {mode}")
+            tooltip = f"{mode}. Hardware threshold: {value.raw_auto_stop_threshold}. Click to switch Monitoring / Stop."
+            if self._impedance_mode_error:
+                tooltip += f" {self._impedance_mode_error}"
+            self.impedance_label.setToolTip(tooltip)
         self._handle_impedance_plot_sample(value, error)
         if value is None:
             return
@@ -1471,13 +1549,15 @@ class CraniotomyWindow(QMainWindow):
             self._impedance_toggle_requested = False
             self._auto_stop_default_pending = False
             if self._require_idle("Drill Auto-Stop"):
-                self._set_drill_auto_stop(drive, not value.auto_stop_enabled, automatic=False)
+                in_stop_mode = value.auto_stop_enabled and value.raw_auto_stop_threshold > 0
+                self._set_drill_auto_stop(drive, 0 if in_stop_mode else self.drill_stop_threshold.value(),
+                                          automatic=False)
         elif self._auto_stop_default_pending:
-            if not value.auto_stop_enabled:
+            if value.auto_stop_enabled and value.raw_auto_stop_threshold == 0:
                 self._auto_stop_default_pending = False
             elif not value.powered and not self._motion_is_active() and not getattr(self, "restart_required", False):
                 self._auto_stop_default_pending = False
-                self._set_drill_auto_stop(drive, False, automatic=True)
+                self._set_drill_auto_stop(drive, 0, automatic=True)
 
     def _toggle_drill_impedance(self) -> None:
         if self._drill_auto_stop_pending or not self._require_idle("Drill Auto-Stop"):
@@ -1492,13 +1572,20 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_toggle_requested = True
         self._poll_drill_impedance()
 
-    def _set_drill_auto_stop(self, drive, enabled, *, automatic) -> None:
+    @staticmethod
+    def _impedance_mode_label(status) -> str:
+        if not status.auto_stop_enabled:
+            return "Sampling inactive"
+        return "Monitoring" if status.raw_auto_stop_threshold == 0 else "Stop"
+
+    def _set_drill_auto_stop(self, drive, threshold, *, automatic) -> None:
         self._drill_auto_stop_pending = True
+        self._impedance_mode_error = None
         self.impedance_label.setText("Impedance: Switching…")
 
         def worker() -> None:
             try:
-                status = drive.set_drill_auto_stop(enabled)
+                status = drive.set_drill_auto_stop(True, raw_threshold=threshold)
             except Exception as exc:
                 self.drill_auto_stop_finished_signal.emit(drive, None, str(exc), automatic)
             else:
@@ -1510,8 +1597,13 @@ class CraniotomyWindow(QMainWindow):
         self._drill_auto_stop_pending = False
         if drive is not getattr(self.controller, "drive", None):
             return
+        if automatic and error == "Controller busy":
+            # The API rejected lock acquisition before sending a write.
+            self._auto_stop_default_pending = True
+            return
         if error is not None:
             self.event_log.write("drill.auto_stop_change_failed", error=error)
+            self._impedance_mode_error = str(error)
             self.impedance_label.setText("Impedance: --")
             if automatic:
                 self.set_status(f"Could not set the default Auto-Stop state: {error}")
@@ -1527,21 +1619,30 @@ class CraniotomyWindow(QMainWindow):
             self._impedance_plot_dialog.activateWindow()
             return
         dialog = QDialog(self)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.setWindowTitle("Live Drill Impedance")
         dialog.resize(760, 420)
         layout = QVBoxLayout(dialog)
         plot = ImpedancePlotWidget(dialog)
         layout.addWidget(plot, 1)
+        pitch_feedback = QCheckBox("Pitch feedback")
+        pitch_feedback.setToolTip("Lower impedance produces a higher tone.")
+        layout.addWidget(pitch_feedback)
         status = QLabel("Starting…")
         layout.addWidget(status)
         self._impedance_plot_dialog = dialog
         self._impedance_plot_widget = plot
+        self._impedance_audio = ImpedanceAudio(dialog)
+        pitch_feedback.setEnabled(QAudioSink is not None and QMediaDevices is not None)
+        pitch_feedback.toggled.connect(self._impedance_audio.set_enabled)
         if getattr(self.controller, "direct_api", False):
             self.impedance_timer.setInterval(100)
         if getattr(self.controller, "drive", None) is None:
             status.setText("No direct USB connection.")
 
         def closed() -> None:
+            self._impedance_audio.set_value(None)
+            self._impedance_audio = None
             self._impedance_plot_dialog = None
             self._impedance_plot_widget = None
             self.impedance_timer.setInterval(200)
@@ -1556,15 +1657,18 @@ class CraniotomyWindow(QMainWindow):
         if value is None:
             message = f"No sample: {error or 'controller busy'}"
         elif not value.auto_stop_enabled:
-            message = "Auto-Stop is off. Live impedance unavailable in this mode."
+            message = "Sampling inactive. Live impedance unavailable."
         elif not value.impedance_valid:
-            message = "Auto-Stop is on. Waiting for a valid reading…"
+            message = f"{self._impedance_mode_label(value)}. Waiting for a valid reading…"
         else:
             sample = value.raw_impedance
-            message = f"Auto-Stop is on. Live value: {sample}"
+            message = f"{self._impedance_mode_label(value)}. Live value: {sample}"
         if value is not None:
             message += f"  ·  Hardware threshold: {value.raw_auto_stop_threshold}"
+        if self._impedance_mode_error:
+            message += f"  ·  {self._impedance_mode_error}"
         self._impedance_plot_widget.add_sample(sample)
+        self._impedance_audio.set_value(sample if self._impedance_plot_dialog.isVisible() else None)
         self._impedance_plot_dialog.findChildren(QLabel)[-1].setText(message)
 
     def _start_warning_auto_confirm_watcher(self) -> None:
@@ -1776,7 +1880,7 @@ class CraniotomyWindow(QMainWindow):
         self.move_speed_label.setToolTip("Keyboard movement step size in millimetres")
         self.impedance_label = ImpedanceReadout()
         self.impedance_label.setMinimumHeight(42)
-        self.impedance_label.setToolTip("Click to toggle hardware Auto-Stop. Double-click to open the live impedance plot.")
+        self.impedance_label.setToolTip("Click to switch Monitoring / Stop. Double-click to open the live impedance plot.")
         self.impedance_label.singleClicked.connect(self._toggle_drill_impedance)
         self.impedance_label.doubleClicked.connect(self.open_impedance_plot)
         for label in (self.current_ap_label, self.current_ml_label, self.current_dv_label):
@@ -2645,6 +2749,15 @@ class CraniotomyWindow(QMainWindow):
         impedance_plot_button.setToolTip("Open a live raw drill-impedance plot sampled ten times per second.")
         impedance_plot_button.clicked.connect(self.open_impedance_plot)
         options_layout.addWidget(impedance_plot_button)
+        threshold_row = QHBoxLayout()
+        threshold_row.addWidget(QLabel("Drill Stop threshold (raw)"))
+        self.drill_stop_threshold = QSpinBox()
+        self.drill_stop_threshold.setRange(1, 65535)
+        self.drill_stop_threshold.setValue(2700)
+        self.drill_stop_threshold.setToolTip("Applied when switching to Stop mode. Monitoring requests zero.")
+        threshold_row.addWidget(self.drill_stop_threshold)
+        threshold_row.addStretch()
+        options_layout.addLayout(threshold_row)
         motion_box = QGroupBox("Direct control — speed and travel limits")
         motion_grid = QGridLayout(motion_box)
         self.direct_speed_combo = QComboBox()
@@ -4133,6 +4246,7 @@ class CraniotomyWindow(QMainWindow):
             "drill_round_wait_seconds": self.drill_round_wait_seconds.value(),
             "drill_state_timeout_seconds": self.drill_state_timeout_seconds.value(),
             "drill_state_retries": self.drill_state_retries.value(),
+            "drill_stop_threshold": self.drill_stop_threshold.value(),
             "home_axis": self.home_axis,
             "work_axis": self.work_axis,
             "named_locations": {
@@ -4250,6 +4364,9 @@ class CraniotomyWindow(QMainWindow):
             self.drill_state_retries.blockSignals(True)
             self.drill_state_retries.setValue(max(0, min(10, drill_retries)))
             self.drill_state_retries.blockSignals(False)
+            threshold = payload.get("drill_stop_threshold", 2700)
+            if type(threshold) is int and 1 <= threshold <= 65535:
+                self.drill_stop_threshold.setValue(threshold)
             single_hole_rate = payload.get("single_hole_drill_rate_mm_per_s")
             if single_hole_rate is None:
                 single_hole_rate = self.drill_rate_mm_per_s.value()
@@ -8947,7 +9064,7 @@ class CraniotomyWindow(QMainWindow):
             return None
 
     def refresh_live_position(self) -> None:
-        if self.validation_move_active:
+        if self.validation_move_active or getattr(self, "_drill_auto_stop_pending", False):
             return
         try:
             estimated = self._estimated_move

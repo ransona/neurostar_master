@@ -61,6 +61,33 @@ class APITests(unittest.TestCase):
         self.assertEqual(live.raw_auto_stop_threshold, 2700)
         self.assertEqual(disabled.raw_auto_stop_threshold, 2700)
 
+    def test_threshold_is_confirmed_before_enabling_auto_stop(self):
+        drive = self.drive(allow_drill=True)
+        transport = drive._session.transport
+        status = drive.set_drill_auto_stop(True, raw_threshold=0)
+        self.assertEqual(status.raw_auto_stop_threshold, 0)
+        self.assertTrue(status.auto_stop_enabled)
+        status = drive.set_drill_auto_stop(True, raw_threshold=2100)
+        self.assertEqual(status.raw_auto_stop_threshold, 2100)
+        writes = [p.hex() for p in transport.packets if p[:2] in (b'\xaf\x37', b'\xaf\x3a')]
+        self.assertEqual(writes, ['af3a00000000', 'af370101', 'af3a34080000'])
+
+    def test_rejected_zero_threshold_does_not_enable_auto_stop_or_retry(self):
+        drive = self.drive(allow_drill=True, drill_state_timeout_seconds=1)
+        transport = drive._session.transport
+        original_write = transport.write
+
+        def clamp_zero(packet):
+            original_write(packet)
+            if packet == b'\xaf\x3a\x00\x00\x00\x00':
+                transport.drill_auto_stop_threshold = 600
+
+        with patch.object(transport, 'write', side_effect=clamp_zero):
+            with self.assertRaisesRegex(RuntimeError, 'Controller reports 600'):
+                drive.set_drill_auto_stop(True, raw_threshold=0)
+        self.assertEqual(transport.packets.count(b'\xaf\x3a\x00\x00\x00\x00'), 1)
+        self.assertFalse(drive.try_read_drill_status().auto_stop_enabled)
+
     def test_auto_stopped_spindle_does_not_retry_power_on(self):
         drive = self.drive(allow_drill=True)
         transport = drive._session.transport

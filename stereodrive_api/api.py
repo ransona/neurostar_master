@@ -6,7 +6,8 @@ import threading
 import time
 from datetime import datetime, timezone
 from .controller import Session, StateStore, MemoryStateStore
-from .protocol import AXES, BACKLASH, SIGNS, drill_power, drill_query, decode_drill, drill_auto_stop, decode_drill_status
+from .protocol import (AXES, BACKLASH, SIGNS, drill_power, drill_query, decode_drill,
+                       drill_auto_stop, drill_auto_stop_threshold, decode_drill_status)
 from .calibration import Calibration
 from .transport import Simulator, WindowsSerial
 from .limits import validate_limits, check_target
@@ -539,9 +540,14 @@ class StereoDrive:
         finally:
             self._lock.release()
 
-    def set_drill_auto_stop(self, enabled):
-        """Set the native Auto-Stop mode while idle with the spindle reported OFF."""
-        command = drill_auto_stop(enabled)
+    def set_drill_auto_stop(self, enabled, *, raw_threshold=None):
+        """Set Auto-Stop while idle, verifying an optional threshold before enabling."""
+        mode_command = drill_auto_stop(enabled)
+        settings = []
+        if raw_threshold is not None:
+            settings.append(('raw_auto_stop_threshold', raw_threshold,
+                             drill_auto_stop_threshold(raw_threshold)))
+        settings.append(('auto_stop_enabled', enabled, mode_command))
         if not self.allow_drill:
             raise ValueError('Drill Auto-Stop requires allow_drill=True')
         if not self._lock.acquire(blocking=False):
@@ -555,27 +561,34 @@ class StereoDrive:
                 status = decode_drill_status(session.transport.exchange(drill_query(), 14))
                 if status.powered:
                     raise RuntimeError('Turn the drill off before changing Auto-Stop')
-                if status.auto_stop_enabled == enabled:
-                    return status
-                if self._stopping.is_set():
-                    raise InterruptedError('Stop requested')
-                session.latest_drill_status = None
-                self._log('DRILL_AUTO_STOP_REQUESTED', enabled=enabled)
-                try:
-                    session.transport.write(command)
-                    deadline = time.monotonic() + self.drill_state_timeout_seconds
-                    while time.monotonic() < deadline:
-                        if self._stopping.is_set():
-                            raise InterruptedError('Stop requested')
-                        status = decode_drill_status(session.transport.exchange(drill_query(), 14))
-                        if status.auto_stop_enabled == enabled:
-                            self._log('DRILL_AUTO_STOP_CONFIRMED', enabled=enabled)
-                            return status
-                        time.sleep(.05)
-                    raise RuntimeError('Controller did not confirm the requested Auto-Stop state')
-                except Exception as exc:
-                    self._log('DRILL_AUTO_STOP_FAILED', enabled=enabled, error=str(exc))
-                    raise
+                for field, expected, command in settings:
+                    if getattr(status, field) == expected:
+                        continue
+                    if self._stopping.is_set():
+                        raise InterruptedError('Stop requested')
+                    session.latest_drill_status = None
+                    self._log('DRILL_AUTO_STOP_REQUESTED', field=field, requested=expected)
+                    try:
+                        session.transport.write(command)
+                        deadline = time.monotonic() + self.drill_state_timeout_seconds
+                        while time.monotonic() < deadline:
+                            if self._stopping.is_set():
+                                raise InterruptedError('Stop requested')
+                            status = decode_drill_status(session.transport.exchange(drill_query(), 14))
+                            if getattr(status, field) == expected:
+                                self._log('DRILL_AUTO_STOP_CONFIRMED', field=field, requested=expected)
+                                break
+                            time.sleep(.05)
+                        else:
+                            label = 'threshold' if field == 'raw_auto_stop_threshold' else 'enable state'
+                            raise RuntimeError(
+                                f'Auto-Stop {label} {expected} was not confirmed. '
+                                f'Controller reports {getattr(status, field)}.'
+                            )
+                    except Exception as exc:
+                        self._log('DRILL_AUTO_STOP_FAILED', field=field, requested=expected, error=str(exc))
+                        raise
+                return status
         finally:
             self._lock.release()
 

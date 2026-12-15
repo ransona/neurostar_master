@@ -133,6 +133,7 @@ class Simulator:
         self.raw = dict(raw or dict(AP=105280, ML=75864, DV=41767, PISTON=-8572))
         self.drill_on = False
         self.drill_auto_stop = False
+        self.drill_auto_stop_threshold = 600
         self.pending = {}; self.packets = []; self.closed = False
 
     def write(self, data):
@@ -141,6 +142,8 @@ class Simulator:
             self.drill_on = bool(data[2])
         if data[:2] == b'\xaf\x37':
             self.drill_auto_stop = bool(data[2])
+        if data[:2] == b'\xaf\x3a':
+            self.drill_auto_stop_threshold = struct.unpack_from('<I', data, 2)[0]
         if data[:2] == b'\xaf\x0f':
             axis = next(a for a in AXES if SELECTORS[a] == data[2])
             pending = self.pending.pop(axis, None)
@@ -156,7 +159,8 @@ class Simulator:
     def exchange(self, data, size):
         self.write(data)
         if data == bytes((0xaf, 0x12)):
-            reply = bytes((0x12, int(self.drill_on), int(self.drill_auto_stop))) + bytes(11)
+            reply = (bytes((0x12, int(self.drill_on), int(self.drill_auto_stop))) +
+                     bytes(6) + struct.pack('<H', self.drill_auto_stop_threshold) + bytes(3))
             self.log('IN', hex=reply.hex())
             return reply
         axis = next(a for a in AXES if SELECTORS[a] == data[2])
