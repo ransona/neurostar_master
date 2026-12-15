@@ -1605,18 +1605,34 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_toggle_requested = True
         self._poll_drill_impedance()
 
-    def _impedance_tab_threshold_changed(self, value: int) -> None:
-        if hasattr(self, "drill_stop_threshold") and self.drill_stop_threshold.value() != value:
-            self.drill_stop_threshold.blockSignals(True)
-            self.drill_stop_threshold.setValue(value)
-            self.drill_stop_threshold.blockSignals(False)
-            self._save_general_settings()
-
     def _sync_impedance_tab_threshold(self, value: int) -> None:
-        if hasattr(self, "_impedance_tab_threshold") and self._impedance_tab_threshold.value() != value:
-            self._impedance_tab_threshold.blockSignals(True)
-            self._impedance_tab_threshold.setValue(value)
-            self._impedance_tab_threshold.blockSignals(False)
+        if hasattr(self, "_impedance_tab_threshold_value"):
+            self._impedance_tab_threshold_value.setText(str(int(value)))
+
+    def _set_impedance_threshold_dialog(self) -> None:
+        value_text, accepted = QInputDialog.getText(
+            self,
+            "Set Auto-Stop threshold",
+            "Raw impedance threshold (1–65535):",
+            QLineEdit.EchoMode.Normal,
+            str(self.drill_stop_threshold.value()),
+        )
+        if not accepted:
+            return
+        try:
+            value = int(value_text.strip())
+        except (TypeError, ValueError):
+            QMessageBox.warning(self, "Auto-Stop threshold", "Enter a whole number from 1 to 65535.")
+            return
+        if not 1 <= value <= 65535:
+            QMessageBox.warning(self, "Auto-Stop threshold", "Enter a whole number from 1 to 65535.")
+            return
+        self.drill_stop_threshold.setValue(value)
+        self._sync_impedance_tab_threshold(value)
+        if getattr(self, "_impedance_tab_auto_stop", None) is not None and self._impedance_tab_auto_stop.isChecked():
+            drive = getattr(self.controller, "drive", None)
+            if drive is not None:
+                self._set_drill_auto_stop(drive, value, automatic=False)
 
     def _set_impedance_tab_auto_stop(self, enabled: bool) -> None:
         if self._drill_auto_stop_pending or not self._require_idle("Drill Auto-Stop"):
@@ -1746,10 +1762,7 @@ class CraniotomyWindow(QMainWindow):
                 self._impedance_tab_plot.set_threshold(threshold)
             if self._impedance_popup_plot is not None:
                 self._impedance_popup_plot.set_threshold(threshold)
-            if hasattr(self, "_impedance_tab_threshold"):
-                self._impedance_tab_threshold.blockSignals(True)
-                self._impedance_tab_threshold.setValue(max(1, int(self.drill_stop_threshold.value())))
-                self._impedance_tab_threshold.blockSignals(False)
+            self._sync_impedance_tab_threshold(self.drill_stop_threshold.value())
             if hasattr(self, "_impedance_tab_auto_stop"):
                 self._impedance_tab_auto_stop.blockSignals(True)
                 self._impedance_tab_auto_stop.setChecked(bool(value.auto_stop_enabled and threshold > 0))
@@ -2465,13 +2478,14 @@ class CraniotomyWindow(QMainWindow):
         self._impedance_tab_pitch.setToolTip("Lower impedance produces a higher tone.")
         impedance_header.addWidget(self._impedance_tab_pitch)
         impedance_header.addWidget(QLabel("Auto-Stop threshold"))
-        self._impedance_tab_threshold = QSpinBox()
-        self._impedance_tab_threshold.setRange(1, 65535)
-        self._impedance_tab_threshold.setValue(self.drill_stop_threshold.value())
-        self._impedance_tab_threshold.setKeyboardTracking(False)
-        self._impedance_tab_threshold.setToolTip("Raw impedance threshold used when Auto-Stop is enabled.")
-        self._impedance_tab_threshold.valueChanged.connect(self._impedance_tab_threshold_changed)
-        impedance_header.addWidget(self._impedance_tab_threshold)
+        self._impedance_tab_threshold_value = QLabel(str(self.drill_stop_threshold.value()))
+        self._impedance_tab_threshold_value.setMinimumWidth(55)
+        self._impedance_tab_threshold_value.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._impedance_tab_threshold_value.setToolTip("Current configured raw threshold. The device may report a different active value until Auto-Stop is set.")
+        impedance_header.addWidget(self._impedance_tab_threshold_value)
+        set_threshold_btn = QPushButton("Set")
+        set_threshold_btn.clicked.connect(self._set_impedance_threshold_dialog)
+        impedance_header.addWidget(set_threshold_btn)
         self._impedance_tab_auto_stop = QCheckBox("Auto-Stop")
         self._impedance_tab_auto_stop.setToolTip("Enable hardware Auto-Stop at the threshold shown above; unchecked uses threshold zero (Monitoring).")
         self._impedance_tab_auto_stop.toggled.connect(self._set_impedance_tab_auto_stop)
