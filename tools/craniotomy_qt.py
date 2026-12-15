@@ -416,7 +416,7 @@ class ImpedanceAudio(QObject):
     @staticmethod
     def frequency_hz(value: int) -> float:
         fraction = 1 - max(0, min(ImpedancePlotWidget.MAX_IMPEDANCE, value)) / ImpedancePlotWidget.MAX_IMPEDANCE
-        return 330 * 2 ** (round(fraction * 8) / 4)
+        return 700 * 3 ** (round(fraction * 8) / 8)
 
     def set_enabled(self, enabled: bool) -> None:
         self.enabled = enabled

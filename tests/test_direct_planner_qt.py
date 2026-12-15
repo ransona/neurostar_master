@@ -133,6 +133,8 @@ class PlannerTests(unittest.TestCase):
                 checkbox.setChecked(False)
                 self.assertFalse(audio.timer.isActive())
             self.assertGreater(audio.frequency_hz(600), audio.frequency_hz(2700))
+            self.assertEqual(audio.frequency_hz(3000), 700)
+            self.assertEqual(audio.frequency_hz(0), 2100)
         finally:
             dialog.close()
 
