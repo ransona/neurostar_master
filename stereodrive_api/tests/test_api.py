@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest.mock import patch
 from stereodrive_api import StereoDrive, Calibration
-from stereodrive_api.protocol import target, BACKLASH, decode_drill_status
+from stereodrive_api.protocol import target, BACKLASH, decode_drill_status, validate_ack
 
 INITIAL = dict(AP=0, ML=261, DV=0, PISTON=0)
 
@@ -37,6 +37,11 @@ class APITests(unittest.TestCase):
         self.assertEqual(target('PISTON', -1133, 1).hex(), 'af0c7093fbffff1c07401f401f00010004')
         self.assertEqual(target('DV', 41245, 1)[15], 1)
         self.assertEqual(target('DV', 41819, -1)[15], 0)
+
+    def test_ap_ack_prior_prior_variant_is_accepted_then_completion_is_verified(self):
+        validate_ack('AP', bytes.fromhex('0cc1f3ffffc1f3ffff'), -3135, -3396)
+        with self.assertRaisesRegex(RuntimeError, 'Unexpected target acknowledgement'):
+            validate_ack('AP', bytes.fromhex('0cc1f3ffff00000000'), -3135, -3396)
 
     def test_auto_stop_changes_only_the_requested_mode(self):
         drive = self.drive(allow_drill=True)

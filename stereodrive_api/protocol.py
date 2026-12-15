@@ -41,9 +41,16 @@ def decode_status(axis, data):
                   struct.unpack_from('<I', data, 1)[0])
 
 def validate_ack(axis, data, prior, requested):
-    # AP echoes prior/target. ML and DV echo prior/prior in completed captures.
+    # Most captures show AP echoing prior/target, while some firmware states
+    # (including the live failure capture) return prior/prior for AP just as
+    # ML/DV do. That reply is only an acknowledgement of command acceptance;
+    # completion is still verified later from raw position/status samples.
+    if len(data) != 9 or data[0] != 0x0c:
+        raise RuntimeError('Unexpected target acknowledgement; command will not be retried.')
+    observed = struct.unpack_from('<ii', data, 1)
     expected = (prior, requested if axis == 'AP' else prior)
-    if len(data) != 9 or data[0] != 0x0c or struct.unpack_from('<ii', data, 1) != expected:
+    accepted = observed == expected or (axis == 'AP' and observed == (prior, prior))
+    if not accepted:
         raise RuntimeError('Unexpected target acknowledgement; command will not be retried.')
 
 
